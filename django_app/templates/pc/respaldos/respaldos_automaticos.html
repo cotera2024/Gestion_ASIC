@@ -1,0 +1,225 @@
+{% extends 'pc/base/base_admin.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'static_templates/css/pc/respaldos/respaldos_automaticos.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="monitor-container">
+
+    <div class="monitor-header">
+        <div class="monitor-title">
+            <h2><i class="fas fa-shield-alt text-info"></i> Respaldos automáticos</h2>
+            <p>Programación, historial y recuperación de respaldos pendientes tras un apagado.</p>
+        </div>
+        <div class="d-flex gap-2 align-items-center flex-wrap">
+            <span class="status-pill {% if config.enabled %}pill-active{% else %}pill-inactive{% endif %}">
+                <i class="fas fa-circle" style="font-size: 8px;"></i>
+                {% if config.enabled %}Servicio Activo{% else %}Servicio Desactivado{% endif %}
+            </span>
+            <span class="status-pill pill-time" title="Próximo respaldo programado">
+                <i class="fas fa-clock"></i> Próximo: {{ proximo_respaldo }}
+            </span>
+        </div>
+    </div>
+
+    <div class="glass-panel">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="panel-title mb-0"><i class="fas fa-sliders-h"></i> Configuración de los respaldos automáticos</div>
+            <button type="button" class="btn-custom btn-run" id="btnRunNow" title="Ejecutar Respaldo Ahora">
+                <i class="fas fa-play"></i> Ejecutar Respaldo Ahora
+            </button>
+        </div>
+
+        <form method="POST" action="{% url 'guardar_configuracion_backup' %}" id="formConfig">
+            {% csrf_token %}
+            <div class="row g-3">
+                <div class="col-md-2 col-sm-6">
+                    <label class="form-label">Estado del Servicio</label>
+                    <div class="toggle-switch-wrapper mt-2">
+                        <label class="toggle-switch">
+                            <input type="checkbox" name="enabled" {% if config.enabled %}checked{% endif %}>
+                            <span class="slider"></span>
+                        </label>
+                        <span style="font-size: 13px; font-weight: 600;">Habilitar</span>
+                    </div>
+                </div>
+
+                <div class="col-md-3 col-sm-6">
+                    <label class="form-label">Destino</label>
+                    <select name="destino" class="form-select-custom">
+                        <option value="local" {% if config.destino == 'local' %}selected{% endif %}>Local (Disco)</option>
+{% if system_config.online == 'enabled' %}
+                        <option value="nube" {% if config.destino == 'nube' %}selected{% endif %} {% if not drive_disponible %}disabled{% endif %}>
+                            Nube (Google Drive{% if not drive_disponible %} - Requiere vincular cuenta{% endif %})
+                        </option>
+                        <option value="hibrido" {% if config.destino == 'hibrido' %}selected{% endif %} {% if not drive_disponible %}disabled{% endif %}>
+                            Local y nube{% if not drive_disponible %} (requiere Google Drive){% endif %}
+                        </option>
+{% endif %}
+                    </select>
+                </div>
+
+                <div class="col-md-3 col-sm-6">
+                    <label class="form-label">Frecuencia</label>
+                    <select name="frecuencia" class="form-select-custom">
+                        <option value="diario" {% if config.frecuencia == 'diario' %}selected{% endif %}>Diario (Cada 24h)</option>
+                        <option value="cada_2_dias" {% if config.frecuencia == 'cada_2_dias' %}selected{% endif %}>Cada 2 días</option>
+                        <option value="cada_3_dias" {% if config.frecuencia == 'cada_3_dias' %}selected{% endif %}>Cada 3 días</option>
+                        <option value="semanal" {% if config.frecuencia == 'semanal' %}selected{% endif %}>Semanal (Cada 7d)</option>
+                    </select>
+                </div>
+
+                <div class="col-md-2 col-sm-6">
+                    <label class="form-label">Hora de Ejecución</label>
+                    <input type="time" name="hora_ejecucion" value="{{ config.hora_ejecucion|default:'02:00' }}" class="form-control-custom">
+                </div>
+
+                <div class="col-md-2 col-sm-6">
+                    <label class="form-label">Copias a conservar</label>
+                    <input type="number" name="retencion_maxima" min="1" max="50" value="{{ config.retencion_maxima|default:7 }}" class="form-control-custom">
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2">
+                <div style="font-size: 12px; color: #94a3b8;">
+                    <i class="fas fa-bell text-warning"></i> Las alertas y avisos de respaldos se gestionan desde <a href="{% url 'configurar_notificaciones' %}" style="color: #38bdf8; text-decoration: underline;" title="Ir al módulo de configuración de notificaciones">Configuración de Notificaciones</a>.
+                </div>
+                <button type="submit" class="btn-custom btn-save" title="Guardar Configuración">
+                    <i class="fas fa-check"></i> Guardar Configuración
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div class="glass-panel">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="panel-title mb-0">
+                <i class="fas fa-boxes"></i> Respaldos Automáticos Almacenados
+                <span class="badge bg-secondary ms-2" style="font-size: 12px;">{{ total_backups }} disponibles</span>
+            </div>
+            <div style="font-size: 12px; color: #94a3b8;">
+                <i class="fas fa-info-circle"></i> Al superar {{ config.retencion_maxima }} copias, se elimina automáticamente la más antigua.
+            </div>
+        </div>
+
+        {% if backups %}
+            {% for b in backups %}
+            <div class="backup-card" id="card-{{ forloop.counter }}">
+                <div class="backup-top">
+                    <div class="backup-title">
+                        <i class="fas fa-file-archive text-warning"></i>
+                        <span>{{ b.filename }}</span>
+                        <small style="color: #94a3b8; font-size: 12px; font-weight: 400; margin-left: 8px;">
+                            <i class="far fa-calendar-alt"></i> {{ b.fecha_legible|default:b.timestamp }}
+                        </small>
+                    </div>
+                    <div class="backup-meta-tags">
+                        <span class="tag-badge tag-motivo">{{ b.motivo }}</span>
+                        <span class="tag-badge tag-size">{{ b.tamano_mb }} MB</span>
+                        {% if b.subido_a_nube %}
+                            <span class="tag-badge tag-cloud"><i class="fab fa-google-drive"></i> En la nube</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-pill">
+                        <span class="stat-label">Total Personal</span>
+                        <span class="stat-val">{{ b.estadisticas.trabajadores.total }}</span>
+                    </div>
+                    <div class="stat-pill">
+                        <span class="stat-label">Activos</span>
+                        <span class="stat-val activo">{{ b.estadisticas.trabajadores.activos }}</span>
+                    </div>
+                    <div class="stat-pill">
+                        <span class="stat-label">Jubilados</span>
+                        <span class="stat-val jubilado">{{ b.estadisticas.trabajadores.jubilados }}</span>
+                    </div>
+                    <div class="stat-pill">
+                        <span class="stat-label">Reposos</span>
+                        <span class="stat-val reposo">{{ b.estadisticas.trabajadores.reposo }}</span>
+                    </div>
+                    <div class="stat-pill">
+                        <span class="stat-label">Suspendidos</span>
+                        <span class="stat-val suspendido">{{ b.estadisticas.trabajadores.suspendidos }}</span>
+                    </div>
+                    <div class="stat-pill">
+                        <span class="stat-label">Incapacitados</span>
+                        <span class="stat-val incapacitado">{{ b.estadisticas.trabajadores.incapacitados }}</span>
+                    </div>
+                    <div class="stat-pill">
+                        <span class="stat-label">Egresados</span>
+                        <span class="stat-val egresado">{{ b.estadisticas.trabajadores.egresados }}</span>
+                    </div>
+                    <div class="stat-pill">
+                        <span class="stat-label">Fallecidos</span>
+                        <span class="stat-val fallecido">{{ b.estadisticas.trabajadores.fallecidos }}</span>
+                    </div>
+                </div>
+
+                <div class="modules-summary">
+                    <div class="module-item">
+                        <i class="fas fa-newspaper text-info"></i>
+                        <span>Noticias: <strong>{{ b.estadisticas.noticias }}</strong></span>
+                    </div>
+                    <div class="module-item">
+                        <i class="fas fa-file-invoice text-success"></i>
+                        <span>Planillas Dinámicas: <strong>{{ b.estadisticas.planillas }}</strong></span>
+                    </div>
+                    <div class="module-item">
+                        <i class="fas fa-folder-open text-warning"></i>
+                        <span>Expedientes: <strong>{{ b.estadisticas.expedientes }}</strong></span>
+                    </div>
+                    <div class="module-item">
+                        <i class="fas fa-book text-primary"></i>
+                        <span>Biblioteca: <strong>{{ b.estadisticas.documentos }}</strong></span>
+                    </div>
+                </div>
+
+                <div class="backup-actions">
+                    <a href="{% url 'descargar_respaldo_auto' b.filename %}" class="btn-action btn-download" title="Descargar respaldo">
+                        <i class="fas fa-download"></i> Descargar
+                    </a>
+                    <button type="button" class="btn-action btn-restore" onclick="confirmarRestauracion('{{ b.filename }}')" title="Restaurar">
+                        <i class="fas fa-undo-alt"></i> Restaurar
+                    </button>
+                    <button type="button" class="btn-action btn-delete" onclick="eliminarRespaldo('{{ b.filename }}', 'card-{{ forloop.counter }}')" title="Eliminar">
+                        <i class="fas fa-trash-alt"></i> Eliminar
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-box-open fa-3x text-muted mb-3"></i>
+                <h5 class="text-white">Aún no se han generado respaldos automáticos</h5>
+                <p class="text-muted small">El sistema ejecutará automáticamente la primera copia según la programación, o puede iniciarla ahora con el botón superior.</p>
+            </div>
+        {% endif %}
+    </div>
+
+</div>
+
+<div class="modal fade" id="progressModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content p-4 text-center">
+            <h5 class="modal-title mb-2"><i class="fas fa-shield-alt text-warning"></i> Restauración de Sistema</h5>
+            <p class="text-muted small mb-3">Restaurando la base de datos y los archivos. No cierre esta pestaña.</p>
+
+            <div class="progress-bar-custom">
+                <div class="progress-fill" id="progressBarFill">0%</div>
+            </div>
+            <div id="progressMessage" class="small text-info mt-2">Iniciando proceso de restauración...</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    window.ASIC_DATOS = Object.assign(window.ASIC_DATOS || {}, { url_ejecutar_respaldo_ahora: "{% url 'ejecutar_respaldo_ahora' %}", url_eliminar_respaldo_auto: "{% url 'eliminar_respaldo_auto' %}", url_restaurar_respaldo_auto: "{% url 'restaurar_respaldo_auto' %}", url_get_progress: "{% url 'get_progress' %}", url_admin_dashboard: "{% url 'admin-dashboard' %}" });
+const CSRF_TOKEN = '{{ csrf_token }}';
+const USER_ID = '{{ user_id }}';
+</script>
+<script src="{% static 'static_templates/js/pc/respaldos/respaldos_automaticos.js' %}"></script>
+{% endblock %}

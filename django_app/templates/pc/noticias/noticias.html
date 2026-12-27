@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="es" data-theme="light" {% include "pc/base/apariencia_atributos.html" %}>
+<head>
+    <meta name="author" content="Isaac Daniel Cotera (Cotera)">
+    <link rel="author" href="https://github.com/cotera2024">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Portal de Noticias ASIC</title>
+  <link rel="icon" type="image/png" href="{% static 'assets/favicon/favicon-32x32.png' %}" sizes="96x96" />
+
+  <link href="{% static 'vendor/bootstrap/bootstrap.min.css' %}" rel="stylesheet" />
+  <link href="{% static 'vendor/fontawesome/css/all.min.css' %}" rel="stylesheet" />
+  <link href="{% static 'vendor/poppins/poppins.css' %}" rel="stylesheet">
+  <link href="{% static 'static_templates/css/pc/noticias/noticias.css' %}" rel="stylesheet" />
+{% include "pc/base/apariencia_cabecera.html" %}
+</head>
+<body>
+
+  <nav class="navbar-glass">
+      <div class="navbar-inner">
+          <div class="brand-area" onclick="window.scrollTo({top: 0, behavior: 'smooth'});" title="Ir al inicio de las noticias">
+              <div class="brand-icon">
+                  <i class="fas fa-newspaper"></i>
+              </div>
+              <span>Portal ASIC</span>
+          </div>
+
+          <a href="{% if user.is_authenticated %}{% url 'afterlogin' %}{% else %}{% url 'doctorclick' %}{% endif %}" class="btn-exit-modern" title="Salir del portal de noticias">
+              <span>Salir</span>
+              <i class="fas fa-sign-out-alt"></i>
+          </a>
+      </div>
+  </nav>
+
+  <main class="feed-container">
+    <div id="lista-noticias">
+        {% include 'pc/noticias/tarjeta_noticia.html' %}
+    </div>
+  </main>
+
+  <div id="modalLlenarPlanilla" class="modal-custom-overlay">
+      <div class="modal-custom-content">
+          <div class="modal-header-custom">
+              <h5 id="modalPlanillaTitle" class="m-0 font-weight-bold text-primary">Formulario</h5>
+              <button class="btn btn-sm btn-light rounded-circle font-weight-bold" onclick="cerrarModal('#modalLlenarPlanilla')" title="Cerrar ventana">✕</button>
+          </div>
+          <div class="modal-body-custom" style="padding: 20px;">
+              <div id="form-render-wrap"></div>
+              <hr>
+              <div class="text-right">
+                  <button class="btn btn-secondary rounded-pill" onclick="cerrarModal('#modalLlenarPlanilla')" title="Cancelar">Cancelar</button>
+                  <button id="btnEnviarDatos" class="btn btn-primary rounded-pill font-weight-bold ml-2" title="Enviar Datos">Enviar Datos</button>
+              </div>
+          </div>
+      </div>
+  </div>
+
+  <div id="modalArchivos" class="modal-custom-overlay">
+      <div class="modal-custom-content">
+          <div class="modal-header-custom">
+              <h5 class="m-0 font-weight-bold text-success"><i class="fas fa-paperclip"></i> Archivos Adjuntos</h5>
+              <button class="btn btn-sm btn-light rounded-circle font-weight-bold" onclick="cerrarModal('#modalArchivos')" title="Cerrar ventana">✕</button>
+          </div>
+          <div class="modal-body-custom" id="modalArchivosBody"></div>
+      </div>
+  </div>
+
+  <div class="modal fade" id="modalGalería" tabindex="-1" aria-hidden="true" style="background: rgba(0,0,0,0.95);">
+    <div class="modal-dialog modal-xl modal-dialog-centered" style="max-width: 95vw;">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title text-white font-weight-light">Galería</h5>
+          <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close" style="opacity: 1;" title="Cerrar ventana">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body p-0 position-relative">
+            <div id="carruselImagenes" class="carousel slide" data-ride="carousel" data-interval="false">
+                <div class="carousel-inner" id="carousel-inner-container"></div>
+                <a class="carousel-control-prev" href="#carruselImagenes" role="button" data-slide="prev" title="Imagen anterior">
+                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                </a>
+                <a class="carousel-control-next" href="#carruselImagenes" role="button" data-slide="next" title="Imagen siguiente">
+                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                </a>
+            </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="{% static 'vendor/jquery/jquery-3.7.1.min.js' %}"></script>
+  <script src="{% static 'static_templates/js/pc/noticias/noticias_tooltips.js' %}"></script>
+
+<script src="{% static 'vendor/popper/popper.min.js' %}"></script>
+<script src="{% static 'vendor/bootstrap/bootstrap.min.js' %}"></script>
+<script>
+    window.CSRF_TOKEN = '{{ csrf_token }}';
+    window.FORMBUILDER_LANG_PATH = "{% static 'vendor/formbuilder/' %}";
+    window.FORMBUILDER_URL = "{% static 'vendor/formbuilder/' %}";
+    window.FORM_RENDER_URL = "{% static 'vendor/formbuilder/form-render.min.js' %}";
+    window.ASIC_AUTENTICADO = {{ user.is_authenticated|yesno:"true,false" }};
+</script>
+<script src="{% static 'static_templates/js/comun/cargar_libreria.js' %}"></script>
+<script src="{% static 'static_templates/js/pc/base/base_admin_acciones.js' %}"></script>
+<script src="{% static 'static_templates/js/comun/motor_calculos_planilla.js' %}"></script>
+<script src="{% static 'static_templates/js/pc/noticias/noticias.js' %}"></script>
+
+</body>
+</html>

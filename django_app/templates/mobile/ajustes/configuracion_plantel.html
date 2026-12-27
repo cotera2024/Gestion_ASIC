@@ -1,0 +1,326 @@
+{% extends 'mobile/base/base_admin.html' %}
+{% block css_control_recursos %}{% include "mobile/base/librerias_control_recursos_css.html" %}{% endblock %}
+{% block js_sweetalert %}{% include "mobile/base/librerias_sweetalert.html" %}{% endblock %}
+{% block js_control_recursos %}{% include "mobile/base/librerias_control_recursos_js.html" %}{% endblock %}
+{% load static %}
+{% load widget_tweaks %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'static_templates/css/mobile/ajustes/configuracion_plantel.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="inst-app-shell">
+
+    <div class="inst-app-header">
+        <div class="inst-header-left">
+            <span class="inst-eyebrow">Ajustes del Sistema</span>
+            <h1 class="inst-title">Información Institucional</h1>
+            <span class="inst-subtitle"><span class="text-danger font-weight-bold">*</span> Datos y membrete oficial del plantel</span>
+        </div>
+        <a href="{% url 'supremo' %}" class="inst-back-btn">
+            <i class="fas fa-chevron-left mr-1"></i>
+            <span>Volver</span>
+        </a>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" id="configForm" class="inst-form-body">
+        {% csrf_token %}
+
+        {% if form.errors %}
+        <div class="inst-error-banner mb-3" role="alert">
+            <div class="font-weight-bold small mb-1">
+                <i class="fas fa-exclamation-triangle mr-1"></i> Corrija los siguientes campos:
+            </div>
+            <ul class="mb-0 pl-3 small">
+                {% for field in form %}
+                    {% for error in field.errors %}
+                        <li><strong>{{ field.label }}:</strong> {{ error }}</li>
+                    {% endfor %}
+                {% endfor %}
+                {% for error in form.non_field_errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <div class="inst-group-card">
+            <div class="inst-card-head">
+                <span class="inst-card-icon bg-blue-soft"><i class="fas fa-hospital-alt"></i></span>
+                <div>
+                    <h2 class="inst-card-title">Datos del Plantel</h2>
+                    <span class="inst-card-sub">Identificación oficial y ubicación geográfica</span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="inst-field-label">Nombre Institucional <span class="text-danger">*</span></label>
+                {{ form.nombre_plantel|add_class:"form-control"|attr:"placeholder:Ej: ASIC / CDI Dr. José Gregorio Hernández" }}
+                {% if form.nombre_plantel.errors %}<small class="text-danger font-weight-bold d-block mt-1">{{ form.nombre_plantel.errors.0 }}</small>{% endif %}
+            </div>
+
+            <div class="mb-3">
+                <label class="inst-field-label">RIF Institucional <span class="text-danger">*</span></label>
+                {{ form.rif|add_class:"form-control"|attr:"placeholder:Ej: G-20001234-5" }}
+                {% if form.rif.errors %}<small class="text-danger font-weight-bold d-block mt-1">{{ form.rif.errors.0 }}</small>{% endif %}
+            </div>
+
+            <div class="mb-3">
+                <label class="inst-field-label">Dirección Fiscal <span class="text-danger">*</span></label>
+                {{ form.direccion|add_class:"form-control"|attr:"placeholder:Av. / Calle, Sector y punto de referencia" }}
+                {% if form.direccion.errors %}<small class="text-danger font-weight-bold d-block mt-1">{{ form.direccion.errors.0 }}</small>{% endif %}
+            </div>
+
+            <div class="row">
+                <div class="col-12 mb-3">
+                    <label class="inst-field-label">Estado</label>
+                    {{ form.estado|add_class:"form-control"|attr:"placeholder:Estado" }}
+                    {% if form.estado.errors %}<small class="text-danger font-weight-bold d-block mt-1">{{ form.estado.errors.0 }}</small>{% endif %}
+                </div>
+                <div class="col-6 pr-1">
+                    <label class="inst-field-label">Municipio <span class="text-danger">*</span></label>
+                    {{ form.municipio|add_class:"form-control"|attr:"placeholder:Municipio" }}
+                    {% if form.municipio.errors %}<small class="text-danger font-weight-bold d-block mt-1">{{ form.municipio.errors.0 }}</small>{% endif %}
+                </div>
+                <div class="col-6 pl-1">
+                    <label class="inst-field-label">Parroquia <span class="text-danger">*</span></label>
+                    {{ form.parroquia|add_class:"form-control"|attr:"placeholder:Parroquia" }}
+                    {% if form.parroquia.errors %}<small class="text-danger font-weight-bold d-block mt-1">{{ form.parroquia.errors.0 }}</small>{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="inst-group-card">
+            <div class="inst-card-head">
+                <span class="inst-card-icon bg-purple-soft"><i class="fas fa-file-signature"></i></span>
+                <div>
+                    <h2 class="inst-card-title">Firmas Autorizadas</h2>
+                    <span class="inst-card-sub">Autoridades que suscriben constancias y reportes</span>
+                </div>
+            </div>
+
+            <div class="inst-signature-subcard sig-director mb-3">
+                <div class="inst-sig-badge-row">
+                    <span class="inst-sig-pill pill-blue"><i class="fas fa-user-tie mr-1"></i> Primera Firma &bull; Director/a</span>
+                </div>
+                <div class="mb-2">
+                    <label class="inst-field-label">Nombre Completo <span class="text-danger">*</span></label>
+                    {{ form.director_nombre|add_class:"form-control"|attr:"placeholder:Nombres y apellidos" }}
+                    {% if form.director_nombre.errors %}<small class="text-danger font-weight-bold d-block mt-1">{{ form.director_nombre.errors.0 }}</small>{% endif %}
+                </div>
+                <div class="row">
+                    <div class="col-7 pr-1">
+                        <label class="inst-field-label">Cargo Oficial <span class="text-danger">*</span></label>
+                        {{ form.director_cargo|add_class:"form-control"|attr:"placeholder:Director(a)" }}
+                        {% if form.director_cargo.errors %}<small class="text-danger font-weight-bold d-block mt-1">{{ form.director_cargo.errors.0 }}</small>{% endif %}
+                    </div>
+                    <div class="col-5 pl-1">
+                        <label class="inst-field-label">Cédula <span class="text-danger">*</span></label>
+                        {{ form.director_cedula|add_class:"form-control"|attr:"inputmode:numeric"|attr:"placeholder:12345678" }}
+                        {% if form.director_cedula.errors %}<small class="text-danger font-weight-bold d-block mt-1">{{ form.director_cedula.errors.0 }}</small>{% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="inst-signature-subcard sig-talento">
+                <div class="inst-sig-badge-row">
+                    <span class="inst-sig-pill pill-emerald"><i class="fas fa-id-badge mr-1"></i> Segunda Firma &bull; Talento Humano</span>
+                </div>
+                <div class="mb-2">
+                    <label class="inst-field-label">Nombre Completo <span class="text-danger">*</span></label>
+                    {{ form.talento_nombre|add_class:"form-control"|attr:"placeholder:Nombres y apellidos" }}
+                    {% if form.talento_nombre.errors %}<small class="text-danger font-weight-bold d-block mt-1">{{ form.talento_nombre.errors.0 }}</small>{% endif %}
+                </div>
+                <div class="row">
+                    <div class="col-7 pr-1">
+                        <label class="inst-field-label">Cargo Oficial <span class="text-danger">*</span></label>
+                        {{ form.talento_cargo|add_class:"form-control"|attr:"placeholder:Coord. Talento Humano" }}
+                        {% if form.talento_cargo.errors %}<small class="text-danger font-weight-bold d-block mt-1">{{ form.talento_cargo.errors.0 }}</small>{% endif %}
+                    </div>
+                    <div class="col-5 pl-1">
+                        <label class="inst-field-label">Cédula <span class="text-danger">*</span></label>
+                        {{ form.talento_cedula|add_class:"form-control"|attr:"inputmode:numeric"|attr:"placeholder:12345678" }}
+                        {% if form.talento_cedula.errors %}<small class="text-danger font-weight-bold d-block mt-1">{{ form.talento_cedula.errors.0 }}</small>{% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="inst-group-card">
+            <div class="inst-card-head">
+                <span class="inst-card-icon bg-amber-soft"><i class="fas fa-images"></i></span>
+                <div>
+                    <h2 class="inst-card-title">Identidad Visual y Membrete</h2>
+                    <span class="inst-card-sub">Logos oficiales y pie de página de documentos</span>
+                </div>
+            </div>
+
+            <div class="inst-logo-row">
+                <div class="inst-logo-thumb">
+                    <img id="prev_izq" src="{% if form.instance.logo_izq %}{{ form.instance.logo_izq.url }}{% else %}{% static 'assets/images/logos/asic/admin_profile.png' %}{% endif %}" alt="Logo Izquierdo" class="preview-img">
+                </div>
+                <div class="inst-logo-meta">
+                    <span class="inst-logo-title">Logo Izquierdo</span>
+                    <span class="inst-logo-desc" id="name_prev_izq">Ministerio / Ente Rector</span>
+                    {% if form.logo_izq.errors %}<small class="text-danger font-weight-bold d-block mt-1">{{ form.logo_izq.errors.0 }}</small>{% endif %}
+                </div>
+                <div class="inst-logo-actions d-flex align-items-center" style="gap: 6px;">
+                    <input type="file" name="{{ form.logo_izq.html_name }}" id="{{ form.logo_izq.id_for_label }}" accept="image/*" class="d-none" onchange="previewImage(this, 'prev_izq')">
+                    <input type="hidden" name="limpiar_logo_izq" id="limpiar_logo_izq" value="0">
+                    <button type="button" class="inst-btn-pick-logo" data-input-id="{{ form.logo_izq.id_for_label }}" data-mode="galeria" title="Elegir de galería">
+                        <i class="fas fa-images"></i>
+                        <span>Elegir</span>
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-danger btn-limpiar-logo {% if not form.instance.logo_izq %}d-none{% endif %}" data-field="logo_izq" data-preview="prev_izq" data-default-src="{% static 'assets/images/logos/asic/admin_profile.png' %}" title="Quitar logo">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="inst-logo-row">
+                <div class="inst-logo-thumb">
+                    <img id="prev_cen" src="{% if form.instance.logo_centro %}{{ form.instance.logo_centro.url }}{% else %}{% static 'assets/images/logos/asic/admin_profile.png' %}{% endif %}" alt="Logo Central" class="preview-img">
+                </div>
+                <div class="inst-logo-meta">
+                    <span class="inst-logo-title">Logo Central</span>
+                    <span class="inst-logo-desc" id="name_prev_cen">Emblema Principal del ASIC</span>
+                    {% if form.logo_centro.errors %}<small class="text-danger font-weight-bold d-block mt-1">{{ form.logo_centro.errors.0 }}</small>{% endif %}
+                </div>
+                <div class="inst-logo-actions d-flex align-items-center" style="gap: 6px;">
+                    <input type="file" name="{{ form.logo_centro.html_name }}" id="{{ form.logo_centro.id_for_label }}" accept="image/*" class="d-none" onchange="previewImage(this, 'prev_cen')">
+                    <input type="hidden" name="limpiar_logo_centro" id="limpiar_logo_centro" value="0">
+                    <button type="button" class="inst-btn-pick-logo" data-input-id="{{ form.logo_centro.id_for_label }}" data-mode="galeria" title="Elegir de galería">
+                        <i class="fas fa-images"></i>
+                        <span>Elegir</span>
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-danger btn-limpiar-logo {% if not form.instance.logo_centro %}d-none{% endif %}" data-field="logo_centro" data-preview="prev_cen" data-default-src="{% static 'assets/images/logos/asic/admin_profile.png' %}" title="Quitar logo">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="inst-logo-row mb-3">
+                <div class="inst-logo-thumb">
+                    <img id="prev_der" src="{% if form.instance.logo_der %}{{ form.instance.logo_der.url }}{% else %}{% static 'assets/images/logos/asic/admin_profile.png' %}{% endif %}" alt="Logo Derecho" class="preview-img">
+                </div>
+                <div class="inst-logo-meta">
+                    <span class="inst-logo-title">Logo Derecho</span>
+                    <span class="inst-logo-desc" id="name_prev_der">Adscripción / Misión Médica</span>
+                    {% if form.logo_der.errors %}<small class="text-danger font-weight-bold d-block mt-1">{{ form.logo_der.errors.0 }}</small>{% endif %}
+                </div>
+                <div class="inst-logo-actions d-flex align-items-center" style="gap: 6px;">
+                    <input type="file" name="{{ form.logo_der.html_name }}" id="{{ form.logo_der.id_for_label }}" accept="image/*" class="d-none" onchange="previewImage(this, 'prev_der')">
+                    <input type="hidden" name="limpiar_logo_der" id="limpiar_logo_der" value="0">
+                    <button type="button" class="inst-btn-pick-logo" data-input-id="{{ form.logo_der.id_for_label }}" data-mode="galeria" title="Elegir de galería">
+                        <i class="fas fa-images"></i>
+                        <span>Elegir</span>
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-danger btn-limpiar-logo {% if not form.instance.logo_der %}d-none{% endif %}" data-field="logo_der" data-preview="prev_der" data-default-src="{% static 'assets/images/logos/asic/admin_profile.png' %}" title="Quitar logo">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div>
+                <label class="inst-field-label">Texto de Pie de Página (Constancias)</label>
+                {{ form.pie_texto|add_class:"form-control"|attr:"rows:2"|attr:"placeholder:Lema institucional o dirección al pie del documento..." }}
+                {% if form.pie_texto.errors %}<small class="text-danger font-weight-bold d-block mt-1">{{ form.pie_texto.errors.0 }}</small>{% endif %}
+            </div>
+        </div>
+
+        <div class="inst-submit-bar">
+            <button type="button" class="inst-btn-secondary" data-toggle="modal" data-target="#modalSueldoMasivo">
+                <i class="fas fa-money-bill-wave mr-1"></i>
+                <span>Gestionar Sueldos</span>
+            </button>
+            <button type="submit" class="inst-btn-primary">
+                <i class="fas fa-check-circle mr-1"></i>
+                <span>Guardar Todo</span>
+            </button>
+        </div>
+    </form>
+</div>
+
+<div class="modal fade inst-sueldos-modal" id="modalSueldoMasivo" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content inst-sueldos-sheet">
+            <div class="inst-sheet-handle" data-dismiss="modal"><span></span></div>
+
+            <div class="inst-sueldos-header">
+                <div class="d-flex align-items-center" style="gap: 10px; min-width: 0;">
+                    <span class="inst-sueldos-head-icon"><i class="fas fa-wallet"></i></span>
+                    <div class="text-truncate">
+                        <h5 class="inst-sueldos-title">Gestión de Sueldos</h5>
+                        <span class="inst-sueldos-sub">Toca uno o varios cargos para asignar monto</span>
+                    </div>
+                </div>
+                <button type="button" class="inst-sheet-close" data-dismiss="modal" aria-label="Cerrar">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="inst-sueldos-toolbar">
+                <div class="inst-search-box">
+                    <i class="fas fa-search inst-search-icon"></i>
+                    <input type="search" id="buscarCargo" class="inst-search-input" placeholder="Buscar cargo por nombre..." autocomplete="off">
+                </div>
+                <div class="inst-select-all-row">
+                    <label for="checkAll" class="inst-checkall-label mb-0">
+                        <input type="checkbox" id="checkAll" class="inst-native-check">
+                        <span>Seleccionar visibles</span>
+                    </label>
+                    <span class="inst-selected-counter" id="contadorSeleccionados">0 seleccionados</span>
+                </div>
+                <div id="toastArea" class="inst-toast-area"></div>
+            </div>
+
+            <div class="inst-salary-list" id="listaCargos">
+                {% if cargos %}
+                    {% for cargo in cargos %}
+                    <div id="row-cargo-{{ cargo.id }}" class="cargo-mobile-card cargo-item" data-nombre="{{ cargo.nombre|lower }}">
+                        <div class="cargo-check-col">
+                            <input type="checkbox" class="cargo-checkbox inst-native-check" data-cargo-id="{{ cargo.id }}">
+                        </div>
+                        <div class="cargo-info-col">
+                            <span class="cargo-name-txt">{{ cargo.nombre }}</span>
+                            <span class="cargo-id-pill">ID #{{ cargo.id }}</span>
+                        </div>
+                        <div class="cargo-salary-col">
+                            <span class="cargo-amount-val" id="display-sueldo-{{ cargo.id }}">{{ cargo.sueldo|default:"0.00"|floatformat:2 }}</span>
+                            <span class="cargo-currency-tag">Bs</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="inst-empty-cargos">
+                        <i class="fas fa-briefcase mb-2"></i>
+                        <p class="mb-0">No hay cargos registrados en el catálogo.</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="inst-sueldos-dock">
+                <label for="sueldoGlobal" class="inst-dock-label">Nuevo Sueldo Mensual a Asignar</label>
+                <div class="inst-dock-row">
+                    <div class="inst-amount-input-wrap">
+                        <span class="inst-currency-prefix">Bs</span>
+                        <input id="sueldoGlobal" type="number" step="0.01" min="0" inputmode="decimal" class="inst-amount-input" placeholder="0.00">
+                    </div>
+                    <button id="btnAplicarSueldo" type="button" class="inst-btn-apply-salary">
+                        <i class="fas fa-check-circle mr-1"></i>
+                        <span>Aplicar</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    window.URL_ASIGNAR_SUELDO = "{% url 'asignar_sueldo_masivo' %}";
+</script>
+<script src="{% static 'static_templates/js/mobile/ajustes/configuracion_plantel.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,328 @@
+{% extends 'pc/base/base_admin.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'static_templates/css/pc/seguridad/monitor_seguridad.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="sec-container">
+
+    <div class="sec-header">
+        <div class="sec-title">
+            <h2><i class="fas fa-user-shield text-danger"></i> Movimientos y seguridad</h2>
+            <p>Actividad de los usuarios y alertas de seguridad.</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a href="{% url 'supremo' %}" class="btn-action-sec btn-supremo" title="Volver a Ajustes">
+                <i class="fas fa-arrow-left"></i> Volver a Ajustes
+            </a>
+            <button type="button" class="btn-action-sec btn-vaciar" data-toggle="modal" data-target="#modalLimpiarHistorial" title="Limpiar Historial">
+                <i class="fas fa-trash-alt"></i> Limpiar Historial
+            </button>
+            <a href="{% url 'exportar_auditoria_excel' %}?tab={{ tab_activo }}&severidad={{ filtro_sev }}&modulo={{ filtro_mod }}&rango={{ filtro_rango }}&q={{ busqueda|urlencode }}" class="btn-action-sec btn-excel" title="Exportar listado a archivo Excel">
+                <i class="fas fa-file-excel"></i> Exportar Excel
+            </a>
+        </div>
+    </div>
+
+    <div class="kpi-grid">
+        <div class="kpi-card kpi-crit">
+            <div class="kpi-icon"><i class="fas fa-radiation"></i></div>
+            <div class="kpi-info">
+                <h3>{{ criticos_hoy }}</h3>
+                <span>Incidentes Críticos Hoy</span>
+            </div>
+        </div>
+        <div class="kpi-card kpi-fuerza">
+            <div class="kpi-icon"><i class="fas fa-ban"></i></div>
+            <div class="kpi-info">
+                <h3>{{ fuerza_bruta_semana }}</h3>
+                <span>Accesos Bloqueados (7d)</span>
+            </div>
+        </div>
+        <div class="kpi-card kpi-warn">
+            <div class="kpi-icon"><i class="fas fa-exclamation-triangle"></i></div>
+            <div class="kpi-info">
+                <h3>{{ advertencias_semana }}</h3>
+                <span>Advertencias Recientes (7d)</span>
+            </div>
+        </div>
+        <div class="kpi-card kpi-ips">
+            <div class="kpi-icon"><i class="fas fa-desktop"></i></div>
+            <div class="kpi-info">
+                <h3>{{ dispositivos_activos_24h }}</h3>
+                <span>Equipos Conectados (24h)</span>
+            </div>
+        </div>
+    </div>
+
+    {% if ips_bloqueadas %}
+    <div class="lockout-banner">
+        <div class="lockout-info">
+            <i class="fas fa-shield-virus"></i>
+            <div>
+                <strong class="text-white">Equipos o Cuentas Bloqueadas por Intentos Fallidos:</strong>
+                <div class="mt-1 d-flex gap-2 flex-wrap">
+                    {% for b_ip in ips_bloqueadas %}
+                        <span class="badge bg-danger text-white py-1 px-2 d-inline-flex align-items-center gap-1">
+                            <i class="fas {% if b_ip.tipo == 'usuario' %}fa-user-lock{% else %}fa-desktop{% endif %}"></i> {{ b_ip.etiqueta|default:b_ip.ip }} (restan ~{{ b_ip.minutos_restantes }} min)
+                        </span>
+                        <button type="button" class="btn-unlock-badge btn-desbloquear" data-ip="{{ b_ip.ip }}" data-usuario="{{ b_ip.usuario }}" data-etiqueta="{{ b_ip.etiqueta|default:b_ip.ip }}" title="Desbloquear acceso">
+                            <i class="fas fa-unlock-alt"></i> Desbloquear
+                        </button>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="sec-nav-pills">
+        <a href="?tab=movimientos&rango={{ filtro_rango }}&modulo={{ filtro_mod }}&q={{ busqueda|urlencode }}"
+           class="sec-tab-btn {% if tab_activo == 'movimientos' %}active{% endif %}" title="Ver Movimientos y Actividades">
+            <i class="fas fa-stream"></i>
+            <span>Movimientos y Actividades</span>
+            <span class="badge badge-pill badge-primary ml-1">{{ total_movimientos }}</span>
+        </a>
+        <a href="?tab=incidentes&rango={{ filtro_rango }}&modulo={{ filtro_mod }}&q={{ busqueda|urlencode }}"
+           class="sec-tab-btn sec-tab-incidentes {% if tab_activo == 'incidentes' %}active{% endif %}" title="Ver Alertas e Incidentes de Seguridad">
+            <i class="fas fa-shield-alt"></i>
+            <span>Alertas e Incidentes de Seguridad</span>
+            {% if total_incidentes > 0 %}
+                <span class="badge badge-pill badge-danger ml-1 pulse-badge">{{ total_incidentes }}</span>
+            {% else %}
+                <span class="badge badge-pill badge-secondary ml-1">0</span>
+            {% endif %}
+        </a>
+    </div>
+
+    <div class="filter-bar">
+        <form method="GET" action="{% url 'monitor_seguridad' %}" class="filter-form">
+            <input type="hidden" name="tab" value="{{ tab_activo }}">
+
+            <select name="modulo">
+                <option value="">Sección: Todas las Secciones</option>
+                <option value="auth" {% if filtro_mod == 'auth' %}selected{% endif %}>Inicio de Sesión y Cuentas</option>
+                <option value="personal" {% if filtro_mod == 'personal' %}selected{% endif %}>Registro de Trabajadores</option>
+                <option value="expedientes" {% if filtro_mod == 'expedientes' %}selected{% endif %}>Expedientes Digitales</option>
+                <option value="bunker" {% if filtro_mod == 'bunker' %}selected{% endif %}>Copias de Seguridad</option>
+                <option value="sistema" {% if filtro_mod == 'sistema' %}selected{% endif %}>Ajustes del Sistema</option>
+                <option value="amenaza" {% if filtro_mod == 'amenaza' %}selected{% endif %}>Alertas y Seguridad</option>
+            </select>
+
+            <select name="severidad">
+                <option value="">Nivel: Todos</option>
+                <option value="CRITICAL" {% if filtro_sev == 'CRITICAL' %}selected{% endif %}>Crítico</option>
+                <option value="WARNING" {% if filtro_sev == 'WARNING' %}selected{% endif %}>Advertencia</option>
+                <option value="INFO" {% if filtro_sev == 'INFO' %}selected{% endif %}>Informativo</option>
+            </select>
+
+            <select name="rango">
+                <option value="hoy" {% if filtro_rango == 'hoy' %}selected{% endif %}>Hoy</option>
+                <option value="7d" {% if filtro_rango == '7d' %}selected{% endif %}>Últimos 7 días</option>
+                <option value="30d" {% if filtro_rango == '30d' %}selected{% endif %}>Últimos 30 días</option>
+                <option value="todos" {% if filtro_rango == 'todos' %}selected{% endif %}>Todo el Historial</option>
+            </select>
+
+            <input type="text" name="q" value="{{ busqueda }}" placeholder="Buscar por usuario, acción, equipo..." style="min-width: 250px;">
+
+            <button type="submit" class="btn-filter-submit" title="Filtrar">
+                <i class="fas fa-filter"></i> Filtrar
+            </button>
+            <a href="{% url 'monitor_seguridad' %}?tab={{ tab_activo }}" class="btn-filter-reset" title="Restablecer filtros">
+                <i class="fas fa-undo"></i> Restablecer
+            </a>
+            <span class="ml-auto text-muted small">Mostrando {{ page_obj.start_index|default:0 }}-{{ page_obj.end_index|default:0 }} de {{ total_registros }} registros</span>
+        </form>
+    </div>
+
+    <div class="table-card">
+        <div class="table-responsive">
+            <table class="sec-table">
+                <thead>
+                    <tr>
+                        <th>Fecha / Hora</th>
+                        <th>Nivel</th>
+                        <th>Sección</th>
+                        <th>Actividad / Función</th>
+                        <th>Usuario y Rol</th>
+                        <th>Equipo / Ubicación</th>
+                        <th>Recursos del Sistema</th>
+                        <th>Descripción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ev in page_obj %}
+                    <tr class="{% if ev.severidad == 'CRITICAL' %}row-peo-critico{% elif ev.severidad == 'WARNING' %}row-peo-advertencia{% endif %}">
+                        <td style="white-space: nowrap; color: #94a3b8;">
+                            <i class="far fa-clock mr-1"></i> {{ ev.fecha_hora|date:"d/m/Y H:i:s" }}
+                        </td>
+                        <td>
+                            {% if ev.severidad == 'CRITICAL' %}
+                                <span class="badge-sev sev-crit"><i class="fas fa-exclamation-circle"></i> Crítico</span>
+                            {% elif ev.severidad == 'WARNING' %}
+                                <span class="badge-sev sev-warn"><i class="fas fa-exclamation-triangle"></i> Advertencia</span>
+                            {% else %}
+                                <span class="badge-sev sev-info"><i class="fas fa-info-circle"></i> Normal</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="badge-mod">{{ ev.get_modulo_display|default:ev.modulo }}</span>
+                        </td>
+                        <td>
+                            {% if ev.detalles.funcion %}
+                                <span class="badge-funcion" title="{{ ev.accion_legible }}">
+                                    <i class="fas fa-layer-group"></i> {{ ev.funcion_alias }}
+                                </span>
+                            {% else %}
+                                <strong class="text-white">{{ ev.accion_legible }}</strong>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if ev.usuario_str %}
+                                <div>
+                                    <span class="text-light font-weight-bold"><i class="fas fa-user-circle mr-1 text-muted"></i>{{ ev.usuario_str }}</span>
+                                    <div>
+                                        {% if ev.rol_usuario == 'Administrador' %}
+                                            <span class="badge-rol-admin">Administrador</span>
+                                        {% elif ev.rol_usuario == 'Supervisor' %}
+                                            <span class="badge-rol-supervisor">Supervisor</span>
+                                        {% else %}
+                                            <span class="text-muted small">Usuario</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            {% else %}
+                                <span class="text-muted"><i class="fas fa-robot mr-1"></i>Sistema</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="origen-tag" title="Navegador: {{ ev.navegador_legible }} | S.O: {{ ev.sistema_operativo_legible }}">
+                                <i class="fas {{ ev.icono_dispositivo }} text-info"></i> {{ ev.origen_legible }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if ev.tiene_recursos %}
+                                <div class="d-flex flex-column" style="gap: 3px;">
+                                    <div>
+                                        <span class="badge-recurso {% if ev.tiempo_ms > 500 %}badge-lat-slow{% elif ev.tiempo_ms > 200 %}badge-lat-warn{% else %}badge-lat-ok{% endif %}" title="Latencia / Tiempo de respuesta">
+                                            <i class="fas fa-bolt"></i> {{ ev.tiempo_ms }} ms
+                                        </span>
+                                    </div>
+                                    <div class="d-flex align-items-center" style="gap: 4px; font-size: 11px;">
+                                        <span class="chip-recurso" title="Carga de CPU">
+                                            <i class="fas fa-microchip text-info"></i> {{ ev.cpu_uso }}%
+                                        </span>
+                                        <span class="chip-recurso" title="Uso de Memoria RAM">
+                                            <i class="fas fa-memory text-warning"></i> {{ ev.ram_uso }}%
+                                        </span>
+                                    </div>
+                                </div>
+                            {% else %}
+                                <span class="text-muted small" style="opacity: 0.5;">—</span>
+                            {% endif %}
+                        </td>
+                        <td style="max-width: 380px; line-height: 1.4;">
+                            {{ ev.descripcion }}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center py-5 text-muted">
+                            <i class="fas fa-shield-alt fa-3x mb-3 d-block text-success" style="opacity: 0.5;"></i>
+                            No se encontraron registros para los filtros seleccionados.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if page_obj.has_other_pages %}
+        <div class="d-flex justify-content-between align-items-center p-3 border-top border-dark">
+            <span class="text-muted small">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+            <ul class="pagination pagination-sm m-0">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link bg-dark border-secondary text-white"
+                           href="?page={{ page_obj.previous_page_number }}&tab={{ tab_activo }}&severidad={{ filtro_sev }}&modulo={{ filtro_mod }}&rango={{ filtro_rango }}&q={{ busqueda|urlencode }}">
+                           Anterior
+                        </a>
+                    </li>
+                {% endif %}
+                <li class="page-item active"><span class="page-link bg-primary border-primary">{{ page_obj.number }}</span></li>
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link bg-dark border-secondary text-white"
+                           href="?page={{ page_obj.next_page_number }}&tab={{ tab_activo }}&severidad={{ filtro_sev }}&modulo={{ filtro_mod }}&rango={{ filtro_rango }}&q={{ busqueda|urlencode }}">
+                           Siguiente
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+
+<div class="modal fade" id="modalLimpiarHistorial" tabindex="-1" aria-labelledby="modalLimpiarHistorialLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content modal-sec-content">
+            <div class="modal-header modal-sec-header d-flex justify-content-between align-items-center">
+                <h5 class="modal-title font-weight-bold text-white mb-0" id="modalLimpiarHistorialLabel">
+                    <i class="fas fa-trash-alt text-danger mr-2"></i> Limpiar Historial de Registros
+                </h5>
+                <button type="button" class="close-modal-btn" data-dismiss="modal" aria-label="Cerrar" title="Cerrar ventana">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body modal-sec-body">
+                <p class="text-muted small mb-3">
+                    Seleccione qué registros desea eliminar:
+                </p>
+
+                <label class="modo-limpieza-card selected-safe" id="cardModoNoCriticos" for="modoNoCriticos">
+                    <input class="form-check-input" type="radio" name="modoLimpieza" id="modoNoCriticos" value="no_criticos" checked>
+                    <div class="modo-content">
+                        <div class="modo-title text-success">
+                            <i class="fas fa-shield-alt"></i> Limpieza Segura (Recomendada)
+                        </div>
+                        <div class="modo-desc">
+                            Elimina los movimientos informativos, <u>conservando intactos todos los incidentes, bloqueos y alertas de seguridad críticas</u>.
+                        </div>
+                    </div>
+                </label>
+
+                <label class="modo-limpieza-card" id="cardModoTodos" for="modoTodos">
+                    <input class="form-check-input" type="radio" name="modoLimpieza" id="modoTodos" value="todos">
+                    <div class="modo-content">
+                        <div class="modo-title text-danger">
+                            <i class="fas fa-exclamation-triangle"></i> Vaciar Todo el Historial
+                        </div>
+                        <div class="modo-desc">
+                            Elimina absolutamente toda la bitácora de registros visible en el sistema (requiere confirmación adicional).
+                        </div>
+                    </div>
+                </label>
+            </div>
+            <div class="modal-footer modal-sec-footer d-flex justify-content-end gap-2">
+                <button type="button" class="btn-modal-cancel" data-dismiss="modal" title="Cancelar y cerrar ventana">
+                    <i class="fas fa-times mr-1"></i> Cancelar
+                </button>
+                <button type="button" id="btnConfirmarLimpieza" class="btn-modal-confirm" title="Confirmar y Borrar">
+                    <i class="fas fa-trash-alt mr-1"></i> Confirmar y Borrar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    window.ASIC_DATOS = Object.assign(window.ASIC_DATOS || {}, { url_desbloquear_ip_ajax: "{% url 'desbloquear_ip_ajax' %}", url_limpiar_registros_seguridad_ajax: "{% url 'limpiar_registros_seguridad_ajax' %}", csrf_token: "{{ csrf_token }}" });
+</script>
+<script src="{% static 'static_templates/js/pc/seguridad/monitor_seguridad.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,105 @@
+<div class="modern-file-widget-wrap">
+  {% if widget.is_initial %}
+  <div class="existing-file-card p-2 mb-2 rounded-lg border bg-white d-flex align-items-center justify-content-between shadow-sm transition-all" id="card_{{ widget.checkbox_id }}" style="border-color: #cbd5e1 !important;">
+    <div class="d-flex align-items-center gap-2 text-truncate mr-2">
+      <div class="file-thumb-box rounded d-flex align-items-center justify-content-center bg-light border" style="width: 44px; height: 44px; flex-shrink: 0; overflow: hidden;">
+        {% if file_is_img %}
+          <img src="{{ widget.value.url }}" alt="{{ file_basename }}" style="width: 100%; height: 100%; object-fit: cover;">
+        {% elif file_ext == "PDF" %}
+          <i class="fas fa-file-pdf text-danger fa-lg"></i>
+        {% else %}
+          <i class="fas fa-file-alt text-primary fa-lg"></i>
+        {% endif %}
+      </div>
+      <div class="text-truncate">
+        <span class="file-name-text font-weight-bold text-dark d-block text-truncate small" title="{{ file_basename }}">
+          {{ file_basename }}
+        </span>
+        <div class="d-flex align-items-center gap-2 mt-1">
+          <span class="badge badge-success px-2 py-0 badge-status-adjunto" style="font-size: 0.72rem;">
+            <i class="fas fa-check mr-1"></i>Adjunto
+          </span>
+          <a href="{{ widget.value.url }}" target="_blank" class="small text-primary font-weight-bold" style="font-size: 0.75rem;">
+            <i class="fas fa-external-link-alt mr-1"></i>Ver
+          </a>
+        </div>
+      </div>
+    </div>
+
+    {% if not widget.required %}
+    <div class="file-action-box flex-shrink-0">
+      <input type="checkbox" name="{{ widget.checkbox_name }}" id="{{ widget.checkbox_id }}" style="display: none;" class="clear-file-checkbox">
+      <button type="button"
+              class="btn btn-sm btn-outline-danger rounded-pill px-3 py-1 font-weight-bold btn-toggle-clear-file"
+              data-checkbox="{{ widget.checkbox_id }}"
+              title="Quitar este soporte adjunto">
+        <i class="fas fa-trash-alt mr-1"></i> Quitar
+      </button>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="custom-file mt-1">
+    <input type="{{ widget.type }}"
+           name="{{ widget.name }}"
+           class="custom-file-input input-file-nuevo-soporte"
+           id="{{ widget.attrs.id }}"
+           {% for name, value in widget.attrs.items %}{% if value is not False and name != 'type' and name != 'name' and name != 'class' and name != 'id' %} {{ name }}{% if value is not True %}="{{ value }}"{% endif %}{% endif %}{% endfor %}>
+    <label class="custom-file-label text-truncate shadow-sm" for="{{ widget.attrs.id }}">
+      <i class="fas fa-sync-alt mr-1 text-muted"></i> Seleccionar nuevo para reemplazar...
+    </label>
+  </div>
+  <div class="mobile-media-picker-bar d-flex d-md-none mt-2" style="gap: 8px;">
+    <button type="button" class="btn-widget-media-pick flex-fill" data-mode="camara">
+      <i class="fas fa-camera"></i> <span>Tomar Foto</span>
+    </button>
+    <button type="button" class="btn-widget-media-pick flex-fill" data-mode="galeria">
+      <i class="fas fa-images"></i> <span>Galería</span>
+    </button>
+    <button type="button" class="btn-widget-media-pick flex-fill" data-mode="archivo">
+      <i class="fas fa-file-pdf"></i> <span>PDF / Archivo</span>
+    </button>
+  </div>
+  {% else %}
+  <div class="custom-file">
+    <input type="{{ widget.type }}"
+           name="{{ widget.name }}"
+           class="custom-file-input input-file-nuevo-soporte"
+           id="{{ widget.attrs.id }}"
+           {% for name, value in widget.attrs.items %}{% if value is not False and name != 'type' and name != 'name' and name != 'class' and name != 'id' %} {{ name }}{% if value is not True %}="{{ value }}"{% endif %}{% endif %}{% endfor %}>
+    <label class="custom-file-label text-truncate shadow-sm" for="{{ widget.attrs.id }}">
+      <i class="fas fa-upload mr-1 text-muted"></i> Seleccionar archivo...
+    </label>
+  </div>
+  <div class="mobile-media-picker-bar d-flex d-md-none mt-2" style="gap: 8px;">
+    <button type="button" class="btn-widget-media-pick flex-fill" data-mode="camara">
+      <i class="fas fa-camera"></i> <span>Tomar Foto</span>
+    </button>
+    <button type="button" class="btn-widget-media-pick flex-fill" data-mode="galeria">
+      <i class="fas fa-images"></i> <span>Galería</span>
+    </button>
+    <button type="button" class="btn-widget-media-pick flex-fill" data-mode="archivo">
+      <i class="fas fa-file-pdf"></i> <span>PDF / Archivo</span>
+    </button>
+  </div>
+  {% endif %}
+
+  <div class="live-file-preview-card p-2 mt-2 rounded border bg-white align-items-center justify-content-between shadow-sm" style="display: none; border-color: #3b82f6 !important; background: #f0f7ff !important;">
+    <div class="d-flex align-items-center text-truncate mr-2" style="gap: 10px;">
+      <div class="live-thumb-box rounded d-flex align-items-center justify-content-center bg-white border" style="width: 44px; height: 44px; flex-shrink: 0; overflow: hidden;">
+        <i class="fas fa-file text-primary fa-lg default-icon"></i>
+        <img src="" alt="preview" class="live-img-preview" style="width: 100%; height: 100%; object-fit: cover; display: none;">
+      </div>
+      <div class="text-truncate">
+        <span class="live-file-name font-weight-bold text-dark d-block text-truncate small"></span>
+        <div class="d-flex align-items-center mt-1" style="gap: 6px;">
+          <span class="badge badge-info px-2 py-0 live-file-size" style="font-size: 0.72rem;">0 KB</span>
+          <span class="badge badge-success px-2 py-0" style="font-size: 0.72rem;"><i class="fas fa-check mr-1"></i>Listo</span>
+        </div>
+      </div>
+    </div>
+    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-2 py-1 btn-clear-live-file" title="Deshacer selección">
+      <i class="fas fa-times"></i>
+    </button>
+  </div>
+</div>

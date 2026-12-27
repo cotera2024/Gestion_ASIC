@@ -1,0 +1,280 @@
+{% extends 'pc/base/base_admin.html' %}
+{% load static %}
+{% load widget_tweaks %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'static_templates/css/pc/personal/registrar_trabajador.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container form-container" style="max-width:1300px; width:95vw; margin:40px auto;">
+  <h2><i class="fas {% if trabajador %}fa-user-edit{% else %}fa-user-plus{% endif %} mr-2 text-primary"></i>{% if trabajador %}Editar Trabajador{% else %}Registrar Trabajador{% endif %}</h2>
+
+  {% if form.errors %}
+  <div class="alert alert-danger shadow-sm">
+    <h5 class="alert-heading font-weight-bold"><i class="fas fa-exclamation-triangle mr-2"></i>Atención:</h5>
+    <ul class="mb-0 pl-3">
+      {% for field in form %}
+        {% for error in field.errors %}
+          <li><strong>{{ field.label }}:</strong> {{ error }}</li>
+        {% endfor %}
+      {% endfor %}
+      {% for error in form.non_field_errors %}
+        <li>{{ error }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <form method="post" class="mt-4" autocomplete="off" id="trabajadorForm">
+    {% csrf_token %}
+
+    <div class="d-flex justify-content-end mb-2">
+      <small class="text-muted"><span class="text-danger font-weight-bold">*</span> Campos obligatorios</small>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group col-md-6">
+        <label for="id_nombres">Nombres <span class="text-danger font-weight-bold" title="Obligatorio">*</span></label>
+        {{ form.nombres|add_class:"form-control text-only"|attr:"placeholder:Nombres completos"|attr:"maxlength:50" }}
+        <small id="error_nombres" class="text-danger font-weight-bold" style="display:none;"></small>
+      </div>
+      <div class="form-group col-md-6">
+        <label for="id_apellidos">Apellidos <span class="text-danger font-weight-bold" title="Obligatorio">*</span></label>
+        {{ form.apellidos|add_class:"form-control text-only"|attr:"placeholder:Apellidos completos"|attr:"maxlength:50" }}
+        <small id="error_apellidos" class="text-danger font-weight-bold" style="display:none;"></small>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group col-md-4">
+        <label for="id_sexo">Sexo <span class="text-danger font-weight-bold" title="Obligatorio">*</span></label>
+        <div class="d-flex align-items-center">
+            {{ form.sexo|add_class:"form-control mr-2" }}
+            <span id="sexo_icon" class="icon-status text-muted"><i class="fas fa-genderless"></i></span>
+        </div>
+      </div>
+      <div class="form-group col-md-4">
+        <label for="id_cedula">Cédula <span class="text-danger font-weight-bold" title="Obligatorio">*</span></label>
+        {{ form.cedula|add_class:"form-control numeric-only"|attr:"placeholder:Ej. 12345678"|attr:"maxlength:9" }}
+        <small id="error_cedula" class="text-danger font-weight-bold" style="display:none;"></small>
+      </div>
+      <div class="form-group col-md-4">
+        {{ form.codigo.label_tag }}
+        {{ form.codigo|add_class:"form-control"|attr:"placeholder:Opcional (Auto: CONTRATADO)"|attr:"maxlength:20" }}
+        <small id="error_codigo" class="text-danger font-weight-bold" style="display:none;"></small>
+      </div>
+    </div>
+
+    <hr>
+
+    <div class="form-row">
+      <div class="form-group col-md-6">
+        <label class="text-primary"><i class="far fa-calendar-alt mr-1"></i> Fecha de Nacimiento <span class="text-danger font-weight-bold" title="Obligatorio">*</span></label>
+        <div class="input-group">
+          {{ form.fecha_nacimiento|add_class:"form-control" }}
+          <input type="text" id="edad_mostrar" readonly class="form-control readonly-calc" placeholder="Edad" value="{{ edad|default:form.edad.value|default:'' }}">
+        </div>
+        <input type="hidden" id="id_edad" name="edad" value="{{ edad|default:form.edad.value|default:'' }}">
+        <small id="error_fecha_nacimiento" class="text-danger font-weight-bold" style="display:none;"></small>
+      </div>
+
+      <div class="form-group col-md-6">
+        <label class="text-success"><i class="fas fa-briefcase mr-1"></i> Fecha de Ingreso <span class="text-danger font-weight-bold" title="Obligatorio">*</span></label>
+        <div class="input-group">
+          {{ form.fecha_ingreso|add_class:"form-control" }}
+          <input type="text" id="anos_mostrar" readonly class="form-control readonly-calc" placeholder="Años" value="{{ anos_trabajados|default:form.años_servicio.value|default:'' }}">
+        </div>
+        <input type="hidden" id="id_años_servicio" name="años_servicio" value="{{ anos_trabajados|default:form.años_servicio.value|default:'' }}">
+        <small id="error_fecha_ingreso" class="text-danger font-weight-bold" style="display:none;"></small>
+      </div>
+    </div>
+
+    <hr>
+
+    <div class="p-3 mb-4 rounded border bg-light" id="seccion_datos_profesionales">
+      <h6 class="text-primary font-weight-bold mb-3"><i class="fas fa-user-tie mr-2"></i>DATOS PROFESIONALES</h6>
+      <div class="form-row">
+        <div class="form-group col-md-4">
+          <label for="id_grado_instruccion">Grado de Instrucción <span class="text-danger font-weight-bold" title="Obligatorio">*</span></label>
+          {{ form.grado_instruccion|add_class:"form-control" }}
+          <small id="error_grado_instruccion" class="text-danger font-weight-bold" style="display:none;"></small>
+        </div>
+        <div class="form-group col-md-4">
+          <label for="id_cargo">Cargo <span class="text-danger font-weight-bold" title="Obligatorio">*</span></label>
+          {{ form.cargo|add_class:"form-control" }}
+          <small id="error_cargo" class="text-danger font-weight-bold" style="display:none;"></small>
+        </div>
+        <div class="form-group col-md-4">
+          <label for="id_funciones">Funciones <span class="text-danger font-weight-bold" title="Obligatorio">*</span></label>
+          {{ form.funciones|add_class:"form-control" }}
+          <small id="error_funciones" class="text-danger font-weight-bold" style="display:none;"></small>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group col-md-4">
+        <label for="id_tipo_personal">Tipo de Personal <span class="text-danger font-weight-bold" title="Obligatorio">*</span></label>
+        {{ form.tipo_personal|add_class:"form-control" }}
+      </div>
+      <div class="form-group col-md-4">
+        <label for="id_estatus">Estatus <span class="text-danger font-weight-bold" title="Obligatorio">*</span></label>
+        <div class="d-flex align-items-center">
+            {{ form.estatus|add_class:"form-control mr-2" }}
+            <span id="estatus_icon" class="icon-status text-muted"><i class="fas fa-circle"></i></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-row" style="display:none;" id="grupo_motivo_egreso">
+      <div class="col-12 mb-3">
+        <div class="alert alert-warning p-2">
+          <label for="id_motivo_egreso" class="font-weight-bold">Especifique el motivo:</label>
+          {{ form.motivo_egreso|add_class:"form-control"|attr:"rows:1"|attr:"maxlength:300" }}
+          <small id="error_motivo_egreso" class="text-danger font-weight-bold" style="display:none;"></small>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group col-md-6">
+        <label>Teléfono Móvil</label>
+        <div class="input-group">
+          <select id="codigo_telefono" class="form-control" style="max-width: 120px; font-weight:bold;">
+            <option value="">Prefijo</option>
+            <option value="none">No posee</option>
+            <option value="0412">0412</option>
+            <option value="0422">0422</option>
+            <option value="0416">0416</option>
+            <option value="0426">0426</option>
+            <option value="0414">0414</option>
+            <option value="0424">0424</option>
+            <option value="0235">0235</option>
+          </select>
+          <input type="text" id="numero_telefono" class="form-control numeric-only" maxlength="7" placeholder="Ej: 1234567">
+        </div>
+        <input type="hidden" name="telefono" id="telefono" value="{{ form.telefono.value|default:'' }}">
+        <small id="error_telefono" class="text-danger font-weight-bold" style="display:none;"></small>
+      </div>
+
+      <div class="form-group col-md-6">
+        {{ form.correo.label_tag }}
+        {{ form.correo|add_class:"form-control"|attr:"type:text"|attr:"placeholder:ejemplo@correo.com"|attr:"maxlength:100" }}
+        <small id="error_correo" class="text-danger font-weight-bold" style="display:none;"></small>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group col-12">
+        <label for="id_dependencia">Dependencia (ASIC/Hospital) <span class="text-danger font-weight-bold" title="Obligatorio">*</span></label>
+        {{ form.dependencia|add_class:"form-control" }}
+        <small id="error_dependencia" class="text-danger font-weight-bold" style="display:none;"></small>
+      </div>
+      <div class="form-group col-md-4">
+        <label for="id_direccion">Dirección Habitación <span class="text-danger font-weight-bold" title="Obligatorio">*</span></label>
+        {{ form.direccion|add_class:"form-control"|attr:"rows:2"|attr:"maxlength:200" }}
+        <small id="error_direccion" class="text-danger font-weight-bold" style="display:none;"></small>
+      </div>
+      <div class="form-group col-md-4">
+        <label for="id_centro_votacion">Centro de Votación</label>
+        {{ form.centro_votacion|add_class:"form-control"|attr:"rows:2"|attr:"maxlength:150" }}
+        <small id="error_centro_votacion" class="text-danger font-weight-bold" style="display:none;"></small>
+      </div>
+      <div class="form-group col-md-4">
+        <label for="id_ubicacion_fisica">Ubicación Física de Trabajo <span class="text-danger font-weight-bold" title="Obligatorio">*</span></label>
+        {{ form.ubicacion_fisica|add_class:"form-control"|attr:"rows:2"|attr:"maxlength:100" }}
+        <small id="error_ubicacion_fisica" class="text-danger font-weight-bold" style="display:none;"></small>
+      </div>
+    </div>
+
+    <div class="carnet-box mb-5">
+      <div class="d-flex align-items-center justify-content-between">
+         <div class="d-flex align-items-center">
+            <img src="{% static 'assets/images/shared/id_card.png' %}" alt="Carnet" style="width: 70px; margin-right: 15px;">
+            <div>
+                <h6 class="font-weight-bold mb-0">Carnet de la Patria</h6>
+                <small class="text-muted">¿Posee carnet?</small>
+            </div>
+         </div>
+         <label class="switch ml-3">
+             <input type="checkbox" id="posee_carnet_switch" name="posee_carnet">
+             <span class="slider round"></span>
+         </label>
+      </div>
+
+      <div id="campos_carnet" style="display: none;" class="mt-3">
+         <div class="form-row">
+           <div class="form-group col-md-6">
+             <label>Código</label>
+             {{ form.codigo_carnet|add_class:"form-control numeric-only"|attr:"maxlength:10" }}
+             <small id="error_codigo_carnet" class="text-danger font-weight-bold" style="display:none;"></small>
+           </div>
+           <div class="form-group col-md-6">
+             <label>Serial</label>
+             {{ form.serial_carnet|add_class:"form-control numeric-only"|attr:"maxlength:10" }}
+             <small id="error_serial_carnet" class="text-danger font-weight-bold" style="display:none;"></small>
+           </div>
+         </div>
+      </div>
+    </div>
+
+    <datalist id="lista_ubicaciones">
+      {% for u in ubicaciones_sugeridas %}<option value="{{ u }}"></option>{% endfor %}
+    </datalist>
+    <datalist id="lista_centros_votacion">
+      {% for c in centros_sugeridos %}<option value="{{ c }}"></option>{% endfor %}
+    </datalist>
+
+    <div class="text-center pb-5">
+      <a href="{% url 'listar_trabajadores' %}" class="btn btn-secondary btn-lg mr-2 px-5" style="border-radius: 50px;" title="Ver directorio de personal activo">
+        <i class="fas fa-arrow-left mr-2"></i>Volver
+      </a>
+      <button type="submit" class="btn btn-primary btn-lg px-5" style="border-radius: 50px;" title="Guardar">
+        <i class="fas fa-save mr-2"></i>Guardar
+      </button>
+    </div>
+  </form>
+</div>
+
+<div class="modal fade" id="modalDatosFaltantes" tabindex="-1" role="dialog" aria-labelledby="modalDatosFaltantesLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content" style="border-radius: 15px; border-top: 5px solid #dc3545;">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title font-weight-bold text-danger" id="modalDatosFaltantesLabel">
+          <i class="fas fa-exclamation-circle mr-2"></i> Datos Institucionales Faltantes
+        </h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar" title="Cerrar ventana">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body py-4 text-center">
+        <i class="fas fa-database fa-3x text-muted mb-3"></i>
+        <p class="mb-1 text-dark" style="font-size: 1.1rem;">No se encontraron registros de <strong>Cargos, Grados de Instrucción o Funciones</strong> en el sistema.</p>
+        <p class="text-muted small">Para registrar a un trabajador, primero debe configurar estos datos institucionales.</p>
+      </div>
+      <div class="modal-footer border-0 justify-content-center pt-0 pb-4">
+        <a href="{% url 'configuracion_plantel' %}" class="btn btn-danger px-4 font-weight-bold" style="border-radius: 8px;" title="Ir a la configuración de cargos">
+          <i class="fas fa-cog mr-1"></i> Ir a Configuración
+        </a>
+        <button type="button" class="btn btn-light border px-4 font-weight-bold" data-dismiss="modal" style="border-radius: 8px;" title="Cancelar y volver">Cancelar</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    window.GRADOS_CARGOS = JSON.parse('{{ grados_cargos_json|default:"{}"|escapejs }}');
+    window.FUNCIONES_VALIDAS = JSON.parse('{{ funciones_validas_json|default:"{}"|escapejs }}');
+    window.SEL_GRADO = "{{ grado_seleccionado|default:'' }}";
+    window.SEL_CARGO = "{{ cargo_seleccionado|default:'' }}";
+    window.SEL_FUNC = "{{ funcion_seleccionada|default:'' }}";
+    window.TRABAJADOR_ID = "{{ trabajador.id|default:'' }}";
+    window.LIMPIAR_BORRADOR_REGISTRO = {% if limpiar_borrador %}true{% else %}false{% endif %};
+    window.FORM_TIENE_ERRORES = {% if form.errors %}true{% else %}false{% endif %};
+    window.URL_VERIFICAR_CAMPO = "{% url 'api_verificar_campo_trabajador' %}";
+</script>
+<script src="{% static 'static_templates/js/pc/personal/registrar_trabajador.js' %}"></script>
+{% endblock %}

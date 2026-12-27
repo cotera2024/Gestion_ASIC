@@ -1,0 +1,188 @@
+{% comment %}Contenido común de PC y teléfono: cada función solo se anuncia si esta instalación la tiene.{% endcomment %}
+<div class="bg-decoration"></div>
+
+<div class="container main-container position-relative">
+
+  <div class="text-center mb-5 header-section">
+    <h1 class="display-3 font-weight-bold title-gradient">Sistema ASIC</h1>
+    <p class="lead text-dark subtitle-text">Gestión de recursos humanos para el Área de Salud Integral Comunitaria.</p>
+    <div class="separator-line"></div>
+  </div>
+
+  <div class="row justify-content-center mb-5">
+    <div class="col-lg-10">
+      <div class="card mission-card border-0">
+        <div class="card-body p-5 text-center">
+          <div class="icon-floating"><i class="fas fa-hospital-user fa-3x text-white"></i></div>
+          <h2 class="font-weight-bold mb-4 mt-3">Qué es</h2>
+          <p class="mission-text">
+            Reúne en un solo lugar la información del personal de la institución, desde su ingreso hasta su retiro, para consultarla, mantenerla al día, emitir sus documentos y protegerla.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title text-center mb-5">
+    <h2 class="font-weight-bold">Qué permite hacer</h2>
+    <p class="text-muted">Las herramientas del trabajo diario de talento humano.</p>
+  </div>
+
+  <div class="row justify-content-center">
+    <div class="col-md-4 mb-4">
+      <div class="feature-card h-100">
+        <div class="card-icon bg-gradient-blue"><i class="fas fa-users"></i></div>
+        <h4>Gestión del personal</h4>
+        <p>Registra a cada trabajador y su historial: activo, en reposo, incapacitado, suspendido, jubilado, egresado o fallecido. Incluye búsqueda avanzada y exportación a Excel.</p>
+      </div>
+    </div>
+    <div class="col-md-4 mb-4">
+      <div class="feature-card h-100">
+        <div class="card-icon bg-gradient-orange"><i class="fas fa-folder-open"></i></div>
+        <h4>Expedientes digitales</h4>
+        <p>Reúne los datos laborales, personales y los documentos de cada trabajador, con un aviso de la información que falta por completar.</p>
+      </div>
+    </div>
+    <div class="col-md-4 mb-4">
+      <div class="feature-card h-100">
+        <div class="card-icon bg-gradient-purple"><i class="fas fa-file-signature"></i></div>
+        <h4>Constancias</h4>
+        <p>Genera en PDF las constancias de trabajo, de aceptación de cargo y de ubicación física, con los datos y logos de la institución.</p>
+      </div>
+    </div>
+    <div class="col-md-4 mb-4">
+      <div class="feature-card h-100">
+        <div class="card-icon bg-gradient-teal"><i class="fas fa-chart-pie"></i></div>
+        <h4>Reportes</h4>
+        <p>Muestra estadísticas y gráficos de la nómina por cargo, grado de instrucción, ubicación y movimientos de personal.</p>
+      </div>
+    </div>
+    <div class="col-md-4 mb-4">
+      <div class="feature-card h-100">
+        <div class="card-icon bg-gradient-green"><i class="fas fa-book-open"></i></div>
+        <h4>Planillas y biblioteca</h4>
+        <p>Permite crear planillas a medida, recoger sus respuestas y organizar y redactar los documentos de la institución.</p>
+      </div>
+    </div>
+    <div class="col-md-4 mb-4">
+      <div class="feature-card h-100">
+        <div class="card-icon bg-gradient-red"><i class="fas fa-user-lock"></i></div>
+        <h4>Seguridad</h4>
+        <p>Cifra los datos personales, da a cada usuario solo los permisos de su rol, bloquea los intentos de acceso indebidos y registra la actividad en una bitácora.</p>
+      </div>
+    </div>
+
+    {% if system_config.online == 'enabled' %}
+    <div class="col-md-4 mb-4">
+      <div class="feature-card h-100">
+        <div class="card-icon bg-gradient-blue"><i class="fas fa-id-card"></i></div>
+        <h4>Autoservicio del trabajador</h4>
+        <p>Cada trabajador puede obtener sus constancias desde el portal, verificando su cédula y fecha de nacimiento.</p>
+      </div>
+    </div>
+    <div class="col-md-4 mb-4">
+      <div class="feature-card h-100">
+        <div class="card-icon bg-gradient-orange"><i class="fas fa-newspaper"></i></div>
+        <h4>Noticias</h4>
+        <p>Publica avisos con imágenes y documentos, con comentarios y reacciones del personal.</p>
+      </div>
+    </div>
+    <div class="col-md-4 mb-4">
+      <div class="feature-card h-100">
+        <div class="card-icon bg-gradient-teal"><i class="fas fa-brain"></i></div>
+        <h4>Asistente con inteligencia artificial</h4>
+        <p>Responde consultas sobre la información del sistema y ayuda a preparar tareas frecuentes.</p>
+      </div>
+    </div>
+    <div class="col-md-4 mb-4">
+      <div class="feature-card h-100">
+        <div class="card-icon bg-gradient-purple"><i class="fas fa-envelope-open-text"></i></div>
+        <h4>Correo</h4>
+        <p>Envía correos con archivos adjuntos a los trabajadores desde la cuenta que se configure.</p>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="col-md-4 mb-4">
+      <div class="feature-card h-100">
+        <div class="card-icon bg-gradient-green"><i class="fas fa-cloud-upload-alt"></i></div>
+        <h4>Respaldos</h4>
+        <p>Crea copias cifradas de la base de datos y los archivos{% if system_config.online == 'enabled' %}, en este equipo o en Google Drive,{% endif %} y las restaura si ocurre una falla.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title text-center mt-5 mb-4">
+    <h2 class="font-weight-bold">Cómo funciona aquí</h2>
+    <p class="text-muted">El sistema se ajusta al equipo y a la conexión de cada institución.</p>
+  </div>
+
+  <div class="row justify-content-center mb-5">
+    {% if system_config.optimizacion == 'enabled' %}
+    <div class="col-md-4 mb-4">
+      <div class="feature-card h-100">
+        <div class="card-icon bg-gradient-orange"><i class="fas fa-microchip"></i></div>
+        <h4>Modo optimizado</h4>
+        <p>Esta instalación está preparada para equipos con pocos recursos: consume menos memoria y reduce los efectos visuales.</p>
+      </div>
+    </div>
+    <div class="col-md-4 mb-4">
+      <div class="feature-card h-100">
+        <div class="card-icon bg-gradient-blue"><i class="fas fa-plug"></i></div>
+        <h4>Sin conexión</h4>
+        <p>Todo funciona en este equipo, sin internet. Las funciones que la necesitan quedan desactivadas.</p>
+      </div>
+    </div>
+    {% else %}
+    {% if system_config.multiusuarios == 'enabled' %}
+    <div class="col-md-4 mb-4">
+      <div class="feature-card h-100">
+        <div class="card-icon bg-gradient-blue"><i class="fas fa-network-wired"></i></div>
+        <h4>Varios equipos, un solo sistema</h4>
+        <p>Se instala en un equipo y los demás entran por la red local con conexión cifrada, consultando siempre la misma información.</p>
+      </div>
+    </div>
+    <div class="col-md-4 mb-4">
+      <div class="feature-card h-100">
+        <div class="card-icon bg-gradient-purple"><i class="fas fa-mobile-alt"></i></div>
+        <h4>Computadora y teléfono</h4>
+        <p>Cada pantalla tiene su versión para teléfono, pensada para usarse con el dedo.</p>
+      </div>
+    </div>
+    {% endif %}
+    {% if system_config.online != 'enabled' %}
+    <div class="col-md-4 mb-4">
+      <div class="feature-card h-100">
+        <div class="card-icon bg-gradient-green"><i class="fas fa-plug"></i></div>
+        <h4>Sin internet</h4>
+        <p>Sigue trabajando sin conexión a internet; las funciones que la necesitan quedan desactivadas.</p>
+      </div>
+    </div>
+    {% endif %}
+    <div class="col-md-4 mb-4">
+      <div class="feature-card h-100">
+        <div class="card-icon bg-gradient-orange"><i class="fas fa-tachometer-alt"></i></div>
+        <h4>Rápido en cualquier equipo</h4>
+        <p>Revisa los recursos del equipo al instalarse para recomendar la configuración adecuada, y guarda lo más consultado para abrir las pantallas al instante.</p>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="team-section mt-4">
+    <div class="team-header text-center text-white pt-5 pb-3">
+      <h2 class="font-weight-bold">Desarrollo</h2>
+    </div>
+    <div class="row justify-content-center pb-4 px-4">
+      <div class="col-md-6 col-lg-4 mb-4">
+        <div class="member-card text-center">
+          <div class="avatar-circle"><span class="initials">IC</span></div>
+          <h5>Isaac Daniel Cotera</h5>
+          <p class="role">Diseño y desarrollo del sistema</p>
+          <div class="bar-deco"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>

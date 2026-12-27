@@ -1,0 +1,32 @@
+{% load static %}
+{% load grupos_extras %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta name="author" content="Isaac Daniel Cotera (Cotera)">
+    <link rel="author" href="https://github.com/cotera2024">
+  <meta charset="UTF-8">
+  <title>Panel de inicio</title>
+  <link rel="shortcut icon" href="{% static 'assets/favicon/favicon.ico' %}" />
+  <link rel="icon" type="image/png" sizes="32x32" href="{% static 'assets/favicon/favicon-32x32.png' %}">
+  <link rel="icon" type="image/png" sizes="16x16" href="{% static 'assets/favicon/favicon-16x16.png' %}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{% static 'assets/favicon/apple-touch-icon.png' %}" />
+  <link rel="manifest" href="{% static 'assets/favicon/manifest.json' %}" />
+  <link rel="stylesheet" href="{% static 'vendor/fontawesome/css/all.min.css' %}">
+  <link rel="stylesheet" href="{% static 'static_templates/css/pc/panel/tarjetas_panel.css' %}">
+  {% if system_config.graficos == 'disabled' or system_config.optimizacion == 'enabled' %}
+  <link rel="stylesheet" href="{% static 'static_templates/tools/optimizador/optimizador.css' %}">
+  {% endif %}
+  <link rel="stylesheet" href="{% static 'static_templates/css/pc/panel/tarjetas_panel_fondo.css' %}">
+</head>
+<body>
+  <div class="main-content" style="background-image: url('{% if apariencia.fondo_url %}{{ apariencia.fondo_url }}{% elif system_config.graficos == 'disabled' or system_config.optimizacion == 'enabled' %}{% static "assets/images/backgrounds/home/desktop/home_background_desktop.avif" %}{% elif user|has_group:"Supervisor" %}{% static "assets/images/backgrounds/supervisor/desktop/supervisor_background_desktop.avif" %}{% else %}{% static "assets/images/backgrounds/admin/desktop/admin_background_desktop.avif" %}{% endif %}');">
+    <div class="hexagon-content">
+      {% if apariencia.distribucion == 'tarjetas' %}{% include "pc/panel/accesos_tarjetas.html" %}{% endif %}
+    </div>
+    {% if system_config.optimizacion != 'enabled' and not apariencia.reducir_animaciones %}
+    <script type="module" src="{% static 'static_templates/js/pc/panel/tarjetas_panel.js' %}"></script>
+    {% endif %}
+  </div>
+</body>
+</html>

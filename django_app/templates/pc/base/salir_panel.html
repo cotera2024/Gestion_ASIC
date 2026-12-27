@@ -1,0 +1,3 @@
+{% load static %}{% if request.resolver_match.url_name != 'admin-dashboard' and request.path != '/admin-dashboard/' and request.path != '/panel/' %}{% if request.es_telefono and apariencia.distribucion_movil == 'tarjetas' or not request.es_telefono and apariencia.distribucion == 'tarjetas' %}<link rel="stylesheet" href="{% static 'static_templates/css/comun/salir_panel.css' %}">
+<a href="{% url 'admin-dashboard' %}" class="boton-salir-panel" title="Volver al panel"><i class="fas fa-arrow-left"></i> Salir</a>
+{% endif %}{% endif %}

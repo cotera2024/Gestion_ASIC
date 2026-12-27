@@ -1,0 +1,99 @@
+{% extends 'mobile/base/base_admin.html' %}
+{% block js_sweetalert %}{% include "mobile/base/librerias_sweetalert.html" %}{% endblock %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'static_templates/css/mobile/constancias/buscar_constancias.css' %}">
+{% endblock %}
+
+{% block content %}
+<div id="loading-overlay" class="d-none theme-green">
+    <div class="reactor-container">
+        <div class="reactor">
+            <div class="coil-container">
+                <div class="coil coil-1"></div>
+                <div class="coil coil-2"></div>
+                <div class="coil coil-3"></div>
+            </div>
+            <div class="core-inner"></div>
+            <div class="core-outer"></div>
+        </div>
+        <p class="reactor-text" id="loading-text">PROCESANDO SOLICITUD...</p>
+    </div>
+</div>
+
+<div class="app-header-simple">
+    <a href="{% url 'vista_submenu' %}" class="btn-icon-back">
+        <i class="fas fa-arrow-left"></i>
+    </a>
+    <span class="header-title">Buscar Personal</span>
+    <div style="width: 40px;"></div>
+</div>
+
+<div class="container mt-4">
+    <form method="get" action="" class="search-bar-ios" id="search-form">
+        <div class="search-input-container">
+            <i class="fas fa-search search-icon-inside"></i>
+            <input type="text" name="q" class="native-input"
+                   placeholder="Cédula (ej: 12345678)"
+                   value="{{ request.GET.q }}" pattern="[0-9]+" inputmode="numeric" required autocomplete="off">
+        </div>
+        <button type="submit" class="btn-search-circle">
+            <i class="fas fa-arrow-right"></i>
+        </button>
+    </form>
+
+    <div class="results-wrapper mt-4">
+        {% if trabajadores %}
+            <p class="text-muted small ms-2 mb-2 fw-bold">
+                RESULTADOS (<span id="total-count">{{ trabajadores|length }}</span>)
+            </p>
+
+            <div class="list-group list-group-flush rounded-4 overflow-hidden shadow-sm" id="worker-list">
+                {% for trabajador in trabajadores %}
+                    <div class="list-group-item p-3 border-0 mb-1 position-relative worker-item lazy-item d-none">
+                        <div class="d-flex align-items-center">
+                            <div class="avatar-circle me-3">
+                                {{ trabajador.nombres|slice:":1" }}{{ trabajador.apellidos|slice:":1" }}
+                            </div>
+
+                            <div class="flex-grow-1">
+                                <h6 class="mb-0 fw-bold text-dark">{{ trabajador.nombres }} {{ trabajador.apellidos }}</h6>
+                                <small class="text-muted d-block">
+                                    <i class="fas fa-id-card me-1"></i>V-{{ trabajador.cedula }}
+                                </small>
+                            </div>
+
+                            <a href="{% url 'generar_planilla_pdf' trabajador.id %}"
+                               class="btn-action-mini js-generar-pdf"
+                               data-filename="Planilla_{{ trabajador.cedula }}.pdf"
+                               data-loading="GENERANDO PLANILLA...">
+                                <i class="fas fa-file-pdf"></i>
+                            </a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+            <div id="scroll-sentinel" style="height: 20px; margin-bottom: 20px;"></div>
+
+        {% elif request.GET %}
+            <div class="text-center py-5 text-muted">
+                <i class="fas fa-search fa-3x mb-3 opacity-25"></i>
+                <p>No se encontraron resultados.</p>
+            </div>
+        {% else %}
+             <div class="text-center py-5 text-muted opacity-50">
+                <i class="fas fa-keyboard fa-3x mb-3"></i>
+                <p>Escribe arriba para buscar.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'static_templates/js/mobile/constancias/buscar_constancias.js' %}"></script>
+{% endblock %}
+
+{% block css_tablas %}{% include "pc/base/librerias/tablas_css.html" %}{% endblock %}
+{% block js_tablas %}{% include "pc/base/librerias/tablas_js.html" %}{% endblock %}

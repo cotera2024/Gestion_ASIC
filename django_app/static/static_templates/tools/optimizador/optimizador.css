@@ -1,0 +1,137 @@
+*, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    animation-duration: 0s !important;
+    transition-duration: 0s !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    filter: none !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    will-change: auto !important;
+}
+
+@layer modo_optimo {
+    *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        filter: none !important;
+        box-shadow: none !important;
+        text-shadow: none !important;
+        will-change: auto !important;
+
+        background-attachment: scroll !important;
+    }
+}
+
+.fade-up,
+.card-entrance,
+.glass-card,
+.mail-badge,
+.security-badge,
+.btn-success-ultra,
+#notificacion-flotante {
+    opacity: 1 !important;
+    transform: none !important;
+}
+
+html, body,
+.dataTables_scrollBody,
+.dataTables_wrapper,
+.table-wrapper,
+.infinite-scroll-container,
+.table-responsive,
+div[style*="overflow"] {
+    scroll-behavior: auto !important;
+    -webkit-overflow-scrolling: auto !important;
+}
+
+.dataTables_scrollBody {
+    contain: paint;
+}
+
+.dataTable,
+.dataTable tr,
+.dataTable td,
+.dataTable th {
+    transform: none !important;
+    transition: none !important;
+}
+
+.dataTable tbody tr:hover {
+    background-color: rgba(0, 0, 0, 0.04) !important;
+}
+
+.card,
+.modal-content,
+.form-control,
+input,
+select,
+textarea {
+    border-radius: 4px !important;
+}
+
+.btn,
+.supremo-card {
+    transform: none !important;
+    transition: none !important;
+}
+
+.btn:hover,
+.btn:focus,
+.btn:active,
+.supremo-card:hover {
+    transform: none !important;
+    box-shadow: none !important;
+    transition: none !important;
+}
+
+.supremo-card:hover {
+    background-color: #3b5a7a !important;
+}
+
+a:hover {
+    text-decoration: underline !important;
+}
+
+@layer modo_optimo {
+    .fade-up,
+    .fade-up.delay-1,
+    .fade-up.delay-2,
+    .fade-up.delay-3 {
+        opacity: 1 !important;
+        transform: none !important;
+        animation: none !important;
+    }
+    .stat-card-inner,
+    .scroll-item,
+    .card-modern {
+        transition: none !important;
+        transform: none !important;
+    }
+    #verOtros {
+        cursor: pointer;
+        pointer-events: auto;
+    }
+}
+
+@layer modo_optimo {
+    .notification-item,
+    .scroll-item,
+    .plan-card,
+    .supremo-card {
+        content-visibility: auto;
+        contain-intrinsic-size: auto 96px;
+    }
+}
+
+@layer modo_optimo {
+    .main-content,
+    .contact-wrapper,
+    .jumbotron {
+        background-image: none !important;
+        background-color: var(--color-fondo, #f4f6f8) !important;
+    }
+}

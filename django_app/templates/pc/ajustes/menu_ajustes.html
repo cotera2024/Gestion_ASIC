@@ -1,0 +1,208 @@
+{% extends "pc/base/base_admin.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'vendor/animate/animate.min.css' %}">
+<link rel="stylesheet" href="{% static 'static_templates/css/pc/ajustes/menu_ajustes.css' %}">
+{% endblock %}
+{% block content %}
+<script src="{% static 'static_templates/js/pc/ajustes/menu_ajustes_pestanas.js' %}"></script>
+<div class="supremo-wrapper animate__animated animate__fadeIn">
+  <div id="supremoPanel" class="supremo-panel" role="main">
+
+    <div class="s-header">
+
+      <div class="supremo-toggle-track" id="supremoToggleTrack">
+        <button type="button" class="supremo-toggle-btn active" id="btnOptPersonalizacion" onclick="switchSupremoTab('personalizacion')" title="Ver opciones de personalización y preferencias">
+          <i class="fas fa-sliders-h"></i> <span>Personalización y Preferencias</span>
+        </button>
+        <button type="button" class="supremo-toggle-btn" id="btnOptSistema" onclick="switchSupremoTab('sistema')" title="Ver opciones técnicas del sistema">
+          <i class="fas fa-server"></i> <span>Configuración del Sistema</span>
+        </button>
+      </div>
+
+      {% if system_config.optimizacion != 'enabled' %}
+      <div class="metrics-area">
+          <div class="metric-item" id="cpu-container" data-toggle="tooltip" data-placement="bottom" title="Iniciando CPU...">
+              <svg class="metric-svg" viewBox="0 0 36 36">
+                  <path class="metric-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                  <path id="ring-cpu" class="metric-progress" stroke-dasharray="100, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" style="stroke: var(--metric-cpu);" />
+              </svg>
+              <i class="fas fa-microchip metric-icon-center" style="color: var(--metric-cpu);"></i>
+          </div>
+
+          <div class="metric-item" id="ram-container" data-toggle="tooltip" data-placement="bottom" title="Iniciando RAM...">
+              <svg class="metric-svg" viewBox="0 0 36 36">
+                  <path class="metric-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                  <path id="ring-ram" class="metric-progress" stroke-dasharray="100, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" style="stroke: var(--metric-ram);" />
+              </svg>
+              <i class="fas fa-memory metric-icon-center" style="color: var(--metric-ram);"></i>
+          </div>
+
+          <div class="metric-item" id="disk-container" data-toggle="tooltip" data-placement="bottom" title="Iniciando Disco...">
+              <svg class="metric-svg" viewBox="0 0 36 36">
+                  <path class="metric-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                  <path id="ring-disk" class="metric-progress" stroke-dasharray="100, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" style="stroke: var(--metric-disk);" />
+              </svg>
+              <i class="fas fa-hdd metric-icon-center" style="color: var(--metric-disk);"></i>
+          </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="s-body mt-4">
+
+      <div class="grid-cards-4-custom" id="grupoPersonalizacion">
+        <a href="{% url 'personalizacion' %}" class="supremo-card">
+          <div class="card-icon"><i class="fas fa-palette anim-spin"></i></div>
+          <div class="card-info">
+            <div class="card-title">Personalización</div>
+            <div class="card-desc">Tema, modo, fondo, menú y sonidos.</div>
+          </div>
+        </a>
+
+        <a href="{% url 'admin_sistema' %}" class="supremo-card">
+          <div class="card-icon"><i class="fas fa-user-tie anim-user"></i></div>
+          <div class="card-info">
+            <div class="card-title">Cargos y funciones</div>
+            <div class="card-desc">Gestiona cargos y funciones del menú de registro.</div>
+          </div>
+        </a>
+
+        {% if system_config.online == 'enabled' %}
+        <a href="{% url 'panel_supervisores' %}" class="supremo-card">
+          <div class="card-icon"><i class="fas fa-people-group anim-user"></i></div>
+          <div class="card-info">
+            <div class="card-title">Supervisores</div>
+            <div class="card-desc">Crear, eliminar y gestionar usuarios supervisores.</div>
+          </div>
+        </a>
+        {% endif %}
+
+        <a href="{% url 'cambiar_contraseña' %}" class="supremo-card">
+          <div class="card-icon"><i class="fas fa-lock anim-lock"></i></div>
+          <div class="card-info">
+            <div class="card-title">Cambiar Contraseña</div>
+            <div class="card-desc">Cambia la contraseña del administrador.</div>
+          </div>
+        </a>
+
+        <a href="{% url 'configuracion_plantel' %}" class="supremo-card">
+          <div class="card-icon"><i class="fas fa-sliders-h anim-spin"></i></div>
+          <div class="card-info">
+            <div class="card-title">Configuración del Sistema</div>
+            <div class="card-desc">Parámetros globales de planteles y títulos.</div>
+          </div>
+        </a>
+      </div>
+
+      <div class="grid-cards-pyramid" id="grupoSistema" style="display: none;">
+        {% if system_config.online == 'enabled' %}
+        <a href="javascript:void(0);" class="supremo-card" data-toggle="modal" data-target="#warningModal">
+          <div class="card-icon"><i class="fas fa-wifi anim-wifi"></i></div>
+          <div class="card-info">
+            <div class="card-title">Servicios externos</div>
+            <div class="card-desc">Claves del asistente, correo y Google Drive.</div>
+          </div>
+        </a>
+        {% endif %}
+
+        <a href="{% url 'backup_restore' %}" class="supremo-card">
+          <div class="card-icon"><i class="fas fa-database anim-db"></i></div>
+          <div class="card-info">
+            <div class="card-title">Respaldo local</div>
+            <div class="card-desc">Genera o restaura un respaldo local.</div>
+          </div>
+        </a>
+
+        {% if system_config.online == 'enabled' %}
+        <a href="{% url 'pasarela_nube' %}" class="supremo-card">
+          <div class="card-icon"><i class="fas fa-cloud-upload-alt anim-cloud"></i></div>
+          <div class="card-info">
+            <div class="card-title">Respaldo en la nube</div>
+            <div class="card-desc">Genera o restaura un respaldo en Google Drive.</div>
+          </div>
+        </a>
+        {% endif %}
+
+        <a href="{% url 'monitor_respaldos' %}" class="supremo-card">
+          <div class="card-icon"><i class="fas fa-shield-alt anim-shield"></i></div>
+          <div class="card-info">
+            <div class="card-title">Respaldos automáticos</div>
+            <div class="card-desc">Programación e historial de los respaldos.</div>
+          </div>
+        </a>
+
+        <a href="{% url 'monitor_seguridad' %}" class="supremo-card">
+          <div class="card-icon"><i class="fas fa-user-shield anim-shield" style="color: #f87171;"></i></div>
+          <div class="card-info">
+            <div class="card-title">Seguridad e Incidentes</div>
+            <div class="card-desc">Historial de actividad, accesos bloqueados y alertas.</div>
+          </div>
+        </a>
+      </div>
+
+    </div>
+
+    <div class="s-footer">
+      <span><i class="fas fa-info-circle mr-1"></i> Los cambios afectan el funcionamiento global.</span>
+      <span class="font-weight-bold">Consulta el Manual de Operaciones</span>
+  </div>
+</div>
+
+<div class="modal fade" id="warningModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border overflow-hidden shadow">
+      <div class="modal-header text-white border-0" style="background: #102a38;">
+        <h5 class="modal-title font-weight-bold"><i class="fas fa-exclamation-triangle mr-2"></i>Acción Sensible</h5>
+        <button type="button" class="close text-white" data-dismiss="modal">&times;</button>
+      </div>
+      <div class="modal-body p-4">
+        <p class="mb-0">Vas a modificar la configuración del sistema.</p>
+      </div>
+      <div class="modal-footer border-top p-3 bg-light">
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-dismiss="modal">Cancelar</button>
+        <a href="{% url 'edit_client_settings' %}" class="btn btn-primary btn-sm" style="background: var(--color-acento, #0b5d78); border-color: var(--color-acento, #0b5d78);">Continuar</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="configDriveModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border overflow-hidden shadow">
+        <div class="modal-header text-white border-0" style="background: #102a38;">
+          <h5 class="modal-title font-weight-bold"><i class="fas fa-cloud-upload-alt mr-2"></i>Configuración Requerida</h5>
+          <button type="button" class="close text-white" data-dismiss="modal">&times;</button>
+        </div>
+        <div class="modal-body p-4 text-center">
+          <div class="mb-3"><i class="fas fa-key fa-2x text-warning mb-2"></i><h5 class="font-weight-bold">Falta configuración</h5></div>
+          <p class="text-muted">El sistema no detecta los archivos de configuración necesarios para conectar con Google Drive.</p>
+          <p class="small border p-2 rounded bg-light">Dirígete al panel de <strong>Servicios externos</strong> para cargar el archivo <code>JSON de configuración</code> y autorizar la conexión.</p>
+        </div>
+        <div class="modal-footer border-top justify-content-center bg-light">
+          <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+          <a href="{% url 'edit_client_settings' %}" class="btn btn-success font-weight-bold"><i class="fas fa-cogs mr-2"></i>Ir a Configuración</a>
+        </div>
+      </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    window.SYSTEM_STATS_URL = "{% url 'system_stats' %}";
+
+    document.addEventListener('DOMContentLoaded', function() {
+        {% if messages %}
+            {% for message in messages %}
+                {% if "activar_modal_drive" in message.message %}
+
+                    $('#configDriveModal').modal('show');
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+    });
+</script>
+<script src="{% static 'static_templates/js/pc/ajustes/menu_ajustes.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends request.user_agent.is_mobile|yesno:"mobile/base/base_admin.html,pc/base/base_admin.html" %}
+{% load static %}
+{% block content %}
+<div class="container mt-4">
+
+<link rel="stylesheet" href="{% static 'static_templates/css/pc/planillas/respuestas_planillas.css' %}">
+
+<div class="card border-primary shadow-sm mb-3">
+  <div class="card-body d-flex justify-content-between align-items-center py-2">
+    <h5 class="text-primary mb-0">
+      <i class="fas fa-database"></i> Planillas Respondidas
+    </h5>
+    <a href="{% url 'usar_planilla' %}" class="btn btn-success btn-sm custom-btn" title="Nueva">
+      <i class="fas fa-plus"></i> Nueva
+    </a>
+  </div>
+</div>
+
+<div class="row g-2">
+  {% for planilla, respuestas in planillas_respuestas.items %}
+  <div class="col-12">
+    <div class="card card-planilla mb-3">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="text-primary mb-0"><i class="fas fa-clipboard-list"></i> {{ planilla.nombre }}</h6>
+          <span class="badge bg-primary text-white">{{ respuestas|length }} respuesta{{ respuestas|length|pluralize }}</span>
+        </div>
+
+        {% for r in respuestas %}
+        <div class="border rounded p-3 mb-2 bg-light">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="text-muted small"><strong>Registro:</strong> {{ r.fecha_respuesta|date:"d/m/Y H:i" }}</span>
+            <form action="{% url 'eliminar_respuesta_planilla' r.id %}" method="post" style="display:inline;" data-confirm="¿Seguro que quieres eliminar esta respuesta?">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-2" title="Eliminar respuesta">
+                <i class="fas fa-trash-alt"></i> Eliminar
+              </button>
+            </form>
+          </div>
+          <ul class="mb-0">
+            {% for key, value in r.datos.items %}
+            <li><strong>{{ key }}:</strong> {{ value|default:"—" }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% empty %}
+        <p class="text-muted small mb-0">No hay respuestas registradas para esta planilla.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12 text-center">
+    <p class="text-muted mt-2">No hay planillas guardadas aún.</p>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="modal fade" id="modalPlanilla" tabindex="-1" aria-labelledby="modalPlanillaLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content border-primary">
+      <div class="modal-header">
+        <h6 class="modal-title" id="modalPlanillaLabel"><i class="fas fa-table"></i> Planilla</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar" title="Cerrar ventana"></button>
+      </div>
+      <div class="modal-body">
+        <ul id="modalDatos"></ul>
+      </div>
+      <div class="modal-footer py-2">
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal" title="Cerrar">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+{% endblock %}

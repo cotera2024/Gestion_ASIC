@@ -1,0 +1,19 @@
+{% extends 'mobile/base/base_publica.html' %}
+{% load static %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'static_templates/css/mobile/publico/inicio.css' %}">
+    <style>
+        .jumbotron { background-image: {% if configuracion.foto_plantel %}url('{{ configuracion.foto_plantel.url }}'){% else %}url('{% static "assets/images/backgrounds/home/mobile/home_background_mobile.avif" %}') {% endif %} !important; }
+    </style>
+{% endblock extra_css %}
+
+{% block content %}
+    <div class="index-wrapper">
+        <section class="jumbotron">
+        </section>
+    </div>
+{% endblock content %}
+
+{% block extra_js %}
+{% endblock extra_js %}

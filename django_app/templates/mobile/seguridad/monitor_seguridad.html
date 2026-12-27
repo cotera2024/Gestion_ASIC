@@ -1,0 +1,203 @@
+{% extends 'mobile/base/base_admin.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'static_templates/css/mobile/seguridad/monitor_seguridad.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="mobile-sec-frame">
+
+    <div class="mobile-header">
+        <h1><i class="fas fa-user-shield" style="color: var(--danger);"></i> Movimientos y Seguridad</h1>
+        <div class="d-flex gap-2">
+            <button type="button" class="btn-pill-action btn-pill-vaciar" id="btnVaciarMobile">
+                <i class="fas fa-trash-alt"></i> Limpiar
+            </button>
+            <a href="{% url 'supremo' %}" class="btn-pill-action">
+                <i class="fas fa-chevron-left"></i> Ajustes
+            </a>
+        </div>
+    </div>
+
+    {% if ips_bloqueadas %}
+    <div class="section-title">Equipos o Cuentas Bloqueadas</div>
+    <div class="ios-group" style="border: 1px solid var(--danger);">
+        {% for b_ip in ips_bloqueadas %}
+        <div class="ios-row">
+            <div>
+                <strong style="color: var(--danger);"><i class="fas {% if b_ip.tipo == 'usuario' %}fa-user-lock{% else %}fa-desktop{% endif %} mr-1"></i> {{ b_ip.etiqueta|default:b_ip.ip }}</strong>
+                <div style="font-size: 11px; color: var(--text-secondary);">Restan ~{{ b_ip.minutos_restantes }} min por intentos fallidos</div>
+            </div>
+            <button type="button" class="btn-pill-action btn-desbloquear-mobile" data-ip="{{ b_ip.ip }}" data-usuario="{{ b_ip.usuario }}" data-etiqueta="{{ b_ip.etiqueta|default:b_ip.ip }}" style="background: var(--danger);">
+                <i class="fas fa-unlock mr-1"></i> Desbloquear
+            </button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="section-title">Resumen de Actividad</div>
+    <div class="ios-group">
+        <div class="ios-row">
+            <span><i class="fas fa-radiation mr-2" style="color: var(--danger);"></i> Incidentes Críticos Hoy</span>
+            <span class="kpi-row-val" style="color: var(--danger);">{{ criticos_hoy }}</span>
+        </div>
+        <div class="ios-row">
+            <span><i class="fas fa-ban mr-2" style="color: var(--warning);"></i> Accesos Bloqueados (7d)</span>
+            <span class="kpi-row-val" style="color: var(--warning);">{{ fuerza_bruta_semana }}</span>
+        </div>
+        <div class="ios-row">
+            <span><i class="fas fa-exclamation-triangle mr-2" style="color: #FACC15;"></i> Advertencias Recientes (7d)</span>
+            <span class="kpi-row-val" style="color: #FACC15;">{{ advertencias_semana }}</span>
+        </div>
+        <div class="ios-row">
+            <span><i class="fas fa-desktop mr-2" style="color: var(--accent-blue);"></i> Equipos Conectados (24h)</span>
+            <span class="kpi-row-val" style="color: var(--accent-blue);">{{ dispositivos_activos_24h }}</span>
+        </div>
+    </div>
+
+    <div class="mobile-tabs">
+        <a href="?tab=movimientos&rango={{ filtro_rango }}&modulo={{ filtro_mod }}&q={{ busqueda|urlencode }}"
+           class="mobile-tab-btn {% if tab_activo == 'movimientos' %}active{% endif %}">
+            <i class="fas fa-stream"></i> Movimientos ({{ total_movimientos }})
+        </a>
+        <a href="?tab=incidentes&rango={{ filtro_rango }}&modulo={{ filtro_mod }}&q={{ busqueda|urlencode }}"
+           class="mobile-tab-btn mobile-tab-incidentes {% if tab_activo == 'incidentes' %}active{% endif %}">
+            <i class="fas fa-shield-alt"></i> Incidentes ({{ total_incidentes }})
+        </a>
+    </div>
+
+    <div class="d-flex gap-2 justify-content-center px-3 mb-3">
+        <a href="{% url 'exportar_auditoria_excel' %}?tab={{ tab_activo }}&severidad={{ filtro_sev }}&modulo={{ filtro_mod }}&rango={{ filtro_rango }}&q={{ busqueda|urlencode }}" class="btn-pill-action btn-pill-excel flex-fill text-center justify-content-center">
+            <i class="fas fa-file-excel"></i> Exportar Excel
+        </a>
+    </div>
+
+    <div class="section-title">Filtros de Búsqueda</div>
+    <div class="mobile-filter-box">
+        <form method="GET" action="{% url 'monitor_seguridad' %}">
+            <input type="hidden" name="tab" value="{{ tab_activo }}">
+
+            <select name="modulo" data-label="Filtrar por Sección">
+                <option value="">Todas las Secciones</option>
+                <option value="auth" {% if filtro_mod == 'auth' %}selected{% endif %}>Inicio de Sesión y Cuentas</option>
+                <option value="personal" {% if filtro_mod == 'personal' %}selected{% endif %}>Registro de Trabajadores</option>
+                <option value="expedientes" {% if filtro_mod == 'expedientes' %}selected{% endif %}>Expedientes Digitales</option>
+                <option value="bunker" {% if filtro_mod == 'bunker' %}selected{% endif %}>Copias de Seguridad</option>
+                <option value="sistema" {% if filtro_mod == 'sistema' %}selected{% endif %}>Ajustes del Sistema</option>
+                <option value="amenaza" {% if filtro_mod == 'amenaza' %}selected{% endif %}>Alertas y Seguridad</option>
+            </select>
+
+            <select name="severidad" data-label="Nivel de Severidad">
+                <option value="">Nivel: Todos</option>
+                <option value="CRITICAL" {% if filtro_sev == 'CRITICAL' %}selected{% endif %}>Críticos</option>
+                <option value="WARNING" {% if filtro_sev == 'WARNING' %}selected{% endif %}>Advertencias</option>
+                <option value="INFO" {% if filtro_sev == 'INFO' %}selected{% endif %}>Informativos</option>
+            </select>
+
+            <select name="rango" data-label="Rango de Fechas">
+                <option value="hoy" {% if filtro_rango == 'hoy' %}selected{% endif %}>Hoy</option>
+                <option value="7d" {% if filtro_rango == '7d' %}selected{% endif %}>Últimos 7 días</option>
+                <option value="30d" {% if filtro_rango == '30d' %}selected{% endif %}>Últimos 30 días</option>
+                <option value="todos" {% if filtro_rango == 'todos' %}selected{% endif %}>Todo el historial</option>
+            </select>
+
+            <input type="text" name="q" value="{{ busqueda }}" placeholder="Buscar por usuario, acción, equipo...">
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn-pill-action flex-fill justify-content-center" style="background: var(--accent-blue);">
+                    <i class="fas fa-filter"></i> Filtrar
+                </button>
+                <a href="{% url 'monitor_seguridad' %}?tab={{ tab_activo }}" class="btn-pill-action flex-fill justify-content-center">
+                    <i class="fas fa-undo"></i> Restablecer
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <div class="section-title">
+        {% if tab_activo == 'incidentes' %}
+            Alertas de Seguridad ({{ total_registros }})
+        {% else %}
+            Historial de Movimientos ({{ total_registros }})
+        {% endif %}
+    </div>
+
+    {% for ev in page_obj %}
+    <div class="event-card {% if ev.severidad == 'CRITICAL' %}card-critico{% elif ev.severidad == 'WARNING' %}card-advertencia{% endif %}">
+        <div class="event-header">
+            <span class="event-time"><i class="far fa-clock mr-1"></i>{{ ev.fecha_hora|date:"d/m/Y H:i:s" }}</span>
+            {% if ev.severidad == 'CRITICAL' %}
+                <span class="badge-crit">CRÍTICO</span>
+            {% elif ev.severidad == 'WARNING' %}
+                <span class="badge-warn">ADVERTENCIA</span>
+            {% else %}
+                <span class="badge-info">NORMAL</span>
+            {% endif %}
+        </div>
+        <div class="event-action">
+            {% if ev.detalles.funcion %}
+                <span class="badge-m-func"><i class="fas fa-layer-group mr-1"></i>{{ ev.funcion_alias }}</span>
+            {% else %}
+                {{ ev.accion_legible }}
+            {% endif %}
+        </div>
+        <div class="event-meta">
+            <span><i class="fas fa-user mr-1"></i>{{ ev.usuario_str|default:"Sistema" }} ({{ ev.rol_usuario }})</span>
+            &bull;
+            <span><i class="fas {{ ev.icono_dispositivo }} mr-1"></i>{{ ev.origen_legible }}</span>
+            &bull;
+            <span>{{ ev.get_modulo_display|default:ev.modulo }}</span>
+        </div>
+        <div class="event-desc">{{ ev.descripcion }}</div>
+
+        {% if ev.tiene_recursos %}
+        <div class="m-recursos-row">
+            <span class="badge-m-lat {% if ev.tiempo_ms > 500 %}lat-slow{% elif ev.tiempo_ms > 200 %}lat-warn{% else %}lat-ok{% endif %}" title="Latencia">
+                <i class="fas fa-bolt"></i> {{ ev.tiempo_ms }} ms
+            </span>
+            <div class="d-flex align-items-center gap-2" style="font-size: 11px; color: var(--text-secondary);">
+                <span><i class="fas fa-microchip text-info mr-1"></i>CPU: {{ ev.cpu_uso }}%</span>
+                <span>|</span>
+                <span><i class="fas fa-memory text-warning mr-1"></i>RAM: {{ ev.ram_uso }}%</span>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    {% empty %}
+    <div class="text-center py-5 text-muted">
+        <i class="fas fa-shield-alt fa-3x mb-3 text-success"></i>
+        <div>No se encontraron registros para los filtros seleccionados.</div>
+    </div>
+    {% endfor %}
+
+    {% if page_obj.has_other_pages %}
+    <div class="d-flex justify-content-between align-items-center px-4 py-3">
+        {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}&tab={{ tab_activo }}&severidad={{ filtro_sev }}&modulo={{ filtro_mod }}&rango={{ filtro_rango }}&q={{ busqueda|urlencode }}" class="btn-pill-action">
+                <i class="fas fa-arrow-left"></i> Anterior
+            </a>
+        {% else %}
+            <div></div>
+        {% endif %}
+        <span style="font-size: 12px; color: var(--text-secondary);">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}&tab={{ tab_activo }}&severidad={{ filtro_sev }}&modulo={{ filtro_mod }}&rango={{ filtro_rango }}&q={{ busqueda|urlencode }}" class="btn-pill-action">
+                Siguiente <i class="fas fa-arrow-right"></i>
+            </a>
+        {% else %}
+            <div></div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    window.ASIC_DATOS = Object.assign(window.ASIC_DATOS || {}, { url_desbloquear_ip_ajax: "{% url 'desbloquear_ip_ajax' %}", url_limpiar_registros_seguridad_ajax: "{% url 'limpiar_registros_seguridad_ajax' %}", csrf_token: "{{ csrf_token }}" });
+</script>
+<script src="{% static 'static_templates/js/mobile/seguridad/monitor_seguridad.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% load static %}
+{% load widget_tweaks %}
+
+{% block content %}
+<div class="d-flex justify-content-center align-items-center" style="min-height:80vh; background: linear-gradient(135deg, #fbc2eb 0%, #a6c1ee 100%);">
+  <div class="bg-white p-4 p-md-5 rounded-4 shadow-lg" style="width:100%; max-width:420px; animation: fadeIn 1s ease;">
+    <h2 class="mb-3" style="font-weight:600; color:#333;">Recuperar contraseña</h2>
+    <p class="mb-4" style="color:#555;">Ingresa tu correo electrónico y recibirás un enlace para restablecer tu contraseña.</p>
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-group mb-3 text-start">
+        {% render_field form.email class="form-control form-control-lg" placeholder="Correo electrónico" %}
+      </div>
+      <button type="submit" class="btn btn-gradient w-100 py-2 fw-bold" title="Enviar enlace">Enviar enlace</button>
+    </form>
+  </div>
+</div>
+
+<link rel="stylesheet" href="{% static 'static_templates/css/pc/acceso/recuperar_contrasena.css' %}">
+{% endblock %}

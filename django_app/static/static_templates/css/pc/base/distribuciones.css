@@ -1,0 +1,559 @@
+:root {
+    --ancho-iconos: 68px;
+    --ancho-lateral: 250px;
+    --alto-inferior: 64px;
+}
+
+html[data-distribucion="lateral_izquierda"] .navbar-custom,
+html[data-distribucion="lateral_derecha"] .navbar-custom {
+    position: fixed !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    width: var(--ancho-lateral) !important;
+    min-width: var(--ancho-lateral) !important;
+    max-width: var(--ancho-lateral) !important;
+    height: 100vh !important;
+    z-index: 1040 !important;
+    padding: 16px 10px !important;
+    margin: 0 !important;
+    background: linear-gradient(180deg, #130e24 0%, #0c0818 100%) !important;
+    box-shadow: var(--shadow-sm);
+    border-top: none !important;
+    border-bottom: none !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+}
+
+html[data-distribucion="lateral_izquierda"] .navbar-custom {
+    left: 0 !important;
+    right: auto !important;
+    border-left: none !important;
+    border-right: 1px solid rgba(184, 41, 255, 0.35) !important;
+}
+
+html[data-distribucion="lateral_derecha"] .navbar-custom {
+    left: auto !important;
+    right: 0 !important;
+    border-right: none !important;
+    border-left: 1px solid rgba(184, 41, 255, 0.35) !important;
+}
+
+html[data-distribucion="lateral_izquierda"] .navbar-custom::-webkit-scrollbar,
+html[data-distribucion="lateral_derecha"] .navbar-custom::-webkit-scrollbar,
+html[data-distribucion="iconos_derecha"] .navbar-custom::-webkit-scrollbar {
+    width: 4px;
+}
+html[data-distribucion="lateral_izquierda"] .navbar-custom::-webkit-scrollbar-thumb,
+html[data-distribucion="lateral_derecha"] .navbar-custom::-webkit-scrollbar-thumb,
+html[data-distribucion="iconos_derecha"] .navbar-custom::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.22);
+    border-radius: 4px;
+}
+
+html[data-distribucion="lateral_izquierda"] #main-content {
+    margin-left: var(--ancho-lateral) !important;
+    margin-right: 0 !important;
+    padding-left: 0 !important;
+    padding-top: 0 !important;
+    width: calc(100% - var(--ancho-lateral)) !important;
+    max-width: calc(100% - var(--ancho-lateral)) !important;
+    min-height: 100vh !important;
+}
+
+html[data-distribucion="lateral_derecha"] #main-content {
+    margin-left: 0 !important;
+    margin-right: var(--ancho-lateral) !important;
+    padding-left: 0 !important;
+    padding-top: 0 !important;
+    width: calc(100% - var(--ancho-lateral)) !important;
+    max-width: calc(100% - var(--ancho-lateral)) !important;
+    min-height: 100vh !important;
+}
+
+html[data-distribucion="lateral_izquierda"] .navbar-custom .container-fluid,
+html[data-distribucion="lateral_derecha"] .navbar-custom .container-fluid {
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+}
+
+html[data-distribucion="lateral_izquierda"] .navbar-content,
+html[data-distribucion="lateral_derecha"] .navbar-content {
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    flex-wrap: nowrap !important;
+    justify-content: flex-start !important;
+    align-items: stretch !important;
+    gap: 3px !important;
+}
+
+html[data-distribucion="lateral_izquierda"] .navbar-center,
+html[data-distribucion="lateral_derecha"] .navbar-center {
+    order: 1 !important;
+    position: static !important;
+    transform: none !important;
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 0 10px 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+}
+
+html[data-distribucion="lateral_izquierda"] .avatar-container,
+html[data-distribucion="lateral_derecha"] .avatar-container {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 10px !important;
+    width: 100% !important;
+    padding: 10px 12px !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    border-radius: var(--radius, 8px) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+
+html[data-distribucion="lateral_izquierda"] .avatar-circle-wrapper,
+html[data-distribucion="lateral_derecha"] .avatar-circle-wrapper {
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    min-height: 40px !important;
+    max-width: 40px !important;
+    max-height: 40px !important;
+    transform: none !important;
+    flex-shrink: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: var(--shadow-sm);
+}
+
+html[data-distribucion="lateral_izquierda"] .avatar-circle-wrapper:hover,
+html[data-distribucion="lateral_derecha"] .avatar-circle-wrapper:hover {
+    transform: translateY(-1px) !important;
+}
+
+html[data-distribucion="lateral_izquierda"] .sidebar-user-meta,
+html[data-distribucion="lateral_derecha"] .sidebar-user-meta {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    min-width: 0 !important;
+    flex: 1 !important;
+}
+
+html[data-distribucion="lateral_izquierda"] .sidebar-user-name,
+html[data-distribucion="lateral_derecha"] .sidebar-user-name {
+    display: block !important;
+    font-size: 0.88rem !important;
+    font-weight: 700 !important;
+    color: #ffffff !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    line-height: 1.25 !important;
+}
+
+html[data-distribucion="lateral_izquierda"] .sidebar-user-role,
+html[data-distribucion="lateral_derecha"] .sidebar-user-role {
+    display: block !important;
+    font-size: 0.68rem !important;
+    font-weight: 600 !important;
+    color: var(--accent, #c8b6ff) !important;
+    letter-spacing: 0.4px !important;
+    text-transform: uppercase !important;
+    margin-top: 2px !important;
+}
+
+html[data-distribucion="lateral_izquierda"] .sidebar-section-label,
+html[data-distribucion="lateral_derecha"] .sidebar-section-label {
+    display: block !important;
+    font-size: 0.65rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.9px !important;
+    color: rgba(255, 255, 255, 0.42) !important;
+    padding: 6px 8px 3px !important;
+    text-transform: uppercase !important;
+}
+
+html[data-distribucion="lateral_izquierda"] .navbar-left,
+html[data-distribucion="lateral_derecha"] .navbar-left {
+    order: 2 !important;
+    flex: 0 0 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    gap: 3px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+html[data-distribucion="lateral_izquierda"] .navbar-right,
+html[data-distribucion="lateral_derecha"] .navbar-right {
+    order: 3 !important;
+    flex: 0 0 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    width: 100% !important;
+    gap: 3px !important;
+    margin: 0 !important;
+    padding: 0 0 6px 0 !important;
+}
+
+html[data-distribucion="lateral_izquierda"] .nav-item-link,
+html[data-distribucion="lateral_derecha"] .nav-item-link {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    width: 100% !important;
+    padding: 8px 11px !important;
+    font-size: 0.86rem !important;
+    font-weight: 600 !important;
+    border-radius: 9px !important;
+    color: rgba(240, 236, 255, 0.88) !important;
+    background: rgba(255, 255, 255, 0.02) !important;
+    border: 1px solid transparent !important;
+    text-decoration: none !important;
+    margin: 0 !important;
+    transition: all 0.16s ease !important;
+}
+
+html[data-distribucion="lateral_izquierda"] .nav-item-link i,
+html[data-distribucion="lateral_derecha"] .nav-item-link i {
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 7px !important;
+    background: rgba(255, 255, 255, 0.07) !important;
+    font-size: 0.88rem !important;
+    margin-right: 0 !important;
+    flex-shrink: 0 !important;
+    color: var(--accent, var(--color-acento, #0b5d78)) !important;
+    transition: all 0.16s ease !important;
+}
+
+html[data-distribucion="lateral_izquierda"] .nav-item-link .nav-text,
+html[data-distribucion="lateral_derecha"] .nav-item-link .nav-text {
+    display: inline !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+
+html[data-distribucion="lateral_izquierda"] .nav-item-link:hover,
+html[data-distribucion="lateral_derecha"] .nav-item-link:hover {
+    background: rgba(255, 255, 255, 0.09) !important;
+    border-color: rgba(255, 255, 255, 0.15) !important;
+    color: #ffffff !important;
+}
+
+html[data-distribucion="lateral_izquierda"] .nav-item-link:hover {
+    transform: translateX(3px) !important;
+}
+html[data-distribucion="lateral_derecha"] .nav-item-link:hover {
+    transform: translateX(-3px) !important;
+}
+
+html[data-distribucion="lateral_izquierda"] .nav-item-link:hover i,
+html[data-distribucion="lateral_derecha"] .nav-item-link:hover i {
+    background: var(--accent, var(--color-acento, #0b5d78)) !important;
+    color: #ffffff !important;
+    transform: translateY(-1px) !important;
+}
+
+html[data-distribucion="lateral_izquierda"] .navbar-quick-actions,
+html[data-distribucion="lateral_derecha"] .navbar-quick-actions {
+    order: 4 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    gap: 3px !important;
+    margin-top: auto !important;
+    padding-top: 10px !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+html[data-distribucion="lateral_izquierda"] .nav-logout-form,
+html[data-distribucion="lateral_derecha"] .nav-logout-form,
+html[data-distribucion="iconos_derecha"] .nav-logout-form,
+html[data-distribucion="inferior"] .nav-logout-form {
+    width: 100% !important;
+    margin: 0 !important;
+}
+
+html[data-distribucion="lateral_izquierda"] .nav-logout-btn,
+html[data-distribucion="lateral_derecha"] .nav-logout-btn,
+html[data-distribucion="iconos_derecha"] .nav-logout-btn,
+html[data-distribucion="inferior"] .nav-logout-btn {
+    width: 100% !important;
+    background: rgba(239, 68, 68, 0.12) !important;
+    border: 1px solid rgba(239, 68, 68, 0.28) !important;
+    color: #fca5a5 !important;
+    cursor: pointer !important;
+    text-align: left !important;
+}
+
+html[data-distribucion="lateral_izquierda"] .nav-logout-btn:hover,
+html[data-distribucion="lateral_derecha"] .nav-logout-btn:hover,
+html[data-distribucion="iconos_derecha"] .nav-logout-btn:hover,
+html[data-distribucion="inferior"] .nav-logout-btn:hover {
+    background: rgba(239, 68, 68, 0.25) !important;
+    color: #ffffff !important;
+    border-color: var(--color-alerta, #b91c1c) !important;
+}
+
+html[data-distribucion="lateral_izquierda"] .dropdown-menu-center {
+    position: fixed !important;
+    top: 14px !important;
+    left: calc(var(--ancho-lateral) + 10px) !important;
+    right: auto !important;
+    transform: none !important;
+}
+
+html[data-distribucion="lateral_derecha"] .dropdown-menu-center {
+    position: fixed !important;
+    top: 14px !important;
+    right: calc(var(--ancho-lateral) + 10px) !important;
+    left: auto !important;
+    transform: none !important;
+}
+
+html[data-distribucion="iconos_derecha"] .navbar-custom {
+    position: fixed !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    left: auto !important;
+    right: 0 !important;
+    width: var(--ancho-iconos) !important;
+    min-width: var(--ancho-iconos) !important;
+    max-width: var(--ancho-iconos) !important;
+    height: 100vh !important;
+    z-index: 1040 !important;
+    padding: 12px 6px !important;
+    margin: 0 !important;
+    background: #0b0914 !important;
+    border-top: none !important;
+    border-bottom: none !important;
+    border-right: none !important;
+    border-left: 1px solid rgba(255, 255, 255, 0.12) !important;
+    box-shadow: -4px 0 25px rgba(0, 0, 0, 0.6) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+}
+
+html[data-distribucion="iconos_derecha"] #main-content {
+    margin-left: 0 !important;
+    margin-right: var(--ancho-iconos) !important;
+    padding-left: 0 !important;
+    padding-top: 0 !important;
+    width: calc(100% - var(--ancho-iconos)) !important;
+    max-width: calc(100% - var(--ancho-iconos)) !important;
+    min-height: 100vh !important;
+}
+
+html[data-distribucion="iconos_derecha"] .navbar-custom .container-fluid {
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+}
+
+html[data-distribucion="iconos_derecha"] .navbar-content {
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 4px !important;
+}
+
+html[data-distribucion="iconos_derecha"] .nav-text,
+html[data-distribucion="iconos_derecha"] .sidebar-user-meta,
+html[data-distribucion="iconos_derecha"] .sidebar-section-label {
+    display: none !important;
+}
+
+html[data-distribucion="iconos_derecha"] .navbar-center {
+    order: 1 !important;
+    margin: 0 0 10px 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    justify-content: center !important;
+}
+
+html[data-distribucion="iconos_derecha"] .avatar-container {
+    position: static !important;
+    transform: none !important;
+    justify-content: center !important;
+}
+
+html[data-distribucion="iconos_derecha"] .avatar-circle-wrapper {
+    width: 42px !important;
+    height: 42px !important;
+    min-width: 42px !important;
+    min-height: 42px !important;
+    max-width: 42px !important;
+    max-height: 42px !important;
+    transform: none !important;
+}
+
+html[data-distribucion="iconos_derecha"] .navbar-left { order: 2 !important; display: flex !important; flex-direction: column !important; gap: 4px !important; }
+html[data-distribucion="iconos_derecha"] .navbar-right { order: 3 !important; display: flex !important; flex-direction: column !important; gap: 4px !important; }
+
+html[data-distribucion="iconos_derecha"] .nav-item-link {
+    position: relative !important;
+    justify-content: center !important;
+    text-align: center !important;
+    padding: 10px 0 !important;
+    border-radius: var(--radius, 8px) !important;
+    background: rgba(255, 255, 255, 0.03) !important;
+}
+
+html[data-distribucion="iconos_derecha"] .nav-item-link i {
+    margin: 0 !important;
+    font-size: 1.1rem !important;
+}
+
+html[data-distribucion="iconos_derecha"] .navbar-quick-actions {
+    order: 4 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+    margin-top: auto !important;
+    padding-top: 10px !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+html[data-distribucion="iconos_derecha"] .dropdown-menu-center {
+    position: fixed !important;
+    top: 14px !important;
+    right: calc(var(--ancho-iconos) + 10px) !important;
+    left: auto !important;
+    transform: none !important;
+}
+
+html[data-distribucion="inferior"] .navbar-custom {
+    position: fixed !important;
+    top: auto !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    height: var(--alto-inferior) !important;
+    max-height: var(--alto-inferior) !important;
+    z-index: 1040 !important;
+    padding: 0 16px !important;
+    border-bottom: none !important;
+    border-top: 1px solid rgba(184, 41, 255, 0.35) !important;
+    background: rgba(14, 8, 28, 0.96) !important;
+    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.6) !important;
+}
+
+html[data-distribucion="inferior"] #main-content {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: var(--alto-inferior) !important;
+    width: 100% !important;
+}
+
+html[data-distribucion="inferior"] .navbar-content {
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    gap: 8px !important;
+    height: 100% !important;
+}
+
+html[data-distribucion="inferior"] .navbar-left,
+html[data-distribucion="inferior"] .navbar-right {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 6px !important;
+}
+
+html[data-distribucion="inferior"] .navbar-quick-actions {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 6px !important;
+    margin-left: 8px !important;
+    padding-left: 10px !important;
+    border-left: 1px solid rgba(255, 255, 255, 0.16) !important;
+}
+
+html[data-distribucion="inferior"] .navbar-quick-actions .nav-text,
+html[data-distribucion="inferior"] .sidebar-section-label,
+html[data-distribucion="inferior"] .sidebar-user-meta {
+    display: none !important;
+}
+
+html[data-distribucion="inferior"] .navbar-quick-actions .nav-item-link {
+    position: relative !important;
+    padding: 7px 10px !important;
+    border-radius: 9px !important;
+    background: rgba(255, 255, 255, 0.06) !important;
+}
+
+html[data-distribucion="inferior"] .avatar-circle-wrapper {
+    width: 52px !important;
+    height: 52px !important;
+    transform: translateY(-8px) !important;
+}
+
+html[data-distribucion="inferior"] .dropdown-menu-center {
+    top: auto !important;
+    bottom: calc(100% + 12px) !important;
+    margin-bottom: 6px !important;
+}
+
+html[data-distribucion="inferior"] #notificacion-flotante {
+    bottom: calc(var(--alto-inferior) + 16px) !important;
+}
+
+html[data-distribucion="tarjetas"] .navbar-custom {
+    display: none !important;
+}
+
+html[data-distribucion="tarjetas"] #main-content {
+    padding-top: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+}

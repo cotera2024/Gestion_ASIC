@@ -1,0 +1,291 @@
+{% extends 'mobile/base/base_admin.html' %}
+{% load static %}
+{% load widget_tweaks %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'static_templates/css/mobile/ajustes/catalogos.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="mobile-tabs-container">
+    <ul class="nav nav-pills nav-pills-scroll" id="pills-tab" role="tablist">
+        <li class="nav-item"><a class="nav-link active" id="tab-grados" data-toggle="pill" href="#content-grados" role="tab">Grados</a></li>
+        <li class="nav-item"><a class="nav-link" id="tab-cargos" data-toggle="pill" href="#content-cargos" role="tab">Cargos</a></li>
+        <li class="nav-item"><a class="nav-link" id="tab-funciones" data-toggle="pill" href="#content-funciones" role="tab">Funciones</a></li>
+    </ul>
+</div>
+
+<div class="container-fluid">
+    <div class="tab-content" id="pills-tabContent">
+        <div class="tab-pane fade show active" id="content-grados" role="tabpanel">
+            <div class="editor-card" id="card-grado">
+                <div class="loading-overlay d-none"><div class="spinner-border text-primary"></div></div>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="text-primary font-weight-bold mb-0" id="title-grado">{% if grado_form.instance.pk %}Editar Grado{% else %}Nuevo Grado{% endif %}</h6>
+                    <small class="text-muted"><span class="text-danger font-weight-bold">*</span> Obligatorio</small>
+                </div>
+                <form id="grado-form" method="POST" action="">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label class="small font-weight-bold text-muted">NOMBRE <span class="text-danger font-weight-bold" title="Obligatorio">*</span></label>
+                        {{ grado_form.nombre|add_class:"form-control-custom w-100" }}
+                    </div>
+                    <div class="d-flex">
+                        {% if grado_form.instance.pk %}
+                        <a href="{% url 'admin_sistema' %}" class="btn btn-secondary mr-2 py-3 px-3 rounded-lg font-weight-bold" id="cancel-grado">Cancelar</a>
+                        {% endif %}
+                        <button type="submit" name="grado-submit" class="btn btn-primary flex-grow-1 py-3 rounded-lg font-weight-bold shadow-sm btn-save-ui">{% if grado_form.instance.pk %}ACTUALIZAR GRADO{% else %}GUARDAR GRADO{% endif %}</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white font-weight-bold">Directorio</div>
+                <div class="list-group list-group-flush" id="grado-list">
+                    {% for grado in grados %}
+                    <div class="list-group-item d-flex justify-content-between align-items-center grado-item" data-id="{{ grado.id }}" data-nombre="{{ grado.nombre }}">
+                        <span class="font-weight-bold text-dark">{{ grado.nombre }}</span>
+                        <div class="btn-group">
+                            <a href="?modelo=grado&accion=editar&id={{ grado.id }}" class="btn btn-sm btn-light text-warning border btn-circle mr-1" title="Editar"><i class="fa-solid fa-pencil"></i></a>
+                            <a data-post href="?modelo=grado&accion=borrar&id={{ grado.id }}" data-confirm="¿Deseas eliminar el grado «{{ grado.nombre }}»?" class="btn btn-sm btn-light text-danger border btn-circle" title="Eliminar"><i class="fa-solid fa-trash"></i></a>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="p-4 text-center text-muted small">No hay grados registrados.</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="content-cargos" role="tabpanel">
+            <div class="editor-card" id="card-cargo">
+                <div class="loading-overlay d-none"><div class="spinner-border text-primary"></div></div>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="text-primary font-weight-bold mb-0" id="title-cargo">Gestión de Cargo</h6>
+                    <small class="text-muted"><span class="text-danger font-weight-bold">*</span> Obligatorio</small>
+                </div>
+                <form id="cargo-form" method="POST" action="">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label class="small font-weight-bold text-muted">NOMBRE DEL CARGO <span class="text-danger font-weight-bold" title="Obligatorio">*</span></label>
+                        {{ cargo_form.nombre|add_class:"form-control-custom w-100" }}
+                    </div>
+                    <select id="cargo-grado-select" name="cargo-grado" multiple class="d-none">
+                        {% for g in grados %}
+                        <option value="{{ g.id }}" {% if g.id in selected_grado_ids %}selected{% endif %}>{{ g.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <label class="small font-weight-bold text-muted mb-0">ASOCIAR A GRADOS <span class="text-danger font-weight-bold" title="Obligatorio">*</span></label>
+                        <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 font-weight-bold shadow-sm" id="cargo-add-grado-btn">
+                            <i class="fas fa-plus-circle mr-1"></i> Añadir
+                        </button>
+                    </div>
+                    <div id="cargo-selected-grados" class="chip-wrapper mb-2">
+                        <span class="text-muted small font-italic placeholder-text w-100 text-center py-2">Toca "+ Añadir" para vincular</span>
+                    </div>
+                    {% if cargo_form.grado.errors %}
+                        <div class="text-danger small font-weight-bold mb-3">{{ cargo_form.grado.errors }}</div>
+                    {% endif %}
+                    <div class="d-flex">
+                        {% if cargo_form.instance.pk %}
+                        <a href="{% url 'admin_sistema' %}" class="btn btn-secondary mr-2 py-3 px-3 rounded-lg font-weight-bold" id="cancel-cargo">Cancelar</a>
+                        {% endif %}
+                        <button type="submit" name="cargo-submit" class="btn btn-success flex-grow-1 py-3 rounded-lg font-weight-bold shadow-sm btn-save-ui">{% if cargo_form.instance.pk %}ACTUALIZAR CARGO{% else %}GUARDAR CARGO{% endif %}</button>
+                    </div>
+                </form>
+            </div>
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white font-weight-bold d-flex justify-content-between align-items-center py-3">
+                    <span class="text-dark"><i class="fas fa-list-ul text-primary mr-2"></i> Lista de Cargos</span>
+                </div>
+                <div class="p-3 bg-light border-bottom">
+                    <label class="small font-weight-bold text-muted mb-1 d-block">Filtrar por Grado:</label>
+                    <select class="form-control form-control-sm rounded-pill" id="filter-cargos-grado-select">
+                        <option value="all">Todos los Grados</option>
+                        {% for g in grados %}
+                        <option value="{{ g.id }}">{{ g.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="card-body p-0" id="cargo-list">
+                    <div class="list-group list-group-flush" id="cargo-list-group">
+                        {% for c in cargos_unicos %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center cargo-item py-3 px-3 border-bottom" data-id="{{ c.id }}" data-grado-ids="{% for g in c.grado.all %}{{ g.id }}{% if not forloop.last %},{% endif %}{% endfor %}">
+                            <div>
+                                <div class="font-weight-bold text-dark search-text">{{ c.nombre }}</div>
+                                <div class="d-flex flex-wrap mt-1" style="gap: 4px;">
+                                    {% for g in c.grado.all %}
+                                    <small class="badge badge-light border text-muted"><i class="fas fa-graduation-cap mr-1"></i>{{ g.nombre }}</small>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <div class="btn-group">
+                                <a href="?modelo=cargo&accion=editar&id={{ c.id }}" class="btn btn-sm btn-light border text-warning btn-circle mr-1" title="Editar"><i class="fa-solid fa-pencil"></i></a>
+                                <a data-post href="?modelo=cargo&accion=borrar&id={{ c.id }}" data-confirm="¿Deseas eliminar el cargo «{{ c.nombre }}»?" class="btn btn-sm btn-light border text-danger btn-circle" title="Eliminar"><i class="fa-solid fa-trash"></i></a>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="p-4 text-center text-muted small">No hay cargos registrados.</div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="content-funciones" role="tabpanel">
+            <div class="editor-card" id="card-funcion">
+                <div class="loading-overlay d-none"><div class="spinner-border text-primary"></div></div>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="text-primary font-weight-bold mb-0" id="title-funcion">Definir Función</h6>
+                    <small class="text-muted"><span class="text-danger font-weight-bold">*</span> Obligatorio</small>
+                </div>
+                <form id="funcion-form" method="POST" action="">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label class="small font-weight-bold text-muted">DESCRIPCIÓN DE LA FUNCIÓN <span class="text-danger font-weight-bold" title="Obligatorio">*</span></label>
+                        {{ funcion_form.descripcion|add_class:"form-control-custom w-100" }}
+                    </div>
+                    <select id="funcion-cargo-select" name="funcion-cargo" multiple class="d-none">
+                        {% for c in cargos_unicos %}
+                        <option value="{{ c.id }}" {% if c.id in selected_cargo_ids %}selected{% endif %}>{{ c.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <label class="small font-weight-bold text-muted mb-0">VINCULAR A CARGOS <span class="text-danger font-weight-bold" title="Obligatorio">*</span></label>
+                        <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 font-weight-bold shadow-sm" id="funcion-add-cargo-btn">
+                            <i class="fas fa-plus-circle mr-1"></i> Seleccionar
+                        </button>
+                    </div>
+                    <div id="funcion-selected-cargos" class="chip-wrapper mb-2">
+                        <span class="text-muted small font-italic placeholder-text w-100 text-center py-2">Sin cargos vinculados</span>
+                    </div>
+                    {% if funcion_form.cargo.errors %}
+                        <div class="text-danger small font-weight-bold mb-3">{{ funcion_form.cargo.errors }}</div>
+                    {% endif %}
+                    <div class="d-flex">
+                        {% if funcion_form.instance.pk %}
+                        <a href="{% url 'admin_sistema' %}" class="btn btn-secondary mr-2 py-3 px-3 rounded-lg font-weight-bold" id="cancel-funcion">Cancelar</a>
+                        {% endif %}
+                        <button type="submit" name="funcion-submit" class="btn btn-success flex-grow-1 py-3 rounded-lg font-weight-bold shadow-sm btn-save-ui">{% if funcion_form.instance.pk %}ACTUALIZAR FUNCIÓN{% else %}GUARDAR FUNCIÓN{% endif %}</button>
+                    </div>
+                </form>
+            </div>
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white font-weight-bold d-flex justify-content-between align-items-center py-3">
+                    <span class="text-dark"><i class="fas fa-tasks text-primary mr-2"></i> Lista de Funciones</span>
+                </div>
+                <div class="p-3 bg-light border-bottom">
+                    <label class="small font-weight-bold text-muted mb-1 d-block">Filtrar por Cargo:</label>
+                    <select class="form-control form-control-sm rounded-pill" id="filter-funciones-cargo-select">
+                        <option value="all">Todos los Cargos</option>
+                        {% for c in cargos_unicos %}
+                        <option value="{{ c.id }}">{{ c.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="card-body p-0" id="funcion-list">
+                    <div class="list-group list-group-flush" id="funcion-list-group">
+                        {% for f in funciones_unicas %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center funcion-item py-3 px-3 border-bottom" data-id="{{ f.id }}" data-cargo-ids="{% for c in f.cargo.all %}{{ c.id }}{% if not forloop.last %},{% endif %}{% endfor %}">
+                            <div>
+                                <div class="font-weight-bold text-dark search-text">{{ f.descripcion }}</div>
+                                <div class="d-flex flex-wrap mt-1" style="gap: 4px;">
+                                    {% for c in f.cargo.all %}
+                                    <small class="badge badge-light border text-muted"><i class="fas fa-briefcase mr-1"></i>{{ c.nombre }}</small>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <div class="btn-group">
+                                <a href="?modelo=funcion&accion=editar&id={{ f.id }}" class="btn btn-sm btn-light border text-warning btn-circle mr-1" title="Editar"><i class="fa-solid fa-pencil"></i></a>
+                                <a data-post href="?modelo=funcion&accion=borrar&id={{ f.id }}" data-confirm="¿Deseas eliminar esta función específica?" class="btn btn-sm btn-light border text-danger btn-circle" title="Eliminar"><i class="fa-solid fa-trash"></i></a>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="p-4 text-center text-muted small">No hay funciones registradas.</div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalGradoPicker" tabindex="-1" role="dialog" aria-labelledby="modalGradoPickerLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" role="document">
+    <div class="modal-content rounded-lg border-0 shadow-lg">
+      <div class="modal-header bg-primary text-white border-0 py-3">
+        <h6 class="modal-title font-weight-bold mb-0" id="modalGradoPickerLabel">
+          <i class="fas fa-graduation-cap mr-2"></i> Asociar Grados de Instrucción
+        </h6>
+        <button type="button" class="close text-white" data-dismiss="modal" aria-label="Cerrar">&times;</button>
+      </div>
+      <div class="modal-body p-3">
+        <div class="mb-3">
+          <input type="text" id="grade-picker-search" class="form-control form-control-sm rounded-pill px-3" placeholder="Buscar grado...">
+        </div>
+        <p class="small text-muted mb-2 font-weight-bold">Toca los grados para vincularlos al cargo:</p>
+        <div class="list-group list-group-flush custom-scroll" id="grade-picker-list" style="max-height: 320px; overflow-y: auto;">
+            {% for g in grados %}
+            <button type="button" class="list-group-item list-group-item-action picker-item d-flex justify-content-between align-items-center py-3 px-3 rounded-lg mb-2 border shadow-xs" data-id="{{ g.id }}" data-label="{{ g.nombre }}">
+                <span class="font-weight-bold text-dark item-text">{{ g.nombre }}</span>
+                <i class="far fa-circle text-muted check-icon fa-lg"></i>
+            </button>
+            {% endfor %}
+        </div>
+      </div>
+      <div class="modal-footer border-0 pt-0">
+        <button type="button" class="btn btn-primary btn-block rounded-pill py-2 font-weight-bold shadow-sm" data-dismiss="modal">
+          <i class="fas fa-check mr-1"></i> LISTO
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="funcion-picker-modal" tabindex="-1" role="dialog" aria-labelledby="modalFuncionPickerLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" role="document">
+    <div class="modal-content rounded-lg border-0 shadow-lg">
+      <div class="modal-header bg-primary text-white border-0 py-3">
+        <h6 class="modal-title font-weight-bold mb-0" id="modalFuncionPickerLabel">
+          <i class="fas fa-briefcase mr-2"></i> Vincular Cargos a Función
+        </h6>
+        <button type="button" class="close text-white" data-dismiss="modal" id="funcion-picker-close" aria-label="Cerrar">&times;</button>
+      </div>
+      <div class="modal-body p-0 d-flex flex-column" style="max-height: 70vh;">
+        <div class="p-2 bg-light border-bottom small font-weight-bold text-muted">1. SELECCIONA UN GRADO:</div>
+        <div class="d-flex flex-wrap p-2 border-bottom bg-white" id="funcion-picker-grades" style="max-height: 120px; overflow-y: auto;">
+            {% for g in grados %}
+            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill mr-1 mb-1 fp-grade font-weight-bold" data-id="{{ g.id }}">{{ g.nombre }}</button>
+            {% endfor %}
+        </div>
+        <div class="p-2 bg-light border-bottom small font-weight-bold text-muted">2. TOCA LOS CARGOS PARA VINCULAR:</div>
+        <div id="funcion-picker-cargos" class="p-2 flex-grow-1 bg-white custom-scroll" style="max-height: 250px; overflow-y: auto;">
+            <p class="text-center my-4 text-muted small">Selecciona un grado arriba para ver sus cargos.</p>
+        </div>
+      </div>
+      <div class="modal-footer border-0 pt-0">
+        <button type="button" class="btn btn-primary btn-block rounded-pill py-2 font-weight-bold shadow-sm" data-dismiss="modal">
+          <i class="fas fa-check mr-1"></i> LISTO
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    window.ADMIN_SISTEMA_URLS = {
+        apiCargosPorGrado: "{% url 'api_cargos_por_grado' 0 %}",
+        apiFuncionesPorCargo: "{% url 'api_funciones_por_cargo' 0 %}",
+        apiArbolGrado: "{% url 'api_arbol_grado' 0 %}",
+        apiArbolCompleto: "{% url 'api_arbol_completo' %}",
+        cargosPorGrado: "{% url 'api_cargos_por_grado' 0 %}",
+        funcionesPorCargo: "{% url 'api_funciones_por_cargo' 0 %}",
+        arbolGrado: "{% url 'api_arbol_grado' 0 %}",
+        arbolCompleto: "{% url 'api_arbol_completo' %}"
+    };
+</script>
+<script src="{% static 'static_templates/js/mobile/ajustes/catalogos.js' %}"></script>
+{% endblock %}

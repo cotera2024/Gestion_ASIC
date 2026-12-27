@@ -1,0 +1,43 @@
+{% extends 'mobile/base/base_admin.html' %}
+{% load static %}
+{% load grupos_extras %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'static_templates/css/mobile/panel/tarjetas_panel.css' %}">
+<style>
+    .dashboard-background-fixed {
+{% if apariencia.fondo_movil_url %}        background-image: url('{{ apariencia.fondo_movil_url }}');
+{% else %}
+        background-image: url('{% if user|has_group:"Supervisor" %}{% static "assets/images/backgrounds/supervisor/mobile/supervisor_background_mobile.jpeg" %}{% else %}{% static "assets/images/backgrounds/admin/mobile/admin_background_mobile.jpeg" %}{% endif %}');
+        background-image: image-set(url('{% if user|has_group:"Supervisor" %}{% static "assets/images/backgrounds/supervisor/mobile/supervisor_background_mobile.avif" %}{% else %}{% static "assets/images/backgrounds/admin/mobile/admin_background_mobile.avif" %}{% endif %}') type('image/avif'), url('{% if user|has_group:"Supervisor" %}{% static "assets/images/backgrounds/supervisor/mobile/supervisor_background_mobile.jpeg" %}{% else %}{% static "assets/images/backgrounds/admin/mobile/admin_background_mobile.jpeg" %}{% endif %}') type('image/jpeg'));
+{% endif %}
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-background-fixed"></div>
+
+{% if apariencia.distribucion_movil == 'tarjetas' %}
+{% include "mobile/panel/accesos_tarjetas.html" %}
+{% else %}
+<div class="dashboard-greeting-wrapper">
+    <div class="dashboard-compact-card animate__animated animate__fadeInDown">
+        <div class="greeting-accent-bar"></div>
+        <div class="greeting-content">
+            <h2 class="greeting-user-title">Hola, {{ user.first_name|default:user.username }}</h2>
+            <p class="greeting-user-subtitle">
+                {% if user|has_group:"Supervisor" %}Panel de Supervisión Móvil{% else %}Panel de Control Móvil{% endif %}
+            </p>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    window.ASIC_DATOS = Object.assign(window.ASIC_DATOS || {}, { sonido_panel: "{% if user|has_group:"Supervisor" %}supervisormobile{% else %}adminmobile{% endif %}" });
+</script>
+<script src="{% static 'static_templates/js/mobile/panel/tarjetas_panel.js' %}"></script>
+{% endblock %}

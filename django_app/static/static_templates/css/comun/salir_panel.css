@@ -1,0 +1,11 @@
+.boton-salir-panel {
+    position: fixed; bottom: 16px; left: 16px; z-index: 1040; display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 16px; border-radius: 50px; background: var(--barra, rgba(15, 8, 30, 0.92)); color: #fff !important;
+    font-weight: 600; font-size: 0.9rem; text-decoration: none; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+.boton-salir-panel:hover { filter: brightness(1.25); }
+
+.app-header .boton-salir-panel { position: static; margin-left: auto; margin-right: 8px; padding: 4px 12px; font-size: 0.8rem; box-shadow: none; }
+@media (max-width: 767.98px) {
+    .boton-salir-panel { bottom: 12px; left: 12px; gap: 6px; padding: 7px 14px; font-size: 0.82rem; }
+}

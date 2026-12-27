@@ -1,0 +1,20 @@
+.recovery-card-mob {
+        background: rgba(15, 23, 42, 0.94);
+        border: 1px solid rgba(16, 185, 129, 0.35);
+        border-radius: var(--radius, 8px);
+color: #fff;
+        padding: 24px 18px;
+        margin: 20px auto;
+        max-width: 440px;
+    }
+    .req-item-mob {
+        font-size: 0.75rem;
+        color: #6c7b88;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 3px;
+    }
+    .req-valid-mob {
+        color: #34d399 !important;
+    }

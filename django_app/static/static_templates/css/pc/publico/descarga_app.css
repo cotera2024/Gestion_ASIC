@@ -1,0 +1,310 @@
+.descarga-hero-container {
+    padding: 2.5rem 1rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: calc(88vh - 70px);
+    background: radial-gradient(circle at 50% 15%, rgba(26, 52, 138, 0.05) 0%, rgba(244, 246, 249, 0.8) 100%);
+}
+
+.descarga-panel-card {
+    background: #ffffff;
+    border-radius: var(--radius, 8px);
+    box-shadow: 0 14px 40px rgba(0, 31, 63, 0.09);
+    border: 1px solid rgba(26, 52, 138, 0.1);
+    padding: 2.5rem;
+    max-width: 1080px;
+    width: 100%;
+    position: relative;
+}
+
+.app-titulo {
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: #1a348a;
+    letter-spacing: -0.5px;
+}
+
+.app-subtitulo {
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+
+.app-lema {
+    max-width: 680px;
+    font-size: 1.02rem;
+    color: #495057;
+    line-height: 1.55;
+    margin-top: 0.5rem;
+}
+
+.aviso-wifi-banner {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    background: linear-gradient(135deg, #eef4ff, #e3edff);
+    border: 1.5px solid #bdd6ff;
+    border-radius: var(--radius, 8px);
+    padding: 1.1rem 1.5rem;
+    color: #1a348a;
+    box-shadow: 0 3px 10px rgba(26, 52, 138, 0.04);
+}
+
+.aviso-wifi-icono {
+    min-width: 46px;
+    height: 46px;
+    border-radius: var(--radius, 8px);
+    background: #1a348a;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    box-shadow: 0 4px 10px rgba(26, 52, 138, 0.25);
+    flex-shrink: 0;
+}
+
+.aviso-wifi-texto strong {
+    display: block;
+    font-size: 1rem;
+    margin-bottom: 0.2rem;
+    color: #0f2361;
+}
+
+.aviso-wifi-texto p {
+    font-size: 0.92rem;
+    line-height: 1.45;
+    color: #2b3a55;
+}
+
+.selector-sistemas {
+    background: #f1f4f9;
+    padding: 6px;
+    border-radius: var(--radius, 8px);
+    gap: 6px;
+    border: 1px solid #e1e6ef;
+}
+
+.selector-sistemas .nav-link {
+    border-radius: var(--radius, 8px);
+    font-weight: 700;
+    font-size: 0.98rem;
+    color: #495057;
+    padding: 0.75rem 1.25rem;
+    transition: all 0.2s ease;
+    border: none;
+}
+
+.selector-sistemas .nav-link:hover {
+    color: #1a348a;
+    background: rgba(255, 255, 255, 0.7);
+}
+
+.selector-sistemas .nav-link.active {
+    background: #1a348a;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(26, 52, 138, 0.25);
+}
+
+.tarjeta-sistema {
+    background: #ffffff;
+    border-radius: var(--radius, 8px);
+    border: 1px solid #e9ecef;
+    padding: 1.75rem;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.02);
+}
+
+.sistema-titulo {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #212529;
+    margin-bottom: 0.5rem;
+}
+
+.sistema-desc {
+    font-size: 0.95rem;
+    color: #555555;
+    line-height: 1.55;
+    margin-bottom: 1.25rem;
+}
+
+.btn-descarga-principal {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1rem 1.4rem;
+    border-radius: var(--radius, 8px);
+    color: #ffffff !important;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    border: none;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+}
+
+.btn-descarga-principal:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16);
+}
+
+.btn-descarga-principal:active {
+    transform: translateY(0);
+}
+
+.btn-descarga-principal.btn-win {
+    background: linear-gradient(135deg, #1a348a 0%, #0066cc 100%);
+}
+
+.btn-descarga-principal.btn-linux {
+    background: linear-gradient(135deg, #1b6e3f 0%, #20c997 100%);
+}
+
+.btn-descarga-principal.btn-android {
+    background: linear-gradient(135deg, #107c41 0%, #28a745 100%);
+}
+
+.btn-descarga-principal .btn-icono {
+    font-size: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+}
+
+.btn-descarga-principal .btn-detalles {
+    flex: 1;
+}
+
+.btn-descarga-principal .btn-titulo {
+    display: block;
+    font-size: 1.15rem;
+    font-weight: 800;
+    line-height: 1.25;
+}
+
+.btn-descarga-principal .btn-sub {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 400;
+    opacity: 0.92;
+    margin-top: 2px;
+}
+
+.btn-descarga-principal .btn-flecha {
+    font-size: 1.2rem;
+    background: rgba(255, 255, 255, 0.2);
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s ease;
+}
+
+.btn-descarga-principal:hover .btn-flecha {
+    transform: translateY(2px);
+}
+
+.guia-pasos-card {
+    background: #f8fafd;
+    border: 1px solid #e2eaf5;
+    border-radius: var(--radius, 8px);
+    padding: 1.4rem;
+}
+
+.pasos-encabezado {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #1a348a;
+    margin-bottom: 1rem;
+}
+
+.paso-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+    margin-bottom: 0.9rem;
+}
+
+.paso-item:last-child {
+    margin-bottom: 0;
+}
+
+.paso-numero {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #1a348a;
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.paso-texto strong {
+    display: block;
+    font-size: 0.92rem;
+    color: #212529;
+    margin-bottom: 0.15rem;
+}
+
+.paso-texto p {
+    font-size: 0.84rem;
+    color: #666666;
+    margin-bottom: 0;
+    line-height: 1.35;
+}
+
+.qr-tarjeta-destacada {
+    background: #f8fafd;
+    border: 1px solid #e2eaf5;
+    border-radius: var(--radius, 8px);
+    padding: 1.4rem;
+}
+
+.qr-encabezado {
+    font-size: 1.05rem;
+    color: #1a348a;
+}
+
+.qr-marco-blanco {
+    background: #ffffff;
+    border: 2px solid #dde6f3;
+    border-radius: var(--radius, 8px);
+    padding: 0.85rem;
+    display: inline-block;
+    margin: 0.5rem auto;
+}
+
+.qr-imagen-hd {
+    width: 175px;
+    height: 175px;
+    display: block;
+}
+
+.caracteristicas-mini-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.65rem;
+}
+
+.caract-chip {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    background: #f8fafd;
+    border: 1px solid #e3ebf5;
+    padding: 0.55rem 0.85rem;
+    border-radius: var(--radius, 8px);
+    font-size: 0.83rem;
+    color: #333333;
+    font-weight: 500;
+}
+
+.caract-chip i {
+    font-size: 0.95rem;
+}

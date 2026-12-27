@@ -1,0 +1,217 @@
+{% load static %}
+{% load grupos_extras %}
+<!DOCTYPE html>
+<html lang="es" {% include "pc/base/apariencia_atributos.html" %}>
+<head>
+    <meta name="author" content="Isaac Daniel Cotera (Cotera)">
+    <link rel="author" href="https://github.com/cotera2024">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión ASIC | Administración</title>
+    <script src="{% static 'static_templates/js/pc/base/base_admin_deteccion_movil.js' %}"></script>
+    <link rel="shortcut icon" href="{% static 'assets/favicon/favicon.ico' %}" />
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'assets/favicon/favicon-32x32.png' %}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{% static 'assets/favicon/favicon-16x16.png' %}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'assets/favicon/apple-touch-icon.png' %}" />
+    <link rel="manifest" href="{% static 'assets/favicon/manifest.json' %}" />
+    {% if system_config.graficos == 'disabled' or system_config.optimizacion == 'enabled' or not apariencia.sonido %}<script>window.ASIC_SIN_SONIDO = true;</script>{% else %}<script src="{% static 'assets/sounds/audio_manager.js' %}" defer></script>{% endif %}
+        <script src="{% static 'vendor/jquery/jquery-3.7.1.min.js' %}"></script>
+        {% block js_jquery_ui %}{% endblock %}
+        <script src="{% static 'static_templates/js/pc/base/base_admin_tooltips.js' %}"></script>
+
+        <link href="{% static 'vendor/bootstrap/bootstrap.min.css' %}" rel="stylesheet" />
+        <link rel="stylesheet" href="{% static 'static_templates/css/comun/tokens.css' %}">
+        {% block css_control_recursos %}{% endblock %}
+        <link rel="preload" href="{% static 'vendor/fontawesome/webfonts/fa-solid-900.woff2' %}" as="font" type="font/woff2" crossorigin>
+        <link rel="stylesheet" href="{% static 'vendor/fontawesome/css/all.min.css' %}">
+
+        <link rel="stylesheet" href="{% static 'static_templates/css/pc/base/base_admin.css' %}">
+{% block css_tablas %}{% endblock %}
+        {% block extra_css %}{% endblock extra_css %}
+
+    {% if system_config.graficos == 'disabled' or system_config.optimizacion == 'enabled' %}
+    <link rel="stylesheet" href="{% static 'static_templates/tools/optimizador/optimizador.css' %}">
+    {% endif %}
+    <link rel="stylesheet" href="{% static 'static_templates/css/pc/base/base_admin_globales.css' %}">
+<link rel="stylesheet" href="{% static 'static_templates/tools/notificaciones/notificaciones.css' %}">
+{% if apariencia.distribucion != 'clasica' %}<link rel="stylesheet" href="{% static 'static_templates/css/pc/base/distribuciones.css' %}">{% endif %}
+{% include "pc/base/apariencia_cabecera.html" %}
+    <link rel="stylesheet" href="{% static 'static_templates/css/comun/modal_avisos.css' %}">
+    <script src="{% static 'static_templates/js/comun/modal_avisos.js' %}" defer></script>
+</head>
+<body {% if cantidad_notificaciones > 0 %}class="has-notifications"{% endif %}>
+    <div id="page-loader"></div>
+    <div id="page-transition-overlay"></div>
+    <nav class="navbar navbar-expand-md navbar-dark fixed-top navbar-custom">
+        <div class="container-fluid">
+            <div class="navbar-content">
+                <div class="navbar-left">
+                    {% if system_config.online == 'enabled' %}
+                        {% if user|has_group:"ADMIN" %}
+                        <a href="{% url 'verificar_configuracion' 'ia_preguntas' %}" class="nav-link nav-item-link btn-validar-servicio" title="Asistente con IA">
+                            <i class="fas fa-robot"></i> <span class="nav-text">Asistente</span>
+                        </a>
+                        {% endif %}
+                        <a href="{% url 'verificar_configuracion' 'gmail_trabajador' %}" class="nav-link nav-item-link btn-validar-servicio" title="Gestión de Correos Institucionales (Gmail CDI)">
+                            <i class="fas fa-envelope-open-text"></i> <span class="nav-text">Gmail</span>
+                        </a>
+                        <a href="{% url 'crear_noticia' %}" class="nav-link nav-item-link" title="Portal de Noticias, Comunicados y Encuestas">
+                            <i class="fas fa-newspaper"></i> <span class="nav-text">Noticias</span>
+                        </a>
+                        {% if user|has_group:"ADMIN" %}
+                        <a href="{% url 'supremo' %}" class="nav-link nav-item-link" title="Ajustes y Parámetros del Sistema">
+                            <i class="fas fa-cog"></i> <span class="nav-text">Ajustes</span>
+                        </a>
+                        {% endif %}
+                    {% else %}
+                        <a href="{% url 'planillas_completas' %}" class="nav-link nav-item-link" title="Biblioteca de Planillas y Formularios Digitales">
+                            <i class="fas fa-file-signature"></i> <span class="nav-text">Biblioteca</span>
+                        </a>
+                        {% if user|has_group:"Supervisor" or user|has_group:"ADMIN" %}
+                        <a href="javascript:void(0);" data-url="{% url 'vista_submenu' %}" class="nav-link nav-item-link btn-validar-export" title="Generar Constancias Laborales Oficiales">
+                            <i class="fas fa-file-alt"></i> <span class="nav-text">Constancias</span>
+                        </a>
+                        {% endif %}
+                    {% endif %}
+                </div>
+                <div class="navbar-center">
+                    <div class="avatar-container" title="Perfil y Sesión de Usuario">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-toggle="dropdown" style="padding: 0;" title="Menú de Usuario">
+                            <div class="avatar-circle-wrapper">
+                                <div class="avatar-circle-inner">
+                                    <img src="{% static 'assets/images/logos/asic/home_icon.png' %}" alt="Avatar" class="avatar-img-custom" />
+                                </div>
+                            </div>
+                        </a>
+                        <div class="sidebar-user-meta">
+                            <span class="sidebar-user-name">{{ request.user.first_name|default:request.user.username|default:"Usuario" }}</span>
+                            <span class="sidebar-user-role">
+                                {% if user|has_group:"ADMIN" %}
+                                    <i class="fas fa-crown"></i> Administrador
+                                {% elif user|has_group:"Supervisor" %}
+                                    <i class="fas fa-user-shield"></i> Supervisor
+                                {% endif %}
+                            </span>
+                        </div>
+                        <div class="dropdown-menu dropdown-menu-center shadow-lg dropdown-menu-custom" style="left: 50%; transform: translateX(-50%);">
+                            <div class="dropdown-header-custom">
+                                {% if user|has_group:"ADMIN" %}
+                                    <i class="fas fa-crown"></i> {{ request.user.first_name|default:"Administrador" }}
+                                {% elif user|has_group:"Supervisor" %}
+                                    <i class="fas fa-user-shield"></i> Supervisor
+                                {% endif %}
+                            </div>
+                            <a class="dropdown-item dropdown-item-custom" href="{% url 'admin-dashboard' %}" title="Ir al Panel de Inicio">
+                                <i class="fas fa-home fa-fw"></i> Inicio
+                            </a>
+                            {% if user|has_group:"ADMIN" %}
+                            <a class="dropdown-item dropdown-item-custom" href="{% url 'notificaciones' %}" title="Bandeja de Notificaciones y Alertas">
+                                <i class="fas fa-bell fa-fw {% if cantidad_notificaciones > 0 %}campana-vibrante text-danger{% endif %}"></i>
+                                Notificaciones
+                                {% if cantidad_notificaciones > 0 %}
+                                <span class="badge badge-danger badge-counter ml-1">{{ cantidad_notificaciones }}</span>
+                                {% endif %}
+                            </a>
+                            {% endif %}
+                            <a class="dropdown-item dropdown-item-custom" href="{% url 'personalizacion' %}" title="Tema, fondo y distribución">
+                                <i class="fas fa-palette fa-fw"></i> Personalización
+                            </a>
+                            {% if system_config.online != 'enabled' %}
+                            <a class="dropdown-item dropdown-item-custom" href="{% url 'supremo' %}" title="Configuración del Servidor">
+                                <i class="fas fa-cog fa-fw"></i> Configuración
+                            </a>
+                            {% endif %}
+                            <div class="dropdown-divider" style="border-top: 1px solid rgba(0, 243, 255, 0.3); margin: 10px 0;"></div>
+                            <form action="{% url 'logout' %}" method="post" class="m-0 text-center">
+                                {% csrf_token %}
+                                <button type="submit" class="dropdown-item dropdown-item-custom text-danger" style="background: none;" title="Cerrar sesión">
+                                    <i class="fas fa-power-off fa-fw"></i> Cerrar sesión
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="navbar-right">
+                    <a href="{% url 'dashboard_reportes' %}" class="nav-link nav-item-link" title="Panel de Métricas, Gráficos y Estadísticas">
+                        <i class="fas fa-tachometer-alt"></i> <span class="nav-text">Reporte</span>
+                    </a>
+                    <a href="{% url 'listar_trabajadores' %}" class="nav-link nav-item-link" title="Directorio General y Registro de Personal">
+                        <i class="fas fa-users"></i> <span class="nav-text">Registro</span>
+                    </a>
+                    {% if system_config.online == 'enabled' %}
+                        <a href="{% url 'planillas_completas' %}" class="nav-link nav-item-link" title="Biblioteca de Planillas y Formularios Digitales">
+                            <i class="fas fa-file-signature"></i> <span class="nav-text">Biblioteca</span>
+                        </a>
+                        {% if user|has_group:"Supervisor" or user|has_group:"ADMIN" %}
+                        <a href="javascript:void(0);" data-url="{% url 'vista_submenu' %}" class="nav-link nav-item-link btn-validar-export" title="Generar Constancias Laborales Oficiales">
+                            <i class="fas fa-file-alt"></i> <span class="nav-text">Constancias</span>
+                        </a>
+                        {% endif %}
+                    {% endif %}
+                </div>
+                <div class="navbar-quick-actions">
+                    <div class="sidebar-section-label">ACCIONES Y CUENTA</div>
+                    <a href="{% url 'admin-dashboard' %}" class="nav-link nav-item-link nav-quick-item" title="Ir al Panel de Inicio">
+                        <i class="fas fa-home"></i> <span class="nav-text">Inicio</span>
+                    </a>
+                    {% if user|has_group:"ADMIN" %}
+                    <a href="{% url 'notificaciones' %}" class="nav-link nav-item-link nav-quick-item nav-notif-btn" title="Bandeja de Notificaciones y Alertas">
+                        <i class="fas fa-bell {% if cantidad_notificaciones > 0 %}campana-vibrante text-danger{% endif %}"></i>
+                        <span class="nav-text">Notificaciones</span>
+                        {% if cantidad_notificaciones > 0 %}
+                        <span class="badge badge-danger badge-counter ml-auto">{{ cantidad_notificaciones }}</span>
+                        {% endif %}
+                    </a>
+                    {% endif %}
+                    <a href="{% url 'personalizacion' %}" class="nav-link nav-item-link nav-quick-item" title="Tema, fondo y distribución">
+                        <i class="fas fa-palette"></i> <span class="nav-text">Apariencia</span>
+                    </a>
+                    {% if system_config.online != 'enabled' and user|has_group:"ADMIN" %}
+                    <a href="{% url 'supremo' %}" class="nav-link nav-item-link nav-quick-item" title="Configuración del Servidor">
+                        <i class="fas fa-cog"></i> <span class="nav-text">Ajustes</span>
+                    </a>
+                    {% endif %}
+                    <form action="{% url 'logout' %}" method="post" class="m-0 nav-logout-form">
+                        {% csrf_token %}
+                        <button type="submit" class="nav-link nav-item-link nav-quick-item nav-logout-btn text-danger" title="Cerrar sesión">
+                            <i class="fas fa-power-off"></i> <span class="nav-text">Cerrar sesión</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </nav>
+    {% include "pc/base/salir_panel.html" %}
+    <main id="main-content">
+        {% block messages %}{% include "pc/base/mensajes.html" %}{% endblock messages %}
+        {% block content %}{% endblock content %}
+    </main>
+    {% if user|has_group:"ADMIN" %}
+    <div id="notificacion-flotante" onclick="window.location.href='{% url 'notificaciones' %}';" style="cursor: pointer;" title="Ver notificaciones">
+        <i class="fas fa-bell mr-3 text-danger"></i>
+        <span>Tienes <strong id="conteo-flotante" style="color: #ff4d4d;">{{ cantidad_notificaciones|default:0 }}</strong> Notificaciones.</span>
+    </div>
+    {% endif %}
+    <script>
+        window.ADMIN_URLS = { verificar_plantel: "{% url 'verificar_plantel' %}" };
+        window.CSRF_TOKEN = '{{ csrf_token }}';
+    </script>
+    <script src="{% static 'static_templates/js/pc/base/base_admin_acciones.js' %}"></script>
+    <meta name="csrf-token" content="{{ csrf_token }}">
+
+        <script src="{% static 'vendor/popper/popper.min.js' %}"></script>
+        <script src="{% static 'vendor/bootstrap/bootstrap.min.js' %}"></script>
+{% block js_tablas %}{% endblock %}
+        <script src="{% static 'vendor/sweetalert2/sweetalert2.all.min.js' %}"></script>
+        <script src="{% static 'static_templates/tools/notificaciones/notificaciones.js' %}" defer></script>
+        <script src="{% static 'static_templates/js/pc/base/base_admin_formularios.js' %}"></script>
+        {% if system_config.graficos == 'disabled' or system_config.optimizacion == 'enabled' %}
+        <script src="{% static 'static_templates/tools/optimizador/optimizador.js' %}"></script>
+        {% else %}
+        <script src="{% static 'static_templates/js/pc/base/base_admin.js' %}"></script>
+        {% endif %}
+        {% block js_control_recursos %}{% endblock %}
+        {% block extra_js %}{% endblock extra_js %}
+
+</body>
+</html>

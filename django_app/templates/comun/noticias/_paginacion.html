@@ -1,0 +1,39 @@
+{% if noticias.paginator.num_pages > 1 %}
+<nav aria-label="Paginación de noticias" class="my-4 d-flex justify-content-center">
+    <ul class="pagination pagination-sm mb-0 shadow-sm flex-wrap justify-content-center">
+        {% if noticias.has_previous %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ noticias.previous_page_number }}" aria-label="Página anterior" title="Página anterior">
+                <i class="fas fa-chevron-left"></i>
+            </a>
+        </li>
+        {% else %}
+        <li class="page-item disabled">
+            <span class="page-link" aria-hidden="true"><i class="fas fa-chevron-left"></i></span>
+        </li>
+        {% endif %}
+
+        {% for num in noticias.rango_paginas %}
+            {% if num == "..." %}
+            <li class="page-item disabled"><span class="page-link">…</span></li>
+            {% elif num == noticias.number %}
+            <li class="page-item active" aria-current="page"><span class="page-link font-weight-bold">{{ num }}</span></li>
+            {% else %}
+            <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+            {% endif %}
+        {% endfor %}
+
+        {% if noticias.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ noticias.next_page_number }}" aria-label="Página siguiente" title="Página siguiente">
+                <i class="fas fa-chevron-right"></i>
+            </a>
+        </li>
+        {% else %}
+        <li class="page-item disabled">
+            <span class="page-link" aria-hidden="true"><i class="fas fa-chevron-right"></i></span>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}

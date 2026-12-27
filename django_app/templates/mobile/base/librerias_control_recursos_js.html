@@ -1,0 +1,15 @@
+{% load static %}<div id="escudo-overlay">
+    <div class="reactor-container">
+        <div class="reactor-core">
+            <i class="fas fa-atom"></i>
+        </div>
+        <div id="escudo-percent">0%</div>
+        <div class="progress-wrapper">
+            <div id="escudo-bar"></div>
+        </div>
+        <div id="file-info" style="font-size: 0.7rem; color: #c8b6ff; margin-bottom: 10px;"></div>
+        <div id="escudo-status">Preparando...</div>
+        <button id="escudo-cancel" class="escudo-cancel-btn">Cancelar</button>
+    </div>
+</div>
+<script src="{% static 'static_templates/tools/control_recursos/control_recursos.js' %}" defer></script>

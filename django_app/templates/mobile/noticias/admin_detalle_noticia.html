@@ -1,0 +1,89 @@
+{% extends 'mobile/base/base_admin.html' %}
+{% block css_control_recursos %}{% include "mobile/base/librerias_control_recursos_css.html" %}{% endblock %}
+{% block js_control_recursos %}{% include "mobile/base/librerias_control_recursos_js.html" %}{% endblock %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'static_templates/css/mobile/noticias/detalle_noticia.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container py-3" style="max-width: 680px;">
+    <div class="card border-0 shadow-sm mb-3" style="border-radius: 14px; overflow: hidden;">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center py-2 px-3">
+            <a href="{% url 'admin_noticias' %}" class="btn btn-light btn-sm rounded-pill border font-weight-bold">
+                <i class="fas fa-arrow-left mr-1"></i> Volver
+            </a>
+            <div class="d-flex" style="gap: 6px;">
+                <a href="{% url 'editar_noticia' noticia.id %}" class="btn btn-primary btn-sm rounded-pill px-3 font-weight-bold">
+                    <i class="fas fa-edit mr-1"></i> Editar
+                </a>
+            </div>
+        </div>
+
+        <div class="card-body p-3">
+            <h4 class="font-weight-bold mb-1" style="font-size: 1.15rem;">{{ noticia.titulo }}</h4>
+            <div class="small text-muted mb-3">
+                <i class="far fa-calendar-alt mr-1"></i> {{ noticia.fecha_publicacion|date:"d/m/Y H:i" }}
+                <span class="mx-1">·</span>
+                <i class="fas fa-comments mr-1 text-primary"></i> {{ noticia.comentarios.count }}
+            </div>
+
+            <div class="mb-3" style="white-space: pre-line; font-size: 0.94rem; line-height: 1.55;">{{ noticia.contenido }}</div>
+
+            {% if noticia.imagenes.all %}
+            <div class="d-flex mb-3" style="gap: 8px; overflow-x: auto;">
+                {% for img in noticia.imagenes.all %}
+                <div style="flex: 0 0 120px; height: 100px; border-radius: 8px; overflow: hidden; border: 1px solid #e2e8f0;" onclick="verArchivo('{{ img.imagen.url }}', 'img')">
+                    <img loading="lazy" decoding="async" src="{{ img.imagen.url }}" alt="Foto" style="width: 100%; height: 100%; object-fit: cover;">
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-5" id="comentarios" style="border-radius: 14px;">
+        <div class="card-body p-3">
+            <h5 class="font-weight-bold mb-3" style="font-size: 1rem;">
+                <i class="fas fa-comments text-primary mr-1"></i> Comentarios ({{ noticia.comentarios.count }})
+            </h5>
+
+            <form method="post" enctype="multipart/form-data" id="mainCommentForm" class="mb-4">
+                {% csrf_token %}
+                <input type="text" name="nombre" class="form-control form-control-sm mb-2" value="{{ nombre_admin }}" placeholder="Nombre..." required>
+                <textarea name="contenido" class="form-control form-control-sm mb-2" rows="3" placeholder="Escribir comentario o respuesta..." required></textarea>
+                <div class="d-flex justify-content-between align-items-center" style="gap: 8px;">
+                    <label for="file-upload" class="btn btn-sm btn-light border mb-0" id="label-file">
+                        <i class="fas fa-paperclip mr-1"></i> <span id="text-file">Adjuntar</span>
+                    </label>
+                    <input id="file-upload" type="file" name="archivo" style="display:none;" onchange="updateFileName(this)">
+                    <button type="submit" name="comentario_submit" class="btn btn-primary btn-sm rounded-pill px-4 font-weight-bold">
+                        Publicar <i class="fas fa-paper-plane ml-1"></i>
+                    </button>
+                </div>
+            </form>
+
+            <div id="lista-comentarios">
+                {% include 'mobile/noticias/lista_comentarios.html' %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalVisor" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-transparent border-0">
+            <div class="visor-content">
+                <span class="btn-close-visor" data-dismiss="modal">&times;</span>
+                <div id="visor-body"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'vendor/htmx/htmx.min.js' %}"></script>
+<script src="{% static 'static_templates/js/pc/noticias/detalle_noticia.js' %}"></script>
+{% endblock %}

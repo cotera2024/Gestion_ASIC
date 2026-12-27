@@ -1,0 +1,39 @@
+{% extends 'pc/base/base_publica.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'static_templates/css/pc/acceso/recuperar_contrasena_enviado.css' %}">
+{% endblock extra_css %}
+
+{% block content %}
+<div class="recover-wrapper">
+    <div class="animated-bg"></div>
+
+    <div class="glass-card">
+
+        <div class="mail-badge">
+            <i class="fas fa-satellite-dish mr-1"></i> Enlace enviado
+        </div>
+
+        <div class="icon-wrapper">
+            <i class="fas fa-envelope-open-text"></i>
+        </div>
+
+        <h2 class="welcome-text">Revisa tu bandeja</h2>
+        <p class="subtitle-text">
+            Hemos enviado las instrucciones a tu correo electrónico.<br>
+            <span style="font-size: 13px; opacity: 0.8; display: block; margin-top: 8px;">
+                (No olvides revisar la carpeta de <span class="highlight-text">SPAM</span> por si acaso).
+            </span>
+        </p>
+
+        <a href="{% url 'adminlogin' %}" class="btn-ultra-return" id="btn-return" title="VOLVER AL INICIO">
+            VOLVER AL INICIO <i class="fas fa-home ml-2"></i>
+        </a>
+    </div>
+</div>
+{% endblock content %}
+
+{% block extra_js %}
+<script src="{% static 'static_templates/js/pc/acceso/recuperar_contrasena_enviado.js' %}"></script>
+{% endblock extra_js %}

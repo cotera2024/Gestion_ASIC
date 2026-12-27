@@ -1,0 +1,111 @@
+{% extends 'mobile/base/base_publica.html' %}
+{% load static %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'static_templates/css/mobile/publico/constancias_publicas.css' %}">
+{% endblock extra_css %}
+
+{% block content %}
+<div class="mobile-container py-4 px-3">
+
+    <div class="header-section mb-4 text-center">
+        <h2 class="page-title font-weight-bold" style="color: #1de9b6; text-shadow: 0 0 10px rgba(29, 233, 182, 0.4); font-size: 1.8rem;">
+            <i class="fas fa-search me-2"></i>Constancia de Trabajo
+        </h2>
+        <p class="page-subtitle text-muted small">Ubica tus datos para generar el documento oficial</p>
+    </div>
+
+    <div class="search-card shadow-sm animate__animated animate__fadeInDown mb-4">
+        <form method="get" autocomplete="off">
+            <div class="mb-3">
+                <input type="text" name="cedula" class="form-control bg-dark text-white" style="border: 1px solid rgba(29, 233, 182, 0.3); border-radius: 10px; padding: 12px;" placeholder="Cédula (ej: 12345678)" value="{{ request.GET.cedula }}" pattern="[0-9]+" inputmode="numeric" required autofocus autocomplete="off">
+            </div>
+            <button type="submit" class="btn w-100 py-3 font-weight-bold text-dark" style="background: linear-gradient(135deg, #1de9b6, #00b4db); border-radius: 12px; box-shadow: 0 5px 15px rgba(29, 233, 182, 0.3);">
+                <i class="fas fa-search me-2"></i> BUSCAR CONSTANCIA
+            </button>
+        </form>
+    </div>
+
+    {% if bloqueo_intentos %}
+        <div class="alert alert-danger text-center mt-4 mx-auto" style="max-width: 650px;">
+            <i class="fas fa-user-lock mr-2"></i><strong>Demasiados intentos fallidos.</strong> Por seguridad, espera 15 minutos antes de volver a intentarlo o acude a Talento Humano.
+        </div>
+    {% elif trabajador %}
+        <div class="results-feedback text-center mt-4 mb-3 animate__animated animate__fadeIn">
+            <span class="badge rounded-pill text-dark px-3 py-2 shadow-sm" style="background: #1de9b6; font-size: 0.85rem;">
+                <i class="fas fa-check-circle me-1"></i> Identidad verificada
+            </span>
+        </div>
+
+        <div class="workers-list">
+            <div class="worker-card shadow-lg mb-4 animate__animated animate__fadeInUp" style="background: rgba(25, 35, 50, 0.9); border: 1px solid rgba(29, 233, 182, 0.2); border-radius: 16px; overflow: hidden;">
+                <div class="worker-header p-3" style="background: rgba(0, 0, 0, 0.3); border-bottom: 1px solid rgba(255,255,255,0.05);">
+                    <div class="d-flex align-items-center">
+                        <div class="worker-icon me-3" style="width: 50px; height: 50px; min-width: 50px; background: linear-gradient(135deg, #1de9b6, #00b4db); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #08121f; font-size: 1.5rem; box-shadow: 0 0 15px rgba(29, 233, 182, 0.4);">
+                            <i class="fas fa-user-tie"></i>
+                        </div>
+                        <div class="worker-title">
+                            <h5 class="worker-name mb-0 text-white font-weight-bold" style="font-size: 1.1rem;">{{ trabajador.nombres }} {{ trabajador.apellidos }}</h5>
+                            <small class="text-uppercase" style="color: #1de9b6; font-size: 0.65rem; letter-spacing: 1px;">
+                                <i class="fas fa-briefcase me-1"></i> {{ trabajador.cargo|default:"Personal Activo" }}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="worker-details p-3">
+                    <div class="d-flex justify-content-between mb-2 pb-2 border-bottom border-secondary">
+                        <span class="text-muted small"><i class="fas fa-id-card me-2"></i>Cédula</span>
+                        <span class="text-white font-weight-bold">V-{{ trabajador.cedula }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2 pb-2 border-bottom border-secondary">
+                        <span class="text-muted small"><i class="fas fa-barcode me-2"></i>Código</span>
+                        <span class="text-white">{{ trabajador.codigo|default:"N/A" }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-muted small"><i class="fas fa-hospital me-2"></i>Dependencia</span>
+                        <span class="text-white">{{ trabajador.dependencia|default:"Sede Central" }}</span>
+                    </div>
+
+                    <a href="{% url 'generar_planilla_pdf' trabajador.id %}" class="btn btn-block w-100 py-2 font-weight-bold text-dark btn-generate-pdf" style="background: #1de9b6; border-radius: 10px; box-shadow: 0 0 10px rgba(29, 233, 182, 0.4);">
+                        <i class="fas fa-file-pdf me-2"></i> DESCARGAR CONSTANCIA
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    {% elif busqueda_realizada %}
+        <div class="alert alert-warning text-center mt-5 bg-transparent text-warning shadow-sm" style="border: 1px solid rgba(255, 193, 7, 0.3); border-radius: 15px;">
+            <i class="fas fa-exclamation-triangle mb-2" style="font-size: 2.5rem; opacity: 0.8;"></i><br>
+            <p class="font-weight-bold mb-1">No se encontraron registros</p>
+            <p class="small mb-0 text-muted">Verifique que la Cédula ingresada sea correcta.</p>
+        </div>
+    {% else %}
+        <div class="alert alert-info text-center mt-4 bg-transparent text-info shadow-sm" style="border: 1px solid rgba(0, 210, 255, 0.3); border-radius: 15px;">
+            <i class="fas fa-shield-alt mb-2" style="font-size: 2.2rem; opacity: 0.8;"></i><br>
+            <p class="font-weight-bold mb-1">Validación de identidad</p>
+            <p class="small mb-0 text-muted">Ingrese su número de Cédula para generar su documento.</p>
+        </div>
+    {% endif %}
+
+    <div class="text-center mt-4 mb-5">
+        <a href="{% url 'solicitudes_trabajador' %}" class="btn btn-outline-light shadow-sm btn-sm rounded-pill px-4 py-2" style="opacity: 0.7;">
+            <i class="fas fa-arrow-left me-2"></i>Volver al Menú
+        </a>
+    </div>
+</div>
+
+<div id="reactor-overlay" class="reactor-overlay">
+    <div class="reactor-container">
+        <div class="reactor-ring"></div>
+        <div class="reactor-ring"></div>
+        <div class="reactor-ring"></div>
+        <div class="reactor-core"></div>
+    </div>
+    <div class="reactor-text text-info font-weight-bold mt-3" style="letter-spacing: 2px;">Generando...</div>
+</div>
+{% endblock content %}
+
+{% block extra_js %}
+    <script src="{% static 'static_templates/js/mobile/publico/constancias_publicas.js' %}"></script>
+{% endblock extra_js %}

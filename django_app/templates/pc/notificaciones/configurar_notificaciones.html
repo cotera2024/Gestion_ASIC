@@ -1,0 +1,160 @@
+{% extends 'pc/base/base_admin.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'static_templates/css/pc/notificaciones/configurar_notificaciones.css' %}">
+
+<div class="cosmic-wrap">
+  <div class="cosmic-bg" aria-hidden="true"></div>
+  <div class="cosmic-card">
+    <div class="header-row">
+      <div class="title"><i class="fas fa-bell"></i> Configuración de Notificaciones</div>
+      <a href="{% url 'notificaciones' %}" class="btn-back" title="Volver a Notificaciones">
+        <i class="fas fa-arrow-left"></i> Volver a Notificaciones
+      </a>
+    </div>
+
+    {% if form.errors %}
+    <div class="error-summary-box">
+      <strong><i class="fas fa-exclamation-triangle"></i> Verifique los siguientes campos:</strong>
+      <ul>
+        {% for field in form %}
+          {% for error in field.errors %}
+            <li><strong>{{ field.label|default:field.name }}:</strong> {{ error }}</li>
+          {% endfor %}
+        {% endfor %}
+        {% for error in form.non_field_errors %}
+          <li>{{ error }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="card-section">
+            <h4 style="color:#ffd32a;"><i class="fas fa-user-clock"></i> Jubilación</h4>
+            <label class="toggle-label" for="{{ form.jubilacion_activado.id_for_label }}">
+                <span>Activar notificaciones de jubilación cumplida:</span>
+                <label class="toggle-switch">
+                    {{ form.jubilacion_activado }}
+                    <span class="slider"></span>
+                </label>
+            </label>
+            <label class="sublabel" for="{{ form.jubilacion_cada_dias.id_for_label }}">Frecuencia de verificación (días):</label>
+            {{ form.jubilacion_cada_dias }}
+            {% if form.jubilacion_cada_dias.errors %}
+                <div class="field-error"><i class="fas fa-times-circle"></i> {{ form.jubilacion_cada_dias.errors.0 }}</div>
+            {% endif %}
+
+            <div class="sub-panel">
+                <label class="toggle-label" for="{{ form.jubilacion_previa_activada.id_for_label }}">
+                    <span style="color:#00d2ff;"><i class="fas fa-hourglass-half mr-1"></i> Activar alerta preventiva previa a la jubilación:</span>
+                    <label class="toggle-switch">
+                        {{ form.jubilacion_previa_activada }}
+                        <span class="slider"></span>
+                    </label>
+                </label>
+                <label class="sublabel" for="{{ form.jubilacion_anticipacion_meses.id_for_label }}">Anticipación para emitir la alerta preventiva:</label>
+                {{ form.jubilacion_anticipacion_meses }}
+                {% if form.jubilacion_anticipacion_meses.errors %}
+                    <div class="field-error"><i class="fas fa-times-circle"></i> {{ form.jubilacion_anticipacion_meses.errors.0 }}</div>
+                {% endif %}
+                <div class="setting-hint">
+                    <i class="fas fa-info-circle"></i>
+                    <span>Notifica con anticipación para tramitar semanas cotizadas, antecedentes y recaudos del IVSS antes de que el personal alcance la edad límite (55 años mujeres, 60 años hombres).</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-section">
+            <h4 style="color:#a29bfe;"><i class="fas fa-procedures"></i> Reposos</h4>
+            <label class="toggle-label" for="{{ form.reposo_activado.id_for_label }}">
+                <span>Activar notificaciones de reposos médicos:</span>
+                <label class="toggle-switch">
+                    {{ form.reposo_activado }}
+                    <span class="slider"></span>
+                </label>
+            </label>
+            <label class="sublabel" for="{{ form.reposo_cada_dias.id_for_label }}">Frecuencia de verificación (días):</label>
+            {{ form.reposo_cada_dias }}
+            {% if form.reposo_cada_dias.errors %}
+                <div class="field-error"><i class="fas fa-times-circle"></i> {{ form.reposo_cada_dias.errors.0 }}</div>
+            {% endif %}
+            <div class="setting-hint">
+                <i class="fas fa-info-circle"></i>
+                <span>Supervisa reposos vigentes y emite alerta crítica cuando un trabajador acumula 30 o más días continuos en reposo.</span>
+            </div>
+        </div>
+
+        <div class="card-section">
+            <h4 style="color:#ff7675;"><i class="fas fa-user-slash"></i> Suspendidos</h4>
+            <label class="toggle-label" for="{{ form.suspendidos_activado.id_for_label }}">
+                <span>Activar notificaciones de personal suspendido:</span>
+                <label class="toggle-switch">
+                    {{ form.suspendidos_activado }}
+                    <span class="slider"></span>
+                </label>
+            </label>
+            <label class="sublabel" for="{{ form.suspendidos_cada_dias.id_for_label }}">Frecuencia de verificación (días):</label>
+            {{ form.suspendidos_cada_dias }}
+            {% if form.suspendidos_cada_dias.errors %}
+                <div class="field-error"><i class="fas fa-times-circle"></i> {{ form.suspendidos_cada_dias.errors.0 }}</div>
+            {% endif %}
+        </div>
+
+        <div class="card-section">
+            <h4 style="color:#fd79a8;"><i class="fas fa-birthday-cake"></i> Cumpleaños</h4>
+            <label class="toggle-label" for="{{ form.cumpleanos_activado.id_for_label }}">
+                <span>Activar recordatorios diarios de cumpleaños:</span>
+                <label class="toggle-switch">
+                    {{ form.cumpleanos_activado }}
+                    <span class="slider"></span>
+                </label>
+            </label>
+            <div class="setting-hint">
+                <i class="fas fa-info-circle"></i>
+                <span>Avisa al equipo sobre el personal de la institución que cumple años en la fecha actual.</span>
+            </div>
+        </div>
+
+        <div class="card-section">
+            <h4 style="color:#00b894;"><i class="fas fa-shield-alt"></i> Respaldos del Sistema</h4>
+            <label class="toggle-label" for="{{ form.backup_notificaciones_activado.id_for_label }}">
+                <span>Activar alertas de respaldos automáticos:</span>
+                <label class="toggle-switch">
+                    {{ form.backup_notificaciones_activado }}
+                    <span class="slider"></span>
+                </label>
+            </label>
+            <div class="setting-hint">
+                <i class="fas fa-info-circle"></i>
+                <span>Notifica resultados de copias locales/remotas, tareas pendientes por apagado y avisa si transcurre una semana sin respaldos.</span>
+            </div>
+        </div>
+
+        <div class="card-section">
+            <h4 style="color:#00d2ff;"><i class="fas fa-user-shield"></i> Seguridad e Incidentes</h4>
+            <label class="toggle-label" for="{{ form.seguridad_notificaciones_activado.id_for_label }}">
+                <span>Activar alertas de seguridad:</span>
+                <label class="toggle-switch">
+                    {{ form.seguridad_notificaciones_activado }}
+                    <span class="slider"></span>
+                </label>
+            </label>
+            <div class="setting-hint">
+                <i class="fas fa-info-circle"></i>
+                <span>Avisa sobre bloqueos por intentos fallidos, actividad sospechosa, fallas de correo y accesos no autorizados.</span>
+            </div>
+        </div>
+
+        <div class="submit-wrap">
+            <button type="submit" class="btn btn-primary" title="Aplicar Cambios">
+                <i class="fas fa-save"></i> Aplicar Cambios
+            </button>
+        </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

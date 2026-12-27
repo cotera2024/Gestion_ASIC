@@ -1,0 +1,14 @@
+client_config_backend: file
+client_config_file: drive_auth/client_secrets.json
+
+save_credentials: True
+save_credentials_backend: file
+save_credentials_file: drive_auth/credentials.json
+
+oauth_scope:
+  - https://www.googleapis.com/auth/drive.file
+  - https://www.googleapis.com/auth/drive
+
+auth_params:
+  access_type: offline
+  prompt: consent

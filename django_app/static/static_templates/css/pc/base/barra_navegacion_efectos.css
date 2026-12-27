@@ -1,0 +1,15 @@
+.circulo-neon-home {
+  box-shadow: var(--shadow-sm);
+  transition: all 0.3s ease;
+}
+.circulo-neon-home:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+.nav-link-grande {
+  transition: 0.3s;
+}
+.nav-link-grande:hover {
+  transform: translateY(-3px);
+  text-shadow: none;
+}

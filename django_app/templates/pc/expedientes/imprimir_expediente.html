@@ -1,0 +1,196 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta name="author" content="Isaac Daniel Cotera (Cotera)">
+    <link rel="author" href="https://github.com/cotera2024">
+  <meta charset="UTF-8">
+  <title>Ficha Oficial de Expediente - {{ item.titulo_principal }}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="{% static 'vendor/fontawesome/css/all.min.css' %}">
+  <link rel="stylesheet" href="{% static 'static_templates/css/pc/expedientes/imprimir_expediente.css' %}">
+</head>
+<body>
+
+  <div class="no-print-bar">
+    <div class="d-flex align-items-center" style="gap: 8px;">
+      <button onclick="window.print();" class="btn btn-primary">
+        <i class="fas fa-print"></i> Imprimir Documento
+      </button>
+      <span style="font-size: 0.82rem; color: #64748b;">(o presione Ctrl+P para guardar como PDF)</span>
+    </div>
+    <a href="javascript:window.close();" class="btn btn-secondary">
+      <i class="fas fa-times"></i> Cerrar Vista
+    </a>
+  </div>
+
+  <div class="print-page">
+
+    <table class="encabezado-tabla">
+      <tr>
+        <td style="width: 33.33%; text-align: left; vertical-align: middle;">
+          {% if logo_izq_b64 %}
+            <img src="{{ logo_izq_b64 }}" class="logo-img" style="margin-right: auto;" />
+          {% elif config.logo_izq and config.logo_izq.url %}
+            <img src="{{ config.logo_izq.url }}" class="logo-img" style="margin-right: auto;" />
+          {% endif %}
+        </td>
+        <td style="width: 33.33%; text-align: center; vertical-align: middle;">
+          {% if logo_centro_b64 %}
+            <img src="{{ logo_centro_b64 }}" class="logo-img" />
+          {% elif config.logo_centro and config.logo_centro.url %}
+            <img src="{{ config.logo_centro.url }}" class="logo-img" />
+          {% endif %}
+        </td>
+        <td style="width: 33.33%; text-align: right; vertical-align: middle;">
+          {% if logo_der_b64 %}
+            <img src="{{ logo_der_b64 }}" class="logo-img" style="margin-left: auto;" />
+          {% elif config.logo_der and config.logo_der.url %}
+            <img src="{{ config.logo_der.url }}" class="logo-img" style="margin-left: auto;" />
+          {% endif %}
+        </td>
+      </tr>
+    </table>
+
+    <div class="cdi-info-header">
+      <div class="cdi-name">{{ config.nombre_plantel|default:"Área de Salud Integral Comunitaria (ASIC)" }}</div>
+      <div class="cdi-sub">
+        {% if config.municipio %}Municipio {{ config.municipio }}{% endif %}
+        {% if config.parroquia %}, Parroquia {{ config.parroquia }}{% endif %}
+        {% if config.estado %}, Estado {{ config.estado }}{% endif %}
+        {% if config.rif %} &bull; RIF: {{ config.rif }}{% endif %}
+      </div>
+      {% if config.direccion %}<div class="cdi-dir">{{ config.direccion }}</div>{% endif %}
+    </div>
+
+    <div class="doc-banner">
+      <div>
+        <h1 class="doc-title-main">{{ item.titulo_principal }}</h1>
+        <p class="doc-title-meta">
+          <strong>Categoría:</strong> {{ item.categoria_secundaria }}
+          {% if item.identificador_clave %} &bull; <strong>Identificador:</strong> {{ item.identificador_clave }}{% endif %}
+          &bull; <strong>Registrado:</strong> {{ item.expediente.fecha_subida|date:"d/m/Y" }}
+        </p>
+      </div>
+      <div>
+        <span class="doc-badge">{{ item.categoria_secundaria }}</span>
+      </div>
+    </div>
+
+    <div class="section-heading">
+      <i class="fas fa-user-check"></i> Ficha del Funcionario
+    </div>
+    <div class="grid-worker">
+      <div class="tile-worker">
+        <div class="label">Nombres y Apellidos</div>
+        <div class="val">{{ trabajador.nombres }} {{ trabajador.apellidos }}</div>
+      </div>
+      <div class="tile-worker">
+        <div class="label">Cédula de Identidad</div>
+        <div class="val">{{ trabajador.cedula }}</div>
+      </div>
+      <div class="tile-worker">
+        <div class="label">Cargo Institucional</div>
+        <div class="val">{{ trabajador.cargo|default:"No especificado" }}</div>
+      </div>
+      <div class="tile-worker">
+        <div class="label">Dependencia / Servicio</div>
+        <div class="val">{{ trabajador.dependencia|default:"No especificada" }}</div>
+      </div>
+      <div class="tile-worker">
+        <div class="label">Estatus Laboral</div>
+        <div class="val">{{ trabajador.estatus|title }}</div>
+      </div>
+      <div class="tile-worker">
+        <div class="label">Código de Personal</div>
+        <div class="val">{{ trabajador.codigo|default:"N/A" }}</div>
+      </div>
+    </div>
+
+    <div class="section-heading">
+      <i class="fas fa-list-check"></i> Especificaciones del Registro
+    </div>
+    <table class="table-clean">
+      {% for dato in item.metadatos_limpios %}
+      <tr>
+        <th>{{ dato.label }}</th>
+        <td><strong>{{ dato.valor }}</strong></td>
+      </tr>
+      {% endfor %}
+      {% if item.expediente.anotacion %}
+      <tr>
+        <th>Observaciones Administrativas</th>
+        <td>{{ item.expediente.anotacion }}</td>
+      </tr>
+      {% endif %}
+    </table>
+
+    {% if item.archivos_imagenes %}
+    <div class="section-heading">
+      <i class="fas fa-images"></i> Soportes Digitalizados y Fotografías ({{ item.archivos_imagenes|length }})
+    </div>
+    <div class="photo-grid">
+      {% for img in item.archivos_imagenes %}
+      <div class="photo-card">
+        <img src="{{ img.url }}" alt="{{ img.label }}" loading="lazy">
+        <div class="photo-card-caption">
+          <span class="photo-badge {% if 'anverso' in img.label|lower %}badge-anverso{% elif 'reverso' in img.label|lower %}badge-reverso{% else %}badge-extra{% endif %}">
+            {% if img.es_oficial %}Oficial{% else %}Extra{% endif %}
+          </span>
+          <span>{{ img.label }}</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if item.archivos_documentos %}
+    <div class="section-heading">
+      <i class="fas fa-file-pdf"></i> Documentos Adjuntos Digitales ({{ item.archivos_documentos|length }})
+    </div>
+    <table class="table-clean">
+      <thead>
+        <tr style="background: #f1f5f9;">
+          <th style="width: 50%;">Nombre del Archivo</th>
+          <th style="width: 25%;">Clasificación</th>
+          <th style="width: 25%;">Tipo</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for doc in item.archivos_documentos %}
+        <tr>
+          <td><strong>{{ doc.label }}</strong><br><small style="color: #64748b;">{{ doc.nombre }}</small></td>
+          <td>{% if doc.es_oficial %}Documento Oficial{% else %}Soporte Adicional{% endif %}</td>
+          <td>{{ doc.ext|default:"PDF" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+
+    <table class="tabla-firmas" style="width: 100%; border-collapse: collapse; margin-top: 40px; page-break-inside: avoid;">
+      <tr>
+        <td style="width: 50%; text-align: left; vertical-align: top; padding: 0 15px;">
+          <div style="margin-bottom: 5px;">____________________________</div>
+          <strong>{{ config.director_nombre|default:"Sin Datos" }}</strong><br />
+          <span style="font-size: 0.82rem; color: #475569;">{{ config.director_cargo|default:"Sin Datos" }}</span>
+          {% if config.director_cedula %}<br><span style="font-size: 0.78rem; color: #64748b;">C.I. {{ config.director_cedula }}</span>{% endif %}
+        </td>
+        <td style="width: 50%; text-align: right; vertical-align: top; padding: 0 15px;">
+          <div style="margin-bottom: 5px;">____________________________</div>
+          <strong>{{ config.talento_nombre|default:"Sin Datos" }}</strong><br />
+          <span style="font-size: 0.82rem; color: #475569;">{{ config.talento_cargo|default:"Sin Datos" }}</span>
+          {% if config.talento_cedula %}<br><span style="font-size: 0.78rem; color: #64748b;">C.I. {{ config.talento_cedula }}</span>{% endif %}
+        </td>
+      </tr>
+    </table>
+
+    <div style="margin-top: 25px; padding-top: 10px; border-top: 1px solid #e2e8f0; font-size: 0.72rem; color: #94a3b8; text-align: center;">
+      {% if plantel.direccion %}{{ plantel.direccion }} &bull; {% endif %}
+      Área de Salud Integral Comunitaria (ASIC) &bull; Documento oficial emitido por el Sistema ASIC.
+    </div>
+
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,375 @@
+{% extends request.user_agent.is_mobile|yesno:"mobile/base/base_admin.html,pc/base/base_admin.html" %}
+{% load static %}
+
+{% block extra_css %}
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
+<link rel="stylesheet" href="{% static 'static_templates/css/pc/respaldos/respaldo_nube.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h2 class="mb-1 text-dark font-weight-bold">
+                <i class="fas fa-cloud text-primary mr-2"></i> Respaldo en la nube
+            </h2>
+            <p class="text-muted small mb-0">
+                Cree copias de seguridad en Google Drive o restaure el sistema desde una de ellas.
+            </p>
+        </div>
+        <div class="d-flex align-items-center flex-wrap gap-2">
+            {% if drive_configurada %}
+            <span class="badge badge-success px-3 py-2 font-weight-bold shadow-sm" style="background: #10b981; font-size: 0.85rem;">
+                <i class="fab fa-google-drive mr-1"></i> Drive Conectado
+            </span>
+            {% else %}
+            <span class="badge badge-warning px-3 py-2 font-weight-bold shadow-sm" style="background: #f59e0b; color: #000; font-size: 0.85rem;">
+                <i class="fas fa-exclamation-triangle mr-1"></i> Configuración Requerida
+            </span>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card shadow-sm border mb-4 bg-white" style="border-radius: 14px; border-color: #e2e8f0 !important;">
+        <div class="card-body p-3">
+            <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap">
+                <span class="font-weight-bold text-dark small">
+                    <i class="fab fa-google-drive text-primary mr-2"></i> Capacidad de Almacenamiento en Google Drive
+                </span>
+                <span class="badge badge-light border text-dark font-weight-bold px-3 py-1" style="background: #f8fafc; font-size: 0.82rem;">
+                    <strong class="text-primary" id="qUsedText">Usado: calculando...</strong> de <strong class="text-secondary" id="qTotalText">Total: calculando...</strong>
+                </span>
+            </div>
+            <div class="progress position-relative" style="height: 20px; background: #e2e8f0; border-radius: 8px; overflow: hidden; box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);">
+                <div id="quotaBar" class="progress-bar progress-bar-striped progress-bar-animated"
+                     role="progressbar"
+                     style="width: 0%; background: linear-gradient(90deg, #2563eb, #00d8ff); border-radius: 8px;"
+                     aria-valuenow="0"
+                     aria-valuemin="0"
+                     aria-valuemax="100">
+                </div>
+                <span id="quotaBarLabel" class="quota-progress-label">0% Usado</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row align-items-stretch">
+
+        <div class="col-lg-5 mb-4">
+            <div class="card cosmic-card h-100 position-relative" id="cardCloudBackupContainer">
+                <div class="card-body p-4 d-flex flex-column justify-content-between">
+
+                    <div id="cloudBackupNormal">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="card-title text-success font-weight-bold mb-0">
+                                <i class="fa fa-cloud-upload-alt mr-2"></i> Crear respaldo
+                            </h5>
+                        </div>
+                        <p class="text-white-50 small mb-3">
+                            Crea un archivo con la base de datos y los expedientes, y lo sube a Google Drive.
+                        </p>
+
+                        <div class="action-box-inner mb-4">
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="fas fa-database text-info mr-2" style="width: 20px;"></i>
+                                <span class="small text-white">Base de datos</span>
+                            </div>
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="fas fa-folder-open text-warning mr-2" style="width: 20px;"></i>
+                                <span class="small text-white">Expedientes y archivos adjuntos</span>
+                            </div>
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-check-circle text-success mr-2" style="width: 20px;"></i>
+                                <span class="small text-white">Comprobación de que el archivo esté completo</span>
+                            </div>
+                        </div>
+
+                        <form id="form-backup">
+                            {% csrf_token %}
+                            <input type="hidden" name="backup_token" value="{{ backup_token }}">
+                            <button type="button"
+                                    class="btn btn-neo btn-success-neo w-100 mb-3"
+                                    id="btnCloudBackup"
+                                    onclick="prepararBackup()"
+                                    title="Crear una copia de seguridad y subirla a Google Drive">
+                                <i class="fas fa-cloud-upload-alt mr-2"></i> Crear respaldo
+                            </button>
+                        </form>
+
+                        <div class="small text-white-50 border-top pt-2" style="border-color: rgba(255,255,255,0.1) !important;">
+                            <i class="fas fa-shield-alt text-info mr-1"></i> Se le puede poner una <strong>contraseña</strong> si lo desea.
+                        </div>
+                    </div>
+
+                    <div id="cloudBackupProgress" style="display: none;">
+                        <div class="text-center py-2">
+                            <div class="reactor-core mb-3" id="spinning-core-cloud-backup">
+                                <div class="core-inner"></div>
+                                <div class="core-inner-2"></div>
+                                <div class="core-center"></div>
+                            </div>
+                            <div id="success-icon-cloud-backup" class="mb-2" style="display: none; font-size: 45px;"><i class="fas fa-check-circle text-success"></i></div>
+                            <h6 class="font-weight-bold text-white mb-1" id="title-progress-cloud-backup">Creando y subiendo el respaldo</h6>
+                            <span id="status-text-cloud-backup" class="badge badge-primary px-3 py-1 font-weight-bold mb-3" style="background:#0055aa; font-size: 0.8rem;">
+                                INICIANDO...
+                            </span>
+                        </div>
+
+                        <div class="progress-container mb-2">
+                            <div class="progress-bar-neon" id="p-bar-cloud-backup">0%</div>
+                        </div>
+
+                        <div class="log-terminal mb-3" id="log-feed-cloud-backup" style="height: 140px; font-size: 11px;"></div>
+
+                        <div id="boxVolverCloudBackup" style="display: none;" class="text-center pt-2">
+                            <button type="button" class="btn btn-outline-light btn-sm rounded-pill px-4 font-weight-bold shadow-sm" onclick="restablecerCardCloudBackup()">
+                                <i class="fas fa-arrow-left mr-1"></i> Volver
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7 mb-4">
+            <div class="card cosmic-card h-100 position-relative" id="cardCloudRestoreContainer">
+                <div class="card-body p-4 d-flex flex-column justify-content-between">
+
+                    <div id="cloudRestoreNormal">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="card-title text-warning font-weight-bold mb-0">
+                                <i class="fa fa-server mr-2"></i> Respaldos en Google Drive
+                            </h5>
+                        </div>
+                        <p class="text-white-50 small mb-3">
+                            Copias guardadas en tu cuenta de Google Drive.
+                        </p>
+
+                        {% if drive_backups %}
+                        <div class="table-responsive" style="max-height: 380px; overflow-y: auto;">
+                            <table class="table table-hover align-middle table-dark-transparent mb-0 text-white" style="border-collapse: separate; border-spacing: 0 8px;">
+                                <thead>
+                                    <tr style="border-bottom: 2px solid rgba(255,255,255,0.1);">
+                                        <th class="pb-2 text-white-50 small">Archivo</th>
+                                        <th class="pb-2 text-white-50 small">Creado</th>
+                                        <th class="text-right pb-2 text-white-50 small">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for file in drive_backups %}
+                                    <tr id="row-{{ file.id }}" style="background: rgba(255,255,255,0.05); border-radius: 8px;">
+                                        <td class="align-middle py-2 pl-3" style="border-top-left-radius: 8px; border-bottom-left-radius: 8px;">
+                                            <i class="fa fa-file-archive text-info mr-2"></i>
+                                            <strong class="text-white small" style="word-break: break-all;">{{ file.title }}</strong>
+                                            {% if 'HYBRID' in file.title %}
+                                                <span class="badge badge-danger ml-2 px-2 py-0" style="font-size: 0.7rem;"><i class="fa fa-key"></i> Clave</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="small text-white-50 align-middle py-2" style="white-space: nowrap; font-size: 0.78rem;">
+                                            <i class="fa fa-clock mr-1"></i> {{ file.createdDate|slice:":10" }}
+                                        </td>
+                                        <td class="text-right align-middle py-2 pr-3" style="border-top-right-radius: 8px; border-bottom-right-radius: 8px; white-space: nowrap;">
+                                            <button type="button" class="btn btn-sm btn-outline-danger mr-1" onclick="prepararBorrado('{{ file.id }}')" title="Eliminar este respaldo de la nube">
+                                                <i class="fa fa-trash"></i>
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-danger font-weight-bold" onclick="prepararRestauracion('{{ file.id }}', '{{ file.title }}')" title="Restaurar el sistema con este archivo desde Drive">
+                                                <i class="fa fa-undo mr-1"></i> Restaurar
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="alert alert-dark mt-3 border-secondary text-center p-4" style="background: rgba(0,0,0,0.3); border-radius: 12px;">
+                            <i class="fas fa-folder-open fa-2x mb-2 text-muted"></i><br>
+                            <span class="text-white-50 small">No se encontraron respaldos válidos en la carpeta de Google Drive.</span>
+                        </div>
+                        {% endif %}
+
+                        <div class="small text-white-50 border-top pt-2 mt-3" style="border-color: rgba(255,255,255,0.1) !important;">
+                            <i class="fas fa-info-circle text-info mr-1"></i> Al restaurar, se descarga el archivo, se comprueba que esté completo y se reemplaza la base de datos.
+                        </div>
+                    </div>
+
+                    <div id="cloudRestoreProgress" style="display: none;">
+                        <div class="text-center py-2">
+                            <div class="reactor-core mb-3" id="spinning-core-cloud-restore">
+                                <div class="core-inner"></div>
+                                <div class="core-inner-2" style="border-left-color: #ff0055; border-right-color: #ff0055;"></div>
+                                <div class="core-center" style="box-shadow: 0 0 15px #ff0055;"></div>
+                            </div>
+                            <div id="success-icon-cloud-restore" class="mb-2" style="display: none; font-size: 45px;"><i class="fas fa-check-circle text-success"></i></div>
+                            <h6 class="font-weight-bold text-white mb-1" id="title-progress-cloud-restore">Restaurando desde Google Drive</h6>
+                            <span id="status-text-cloud-restore" class="badge badge-danger px-3 py-1 font-weight-bold mb-3" style="background:#c00030; font-size: 0.8rem;">
+                                PREPARANDO...
+                            </span>
+                        </div>
+
+                        <div class="progress-container mb-2">
+                            <div class="progress-bar-neon" id="p-bar-cloud-restore" style="background: linear-gradient(90deg, #ff0055, #ff9900, #00eaff);">0%</div>
+                        </div>
+
+                        <div class="log-terminal mb-3" id="log-feed-cloud-restore" style="height: 140px; font-size: 11px;"></div>
+
+                        <div id="boxVolverCloudRestore" style="display: none;" class="text-center pt-2">
+                            <button type="button" class="btn btn-outline-light btn-sm rounded-pill px-4 font-weight-bold shadow-sm" onclick="restablecerCardCloudRestore()">
+                                <i class="fas fa-arrow-left mr-1"></i> Volver a Lista de Archivos
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<div class="modal fade" id="modalDriveIncompleto" tabindex="-1" role="dialog" aria-hidden="true" data-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content modal-cosmic-content p-4" style="border: 1px solid #f59e0b; box-shadow: 0 0 50px rgba(245, 158, 11, 0.4);">
+            <div class="modal-header border-bottom-0 pb-1">
+                <h5 class="modal-title text-warning font-weight-bold">
+                    <i class="fab fa-google-drive mr-2"></i> Configuración de Google Drive Incompleta
+                </h5>
+                <button type="button" class="close text-white" data-dismiss="modal" title="Cerrar">&times;</button>
+            </div>
+            <div class="modal-body text-left">
+                <div class="d-flex align-items-start mb-3">
+                    <i class="fas fa-exclamation-triangle fa-2x text-warning mr-3 mt-1"></i>
+                    <div>
+                        <p class="mb-1 text-white font-weight-bold" id="modalDriveIncompletoMsg">
+                            Para usar respaldos en la nube, debes cargar el archivo JSON de configuración de Google Drive y autorizar la conexión.
+                        </p>
+                        <p class="small text-white-50 mb-0">
+                            Sin esta configuración, el sistema no puede conectarse a Google Drive.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-top-0 justify-content-end" style="gap: 10px;">
+                <button type="button" class="btn btn-secondary px-3" data-dismiss="modal">
+                    <i class="fas fa-times mr-1"></i> Salir / Cancelar
+                </button>
+                <a href="{% url 'edit_client_settings' %}" class="btn btn-warning px-4 font-weight-bold" style="color: #0f172a;">
+                    <i class="fas fa-cogs mr-1"></i> Ir a Configuración
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalPasswordBackup" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content modal-cosmic-content p-3">
+            <div class="modal-header border-bottom-0">
+                <h5 class="modal-title text-success font-weight-bold"><i class="fa fa-lock mr-2"></i> Contraseña del respaldo</h5>
+                <button type="button" class="close text-white" data-dismiss="modal" title="Cerrar ventana">&times;</button>
+            </div>
+            <div class="modal-body text-left">
+                <p class="small text-white-50">Puedes proteger este respaldo con una contraseña. Si la dejas en blanco, se usará la clave del sistema.</p>
+                <div class="form-group mb-0">
+                    <input type="password" id="inputPwdBackup" class="form-control form-control-lg input-cosmic" placeholder="Contraseña opcional...">
+                </div>
+            </div>
+            <div class="modal-footer border-top-0 justify-content-center">
+                <button type="button" class="btn btn-secondary mr-2" data-dismiss="modal" title="Cancelar y cerrar ventana">Cancelar</button>
+                <button type="button" class="btn btn-success" id="btnConfirmarBackup" onclick="procesarBackupConClave()" title="Continuar">
+                    <i class="fa fa-rocket mr-1"></i> Continuar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalPasswordRestore" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content modal-cosmic-content p-3" style="border-color: #dc3545; box-shadow: 0 0 50px rgba(220, 53, 69, 0.4);">
+            <div class="modal-header border-bottom-0">
+                <h5 class="modal-title text-danger font-weight-bold"><i class="fa fa-key mr-2"></i> Contraseña requerida</h5>
+                <button type="button" class="close text-white" data-dismiss="modal" title="Cerrar ventana">&times;</button>
+            </div>
+            <div class="modal-body text-left">
+                <p class="small text-white-50">Estás intentando restaurar: <br><strong id="lblFileNameRestore" class="text-white" style="word-break: break-all;"></strong>.</p>
+                <div class="alert alert-warning p-2 small text-dark" style="background: rgba(255, 193, 7, 0.85); border: none; border-radius: 8px;">
+                    <i class="fa fa-exclamation-triangle"></i> Este respaldo tiene <strong>contraseña</strong>. Escríbela para poder abrirlo.
+                </div>
+                <div class="form-group mb-0">
+                    <input type="password" id="inputPwdRestore" class="form-control form-control-lg input-cosmic" style="border-color: #dc3545 !important; color: white !important;" placeholder="Contraseña del archivo...">
+                    <input type="hidden" id="hiddenFileIdRestore">
+                    <input type="hidden" id="hiddenFileNameRestore">
+                </div>
+            </div>
+            <div class="modal-footer border-top-0 justify-content-center">
+                <button type="button" class="btn btn-secondary mr-2" data-dismiss="modal" title="Cancelar y cerrar ventana">Cancelar</button>
+                <button type="button" class="btn btn-danger font-weight-bold" id="btnConfirmarRestoreHibrido" onclick="procesarRestoreConClave()" title="Restaurar">
+                    <i class="fa fa-undo mr-1"></i> Restaurar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="universalConfirmModal" tabindex="-1" role="dialog" aria-hidden="true" data-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content border-0 shadow-lg" style="background: #1a0b2e; color: white; border: 1px solid #00d8ff;">
+            <div class="modal-header border-bottom-0">
+                <h5 class="modal-title" id="uniConfirmTitle"><i class="fa fa-question-circle"></i> Confirmación</h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close" title="Cerrar ventana">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body text-center">
+                <p class="lead" id="uniConfirmMsg">¿Estás seguro?</p>
+                <p class="small text-white-50 mt-2" id="uniConfirmSub">Esta acción requiere atención.</p>
+            </div>
+            <div class="modal-footer border-top-0 justify-content-center">
+                <button type="button" class="btn btn-secondary mr-2" data-dismiss="modal" title="Cancelar y cerrar ventana">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="btnConfirmAction" title="Sí, Proceder">Sí, Proceder</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="reinicioModal" tabindex="-1" role="dialog" aria-hidden="true" data-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content text-center p-4 bg-dark text-white border-info shadow-lg" style="border-radius: 15px;">
+            <h3 class="text-info mb-3"><i class="fa fa-sync fa-spin mr-2"></i> Reinicio de sesión</h3>
+            <p class="mb-4 text-white-50">Cerrando sesión para aplicar cambios en <strong id="cuentaRegresiva" class="text-white" style="font-size: 1.2rem;">3</strong>...</p>
+            <div class="progress bg-secondary" style="height: 10px; border-radius: 5px;">
+                <div class="progress-bar bg-info" id="barraReinicio" style="width: 100%; transition: width 3s linear;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    window.BACKUP_URLS = {
+        poll: "{% url 'check_task_status' '00000' %}",
+        logout: "{% url 'logout' %}",
+        csrf: "{{ csrf_token }}",
+        backup: "{% url 'backup_en_nube' %}",
+        restore: "{% url 'restaurar_backup_drive' %}",
+        borrar: "{% url 'borrar_backup_drive' %}"
+    };
+    window.DRIVE_QUOTA = {
+        used: {{ quota_used|default:0 }},
+        total: {{ quota_total|default:1 }}
+    };
+    window.DRIVE_CONFIGURADA = {{ drive_configurada|yesno:"true,false" }};
+    window.DRIVE_MOTIVO = "{{ drive_motivo }}";
+    window.DRIVE_MENSAJE = "{{ drive_mensaje }}";
+    window.URL_AJUSTES = "{% url 'edit_client_settings' %}";
+</script>
+<script src="{% static 'static_templates/js/pc/respaldos/respaldo_nube.js' %}"></script>
+{% endblock %}

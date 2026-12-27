@@ -1,0 +1,7 @@
+{% extends "mobile/base/base_admin.html" %}
+{% block css_control_recursos %}{% include "mobile/base/librerias_control_recursos_css.html" %}{% endblock %}
+{% block js_control_recursos %}{% include "mobile/base/librerias_control_recursos_js.html" %}{% endblock %}
+{% load static %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'static_templates/css/comun/personalizacion.css' %}">{% endblock %}
+{% block content %}{% include "pc/ajustes/personalizacion_contenido.html" with es_telefono=True %}{% endblock %}
+{% block extra_js %}<script src="{% static 'static_templates/js/comun/personalizacion.js' %}"></script>{% endblock %}

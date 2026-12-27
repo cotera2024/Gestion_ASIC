@@ -1,0 +1,325 @@
+{% extends request.user_agent.is_mobile|yesno:"mobile/base/base_admin.html,pc/base/base_admin.html" %}
+{% block css_control_recursos %}{% include "mobile/base/librerias_control_recursos_css.html" %}{% endblock %}
+{% block js_control_recursos %}{% include "mobile/base/librerias_control_recursos_js.html" %}{% endblock %}
+{% load static %}
+
+{% block extra_css %}
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
+<link rel="stylesheet" href="{% static 'static_templates/css/pc/respaldos/respaldo_local.css' %}">
+{% endblock %}
+
+{% load l10n %}
+{% block content %}
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h2 class="mb-1 text-dark font-weight-bold">
+                <i class="fas fa-hdd text-primary mr-2"></i> Respaldo local
+            </h2>
+            <p class="text-muted small mb-0">
+                Cree una copia de seguridad en este equipo o restaure el sistema desde una copia.
+            </p>
+        </div>
+    </div>
+
+    {% if disco_info and disco_info.total_gb > 0 %}
+    <div class="card shadow-sm border mb-4 bg-white" style="border-radius: 14px; border-color: #e2e8f0 !important;">
+        <div class="card-body p-3">
+            <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap">
+                <span class="font-weight-bold text-dark small">
+                    <i class="fas fa-hdd text-primary mr-2"></i> Capacidad del Disco Local del Servidor
+                </span>
+                <span class="badge badge-light border text-dark font-weight-bold px-3 py-1" style="background: #f8fafc; font-size: 0.82rem;">
+                    <strong class="text-primary">{{ disco_info.usado_gb }} GB</strong> usados de {{ disco_info.total_gb }} GB &bull; <strong class="text-success">{{ disco_info.libre_gb }} GB libres</strong>
+                </span>
+            </div>
+            <div class="progress position-relative" style="height: 20px; background: #e2e8f0; border-radius: 8px; overflow: hidden; box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);">
+                <div class="progress-bar progress-bar-striped progress-bar-animated"
+                     role="progressbar"
+                     style="width: {{ disco_info.pct_usado|unlocalize }}%; background: linear-gradient(90deg, #2563eb, #00d8ff); border-radius: 8px;"
+                     aria-valuenow="{{ disco_info.pct_usado|unlocalize }}"
+                     aria-valuemin="0"
+                     aria-valuemax="100">
+                </div>
+                <span style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; color: #0f172a; text-shadow: 0 0 4px rgba(255,255,255,0.85); pointer-events: none;">{{ disco_info.pct_usado }}%</span>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="row align-items-stretch">
+
+        <div class="col-lg-6 mb-4">
+            <div class="card cosmic-card h-100 position-relative" id="cardBackupContainer">
+                <div class="card-body p-4 d-flex flex-column justify-content-between">
+
+                    <div id="backupCardNormal">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="card-title text-success font-weight-bold mb-0">
+                                <i class="fas fa-file-export mr-2"></i> Crear respaldo
+                            </h5>
+                        </div>
+                        <p class="text-white-50 small mb-3">
+                            Crea un archivo con la base de datos completa y todos los expedientes.
+                        </p>
+
+                        <div class="action-box-inner mb-4">
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="fas fa-database text-info mr-2" style="width: 20px;"></i>
+                                <span class="small text-white">Base de datos</span>
+                            </div>
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="fas fa-folder-open text-warning mr-2" style="width: 20px;"></i>
+                                <span class="small text-white">Expedientes y archivos adjuntos</span>
+                            </div>
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-check-circle text-success mr-2" style="width: 20px;"></i>
+                                <span class="small text-white">Comprobación de que el archivo esté completo</span>
+                            </div>
+                        </div>
+
+                        <button type="button"
+                                class="btn btn-neo btn-success-neo w-100 mb-3"
+                                id="btnBackup"
+                                title="Crear una copia de seguridad en este equipo">
+                            <i class="fas fa-save mr-2"></i> Crear respaldo
+                        </button>
+
+                        <div class="small text-white-50 border-top pt-2" style="border-color: rgba(255,255,255,0.1) !important;">
+                            <i class="fas fa-shield-alt text-info mr-1"></i> Se le puede poner una <strong>contraseña</strong> si lo desea.
+                        </div>
+                    </div>
+
+                    <div id="backupCardProgress" style="display: none;">
+                        <div class="text-center py-2">
+                            <div class="reactor-core mb-3" id="spinning-core-backup">
+                                <div class="core-inner"></div>
+                                <div class="core-inner-2"></div>
+                                <div class="core-center"></div>
+                            </div>
+                            <div id="success-icon-backup" class="mb-2" style="display: none; font-size: 45px;"><i class="fas fa-check-circle text-success"></i></div>
+                            <h6 class="font-weight-bold text-white mb-1" id="title-progress-backup">Creando respaldo</h6>
+                            <span id="status-text-backup" class="badge badge-primary px-3 py-1 font-weight-bold mb-3" style="background:#0055aa; font-size: 0.8rem;">
+                                INICIANDO...
+                            </span>
+                        </div>
+
+                        <div class="progress-container mb-2">
+                            <div class="progress-bar" id="p-bar-backup">0%</div>
+                        </div>
+
+                        <div class="log-terminal mb-3" id="log-feed-backup" style="height: 140px; font-size: 11px;"></div>
+
+                        <div id="boxVolverBackup" style="display: none;" class="text-center pt-2">
+                            <button type="button" class="btn btn-outline-light btn-sm rounded-pill px-4 font-weight-bold shadow-sm" id="btnVolverBackup">
+                                <i class="fas fa-arrow-left mr-1"></i> Volver
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 mb-4">
+            <div class="card cosmic-card cosmic-card-danger h-100 position-relative" id="cardRestoreContainer">
+                <div class="card-body p-4 d-flex flex-column justify-content-between">
+
+                    <div id="restoreCardNormal">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="card-title text-danger font-weight-bold mb-0">
+                                <i class="fas fa-history mr-2"></i> Restauración del Sistema
+                            </h5>
+                        </div>
+                        <p class="text-white-50 small mb-3">
+                            Recupera el sistema completo desde un archivo de respaldo. Antes de aplicarlo, se comprueba que el archivo esté completo.
+                        </p>
+
+                        <div class="alert p-2 small mb-3 text-white" style="background: rgba(255, 0, 85, 0.15); border: 1px solid rgba(255, 0, 85, 0.4); border-radius: 8px;">
+                            <i class="fas fa-exclamation-triangle text-danger mr-1"></i> <strong>Atención:</strong> Reemplazará la base de datos y los expedientes actuales.
+                        </div>
+
+                        <form id="formRestore" enctype="multipart/form-data">
+                            {% csrf_token %}
+
+                            <div class="custom-file-dropzone mb-3" onclick="document.getElementById('backupFileInput').click();" title="Haga clic para examinar archivos">
+                                <div class="d-flex align-items-center">
+                                    <div class="mr-3 text-danger"><i class="fas fa-file-archive fa-2x"></i></div>
+                                    <div style="overflow: hidden; width: 100%;">
+                                        <div id="fileSelectedName" class="font-weight-bold text-white small text-truncate">
+                                            Haga clic para seleccionar archivo (.zip o .sql)
+                                        </div>
+                                        <div id="fileSelectedInfo" class="text-white-50" style="font-size: 0.75rem;">
+                                            Archivo de respaldo creado por el sistema
+                                        </div>
+                                    </div>
+                                </div>
+                                <input type="file"
+                                       name="backup_file"
+                                       id="backupFileInput"
+                                       required
+                                       class="d-none"
+                                       accept=".zip,.sql"
+                                       title="Seleccionar archivo de respaldo">
+                            </div>
+
+                            <button type="button"
+                                    class="btn btn-neo btn-danger-neo w-100 mb-3"
+                                    id="btnRestore"
+                                    title="Restaurar base de datos y archivos desde respaldo">
+                                <i class="fas fa-undo-alt mr-2"></i> Restaurar
+                            </button>
+                        </form>
+
+                        <div class="small text-white-50 border-top pt-2" style="border-color: rgba(255,255,255,0.1) !important;">
+                            <i class="fas fa-lock text-warning mr-1"></i> Si el respaldo tiene contraseña, el sistema la pedirá.
+                        </div>
+                    </div>
+
+                    <div id="restoreCardProgress" style="display: none;">
+                        <div class="text-center py-2">
+                            <div class="reactor-core mb-3" id="spinning-core-restore">
+                                <div class="core-inner"></div>
+                                <div class="core-inner-2" style="border-left-color: #ff0055; border-right-color: #ff0055;"></div>
+                                <div class="core-center" style="box-shadow: 0 0 15px #ff0055;"></div>
+                            </div>
+                            <div id="success-icon-restore" class="mb-2" style="display: none; font-size: 45px;"><i class="fas fa-check-circle text-success"></i></div>
+                            <h6 class="font-weight-bold text-white mb-1" id="title-progress-restore">Restaurando Sistema</h6>
+                            <span id="status-text-restore" class="badge badge-danger px-3 py-1 font-weight-bold mb-3" style="background:#c00030; font-size: 0.8rem;">
+                                PREPARANDO...
+                            </span>
+                        </div>
+
+                        <div class="progress-container mb-2">
+                            <div class="progress-bar" id="p-bar-restore" style="background: linear-gradient(90deg, #ff0055, #ff9900, #00eaff);">0%</div>
+                        </div>
+
+                        <div class="log-terminal mb-3" id="log-feed-restore" style="height: 140px; font-size: 11px;"></div>
+
+                        <div id="boxVolverRestore" style="display: none;" class="text-center pt-2">
+                            <button type="button" class="btn btn-outline-light btn-sm rounded-pill px-4 font-weight-bold shadow-sm" id="btnVolverRestore">
+                                <i class="fas fa-arrow-left mr-1"></i> Volver a Intentar
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<div class="modal fade" id="modalPasswordBackup" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content modal-cosmic-content p-3">
+      <div class="modal-header border-bottom-0 pb-1">
+        <h5 class="modal-title text-success font-weight-bold">
+            <i class="fas fa-shield-alt mr-2"></i> Contraseña del respaldo
+        </h5>
+        <button type="button" class="close text-white" data-dismiss="modal" title="Cerrar ventana">&times;</button>
+      </div>
+      <div class="modal-body text-left">
+        <p class="small text-white-50">
+            Puedes proteger este respaldo con una contraseña. Si la dejas en blanco, se usará la clave del sistema.
+        </p>
+        <div class="form-group mb-0">
+            <input type="password"
+                   id="inputPwdBackup"
+                   class="form-control form-control-lg input-cosmic"
+                   placeholder="Contraseña opcional (mínimo 8 caracteres)...">
+        </div>
+      </div>
+      <div class="modal-footer border-top-0 justify-content-center pt-2">
+        <button type="button" class="btn btn-secondary rounded-pill px-4 mr-2" data-dismiss="modal" title="Cancelar generación de respaldo">Cancelar</button>
+        <button type="button" class="btn btn-success rounded-pill px-4 font-weight-bold" id="btnConfirmarBackup" title="Crear y descargar el respaldo">
+            <i class="fas fa-rocket mr-1"></i> Generar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="modalPasswordRestore" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content modal-cosmic-content p-3" style="border-color: #dc3545; box-shadow: 0 0 50px rgba(220, 53, 69, 0.4);">
+      <div class="modal-header border-bottom-0 pb-1">
+        <h5 class="modal-title text-danger font-weight-bold">
+            <i class="fas fa-key mr-2"></i> Contraseña requerida
+        </h5>
+        <button type="button" class="close text-white" data-dismiss="modal" title="Cerrar ventana">&times;</button>
+      </div>
+      <div class="modal-body text-left">
+        <p class="small text-white-50 mb-2">
+            Estás intentando restaurar: <br>
+            <strong id="lblFileNameRestore" class="text-white" style="word-break: break-all;"></strong>
+        </p>
+        <div class="alert alert-warning p-2 small text-dark mb-3" style="background: rgba(255, 193, 7, 0.85); border: none; border-radius: 8px;">
+            <i class="fas fa-exclamation-triangle"></i> Este respaldo tiene <strong>contraseña</strong>. Escríbela para poder abrirlo.
+        </div>
+        <div class="form-group mb-0">
+            <input type="password"
+                   id="inputPwdRestore"
+                   class="form-control form-control-lg input-cosmic"
+                   style="border-color: #dc3545 !important; color: white !important;"
+                   placeholder="Contraseña del archivo...">
+        </div>
+      </div>
+      <div class="modal-footer border-top-0 justify-content-center pt-2">
+        <button type="button" class="btn btn-secondary rounded-pill px-4 mr-2" data-dismiss="modal" title="Cancelar y cerrar ventana">Cancelar</button>
+        <button type="button" class="btn btn-danger rounded-pill px-4 font-weight-bold" id="btnConfirmarRestoreHibrido" title="Autorizar">
+            <i class="fas fa-unlock-alt mr-1"></i> Autorizar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="universalConfirmModal" tabindex="-1" role="dialog" aria-hidden="true" data-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content modal-cosmic-content p-3">
+      <div class="modal-header border-bottom-0 pb-1">
+        <h5 class="modal-title font-weight-bold text-white" id="uniConfirmTitle">
+            <i class="fas fa-question-circle text-primary mr-2"></i> Confirmación
+        </h5>
+        <button type="button" class="close text-white" data-dismiss="modal" title="Cerrar ventana">&times;</button>
+      </div>
+      <div class="modal-body text-center">
+        <p class="lead font-weight-bold text-white mb-1" id="uniConfirmMsg">¿Estás seguro?</p>
+        <p class="small text-white-50 mt-2" id="uniConfirmSub"></p>
+      </div>
+      <div class="modal-footer border-top-0 justify-content-center pt-2">
+        <button type="button" class="btn btn-secondary rounded-pill px-4 mr-2" data-dismiss="modal" title="Cancelar y cerrar ventana">Cancelar</button>
+        <button type="button" class="btn btn-primary rounded-pill px-4 font-weight-bold" id="btnConfirmAction" title="Sí, Proceder">Sí, Proceder</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="modalSuccess">
+    <div class="modal-box">
+        <h2 style="color:#00eaff;" class="font-weight-bold mb-2">PROCESO COMPLETADO</h2>
+        <p style="color:#88aacc;" class="mb-3">El sistema ha sido restaurado con éxito. Reiniciando sesión en...</p>
+        <div class="count-num" id="countdown">3</div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    window.BACKUP_URLS = {
+        poll: "{% url 'get_progress' %}",
+        logout: "{% url 'logout' %}",
+        csrf: "{{ csrf_token }}"
+    };
+</script>
+<script src="{% static 'static_templates/js/pc/respaldos/respaldo_local_archivo.js' %}"></script>
+{{ user_id|json_script:"user-id-data" }}
+
+<script src="{% static 'static_templates/js/pc/respaldos/respaldo_local.js' %}"></script>
+{% endblock %}

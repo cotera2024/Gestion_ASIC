@@ -1,0 +1,235 @@
+{% load widget_tweaks %}
+
+<div class="detalle-categoria exp-subform-card">
+
+  {% if subform.non_field_errors %}
+    <div class="alert alert-danger p-2 mb-3 rounded-lg small font-weight-bold">
+      <ul class="mb-0 pl-3">
+      {% for error in subform.non_field_errors %}
+        <li>{{ error }}</li>
+      {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+
+  <div class="row">
+  {% for field in subform %}
+
+    {% if field.name == 'telefono' %}
+        <div class="col-12 col-md-6 mb-3 phone-wrapper-js">
+            <label for="{{ field.id_for_label }}" class="exp-field-label">
+              {{ field.label }}{% if field.field.required %} <span class="text-danger font-weight-bold" title="Obligatorio">*</span>{% endif %}
+            </label>
+            <div class="exp-phone-row">
+                <select class="form-control phone-prefix exp-phone-select" aria-label="Código de operadora">
+                    <option value="">Código</option>
+                    <optgroup label="Móvil">
+                        <option value="0412">0412 (Digitel)</option>
+                        <option value="0422">0422 (Digitel)</option>
+                        <option value="0414">0414 (Movistar)</option>
+                        <option value="0424">0424 (Movistar)</option>
+                        <option value="0416">0416 (Movilnet)</option>
+                        <option value="0426">0426 (Movilnet)</option>
+                    </optgroup>
+                    <optgroup label="Fijo">
+                        <option value="0212">0212 (Gran Caracas)</option>
+                        <option value="0235">0235 (Guárico Sur)</option>
+                        <option value="0246">0246 (San Juan de los Morros)</option>
+                        <option value="0241">0241 (Valencia / Carabobo)</option>
+                        <option value="0243">0243 (Maracay / Aragua)</option>
+                        <option value="0251">0251 (Barquisimeto / Lara)</option>
+                        <option value="0261">0261 (Maracaibo / Zulia)</option>
+                        <option value="0274">0274 (Mérida)</option>
+                        <option value="0276">0276 (San Cristóbal / Táchira)</option>
+                        <option value="0281">0281 (Barcelona / Anzoátegui)</option>
+                        <option value="0286">0286 (Pto Ordaz / Bolívar)</option>
+                        <option value="0293">0293 (Cumaná / Sucre)</option>
+                        <option value="0295">0295 (Margarita / Nva Esparta)</option>
+                    </optgroup>
+                </select>
+                <input type="text" class="form-control phone-number input-numeric exp-phone-input" maxlength="7" inputmode="numeric" placeholder="7 dígitos">
+            </div>
+            {{ field }}
+            {% if field.errors %}
+                <div class="text-danger small mt-1 font-weight-bold">{{ field.errors.0 }}</div>
+            {% endif %}
+        </div>
+
+    {% elif field.name == 'codigo' or field.name == 'serial' %}
+        <div class="col-12 col-md-6 mb-3">
+            <label for="{{ field.id_for_label }}" class="exp-field-label">
+              {{ field.label }}{% if field.field.required %} <span class="text-danger font-weight-bold" title="Obligatorio">*</span>{% endif %}
+            </label>
+            {{ field|add_class:"form-control input-numeric"|attr:"maxlength:10"|attr:"inputmode:numeric"|attr:"placeholder:10 dígitos exactos" }}
+            {% if field.errors %}
+                <div class="text-danger small mt-1 font-weight-bold">{{ field.errors.0 }}</div>
+            {% endif %}
+        </div>
+
+    {% elif field.name == 'numero_cuenta' %}
+        <div class="col-12 col-md-6 mb-3">
+            <label for="{{ field.id_for_label }}" class="exp-field-label">
+              {{ field.label }}{% if field.field.required %} <span class="text-danger font-weight-bold" title="Obligatorio">*</span>{% endif %}
+            </label>
+            {{ field|add_class:"form-control input-numeric"|attr:"maxlength:20"|attr:"inputmode:numeric"|attr:"placeholder:20 dígitos exactos" }}
+            {% if field.errors %}
+                <div class="text-danger small mt-1 font-weight-bold">{{ field.errors.0 }}</div>
+            {% endif %}
+        </div>
+
+    {% elif field.name == 'cedula' %}
+        <div class="col-12 col-md-6 mb-3">
+            <label for="{{ field.id_for_label }}" class="exp-field-label">
+              {{ field.label }}{% if field.field.required %} <span class="text-danger font-weight-bold" title="Obligatorio">*</span>{% endif %}
+            </label>
+            {{ field|add_class:"form-control input-numeric"|attr:"maxlength:10"|attr:"inputmode:numeric"|attr:"placeholder:Dígitos numéricos" }}
+            {% if field.errors %}
+                <div class="text-danger small mt-1 font-weight-bold">{{ field.errors.0 }}</div>
+            {% endif %}
+        </div>
+
+    {% elif field.name == 'numero' %}
+        <div class="col-12 col-md-6 mb-3">
+            <label for="{{ field.id_for_label }}" class="exp-field-label">
+              {{ field.label }}{% if field.field.required %} <span class="text-danger font-weight-bold" title="Obligatorio">*</span>{% endif %}
+            </label>
+            {{ field|add_class:"form-control input-doc-identidad"|attr:"maxlength:20"|attr:"autocorrect:off"|attr:"autocapitalize:characters"|attr:"spellcheck:false"|attr:"placeholder:Cédula, RIF o Pasaporte" }}
+            {% if field.errors %}
+                <div class="text-danger small mt-1 font-weight-bold">{{ field.errors.0 }}</div>
+            {% endif %}
+        </div>
+
+    {% elif field.name == 'numero_ivss' or field.name == 'numero_inscripcion' %}
+        <div class="col-12 col-md-6 mb-3">
+            <label for="{{ field.id_for_label }}" class="exp-field-label">
+              {{ field.label }}{% if field.field.required %} <span class="text-danger font-weight-bold" title="Obligatorio">*</span>{% endif %}
+            </label>
+            {{ field|add_class:"form-control input-numeric"|attr:"maxlength:15"|attr:"inputmode:numeric"|attr:"placeholder:Solo dígitos numéricos" }}
+            {% if field.errors %}
+                <div class="text-danger small mt-1 font-weight-bold">{{ field.errors.0 }}</div>
+            {% endif %}
+        </div>
+
+    {% elif field.name == 'horas_academicas' or field.name == 'talla_pantalon' or field.name == 'talla_calzado' %}
+        <div class="col-12 col-md-6 mb-3">
+            <label for="{{ field.id_for_label }}" class="exp-field-label">
+              {{ field.label }}{% if field.field.required %} <span class="text-danger font-weight-bold" title="Obligatorio">*</span>{% endif %}
+            </label>
+            {{ field|add_class:"form-control input-numeric"|attr:"maxlength:5"|attr:"inputmode:numeric" }}
+            {% if field.errors %}
+                <div class="text-danger small mt-1 font-weight-bold">{{ field.errors.0 }}</div>
+            {% endif %}
+        </div>
+
+    {% elif field.name == 'nombres' or field.name == 'municipio' or field.name == 'estado' or field.name == 'parroquia' or field.name == 'colegio_profesional' %}
+        <div class="col-12 col-md-6 mb-3">
+            <label for="{{ field.id_for_label }}" class="exp-field-label">
+              {{ field.label }}{% if field.field.required %} <span class="text-danger font-weight-bold" title="Obligatorio">*</span>{% endif %}
+            </label>
+            {{ field|add_class:"form-control input-letters-only" }}
+            {% if field.errors %}
+                <div class="text-danger small mt-1 font-weight-bold">{{ field.errors.0 }}</div>
+            {% endif %}
+        </div>
+
+    {% elif field.name == 'incluir_detalles_formales' %}
+        <div class="col-12 col-md-12 mb-3">
+            <label for="{{ field.id_for_label }}" class="exp-formal-toggle-card">
+                <div class="d-flex align-items-center" style="gap: 10px;">
+                    {{ field|add_class:"toggle-detalles-formales-trigger exp-native-checkbox" }}
+                    <div>
+                        <span class="exp-formal-toggle-title">
+                            <i class="fas fa-file-signature text-primary mr-1"></i> {{ field.label }}
+                        </span>
+                        <span class="exp-formal-toggle-sub">Emisor, N.º de oficio y vigencia</span>
+                    </div>
+                </div>
+                <span class="exp-optional-pill">Opcional</span>
+            </label>
+            {% if field.errors %}
+                <div class="text-danger small mt-1 font-weight-bold">{{ field.errors.0 }}</div>
+            {% endif %}
+        </div>
+
+    {% elif subform.incluir_detalles_formales and field.name == 'entidad_emisora' or subform.incluir_detalles_formales and field.name == 'nro_control_oficio' or subform.incluir_detalles_formales and field.name == 'fecha_emision' or subform.incluir_detalles_formales and field.name == 'fecha_vencimiento' %}
+        <div class="col-12 col-md-6 mb-3 campo-detalle-formal-js" {% if not subform.incluir_detalles_formales.value %}style="display: none;"{% endif %}>
+            <label for="{{ field.id_for_label }}" class="exp-field-label">
+              {{ field.label }}{% if field.field.required %} <span class="text-danger font-weight-bold" title="Obligatorio">*</span>{% endif %}
+            </label>
+            {% if field.name == 'entidad_emisora' %}
+                {{ field|add_class:"form-control input-letters-only" }}
+            {% else %}
+                {{ field|add_class:"form-control" }}
+            {% endif %}
+            {% if field.errors %}
+                <div class="text-danger small mt-1 font-weight-bold">{{ field.errors.0 }}</div>
+            {% endif %}
+        </div>
+
+    {% elif field.name == 'especificar_tipo' %}
+        <div class="col-12 col-md-6 mb-3 campo-especificar-bioseguridad-js" {% if subform.tipo_documento.value != 'otro' %}style="display: none;"{% endif %}>
+            <label for="{{ field.id_for_label }}" class="exp-field-label">
+              {{ field.label }}{% if field.field.required %} <span class="text-danger font-weight-bold" title="Obligatorio">*</span>{% endif %}
+            </label>
+            {{ field|add_class:"form-control input-letters-only" }}
+            {% if field.errors %}
+                <div class="text-danger small mt-1 font-weight-bold">{{ field.errors.0 }}</div>
+            {% endif %}
+        </div>
+
+    {% elif field.name == 'ejercicio_fiscal' %}
+        <div class="col-12 col-md-6 mb-3">
+            <label for="{{ field.id_for_label }}" class="exp-field-label">
+              {{ field.label }}{% if field.field.required %} <span class="text-danger font-weight-bold" title="Obligatorio">*</span>{% endif %}
+            </label>
+            {{ field|add_class:"form-control input-numeric"|attr:"maxlength:4"|attr:"inputmode:numeric"|attr:"placeholder:Año de 4 dígitos (ej: 2026)" }}
+            {% if field.errors %}
+                <div class="text-danger small mt-1 font-weight-bold">{{ field.errors.0 }}</div>
+            {% endif %}
+        </div>
+
+    {% elif field.field.widget.input_type == 'file' %}
+        <div class="col-12 col-md-6 mb-3 file-field-wrapper-js">
+            <label for="{{ field.id_for_label }}" class="exp-field-label">
+              <i class="fas fa-paperclip text-primary mr-1"></i> {{ field.label }}{% if field.field.required %} <span class="text-danger font-weight-bold" title="Obligatorio">*</span>{% endif %}
+            </label>
+            {{ field }}
+            {% if field.help_text %}
+                <small class="form-text text-muted">{{ field.help_text }}</small>
+            {% endif %}
+            {% if field.errors %}
+                <div class="text-danger small mt-1 font-weight-bold">{{ field.errors.0 }}</div>
+            {% endif %}
+        </div>
+
+    {% elif field.field.widget.input_type == 'checkbox' %}
+        <div class="col-12 col-md-12 mb-3">
+            <label for="{{ field.id_for_label }}" class="exp-checkbox-tile">
+                {{ field|add_class:"exp-native-checkbox" }}
+                <span class="exp-checkbox-label-txt">
+                    {{ field.label }}{% if field.field.required %} <span class="text-danger font-weight-bold" title="Obligatorio">*</span>{% endif %}
+                </span>
+            </label>
+            {% if field.errors %}
+                <div class="text-danger small mt-1 font-weight-bold">{{ field.errors.0 }}</div>
+            {% endif %}
+        </div>
+
+    {% else %}
+        <div class="col-12 col-md-6 mb-3">
+            <label for="{{ field.id_for_label }}" class="exp-field-label">
+              {{ field.label }}{% if field.field.required %} <span class="text-danger font-weight-bold" title="Obligatorio">*</span>{% endif %}
+            </label>
+            {% if field.name == 'talla_pantalon' or field.name == 'talla_calzado' or field.name == 'numero_inscripcion' %}
+                {{ field|add_class:"form-control input-numeric"|attr:"inputmode:numeric" }}
+            {% else %}
+                {{ field|add_class:"form-control" }}
+            {% endif %}
+            {% if field.errors %}
+                <div class="text-danger small mt-1 font-weight-bold">{{ field.errors.0 }}</div>
+            {% endif %}
+        </div>
+    {% endif %}
+  {% endfor %}
+  </div>
+</div>

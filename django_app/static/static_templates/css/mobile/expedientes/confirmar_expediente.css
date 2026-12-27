@@ -1,0 +1,119 @@
+.ultra-container {
+    min-height: calc(100vh - 135px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 14px;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+.glass-card {
+    background: rgba(30, 41, 59, 0.85);
+border-radius: var(--radius, 8px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    padding: 28px 20px;
+    max-width: 420px;
+    width: 100%;
+    text-align: center;
+    position: relative;
+    z-index: 10;
+    box-sizing: border-box;
+}
+
+.mega-icon-wrapper {
+    position: relative;
+    width: 150px;
+    height: 150px;
+    margin: 0 auto 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.floating-core {
+    animation: none;
+    z-index: 5;
+}
+
+@keyframes refinedFloating {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-10px) rotate(2deg); }
+}
+
+.orbital-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    pointer-events: none;
+}
+
+.ring-1 {
+    width: 100%; height: 100%;
+    border-top-color: var(--color-acento, #0b5d78);
+    border-left-color: rgba(56, 189, 248, 0.3);
+    animation: spin 6s linear infinite;
+}
+
+.ring-2 {
+    width: 75%; height: 75%;
+    border-bottom-color: #10b981;
+    border-right-color: rgba(16, 185, 129, 0.3);
+    animation: none;
+}
+
+@keyframes spin { 100% { transform: rotate(360deg); } }
+@keyframes spinReverse { 100% { transform: rotate(-360deg); } }
+
+.mega-svg {
+    width: 110px;
+    height: 110px;
+}
+
+.ultra-title {
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: #ffffff;
+    margin-bottom: 0.8rem;
+    letter-spacing: -0.3px;
+}
+
+.ultra-message {
+    font-size: 0.92rem;
+    color: #cbd5e1;
+    font-weight: 500;
+    margin-bottom: 2rem;
+    line-height: 1.5;
+}
+
+.btn-ultra {
+    padding: 13px 20px;
+    border-radius: var(--radius, 8px);
+    font-weight: 700;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    text-decoration: none;
+    transition: transform 0.15s ease;
+    border: none;
+}
+
+.btn-ultra:active {
+    transform: scale(0.96);
+}
+
+.btn-ultra-primary {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white !important;
+    box-shadow: 0 8px 24px rgba(16, 185, 129, 0.35);
+    margin-bottom: 10px;
+}
+
+.btn-ultra-secondary {
+    background: rgba(255, 255, 255, 0.08);
+    color: #cbd5e1 !important;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+}

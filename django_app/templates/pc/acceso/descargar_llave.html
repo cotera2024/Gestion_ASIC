@@ -1,0 +1,53 @@
+{% extends "pc/base/base_publica.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'static_templates/css/pc/acceso/descargar_llave.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="vault-wrapper">
+    <div class="vault-download-card">
+        <div class="vault-shield-icon">
+            <i class="fas fa-check"></i>
+        </div>
+
+        <h2 class="font-weight-bold mb-1" style="color: #ffffff; font-size: 1.85rem;">
+            Administrador registrado
+        </h2>
+        <p class="text-white-50 small mb-0" style="font-size: 0.95rem;">
+            La cuenta <strong class="text-info">{{ username }}</strong> ha sido dada de alta como Administrador.
+        </p>
+
+        <div class="vault-info-banner">
+            <i class="fas fa-shield-alt text-warning mt-1" style="font-size: 1.5rem; flex-shrink: 0;"></i>
+            <div style="font-size: 0.88rem; line-height: 1.5;">
+                <strong style="color: #ffffff;">Guarde este archivo:</strong><br>
+                El sistema generó su <strong>archivo de recuperación (.key)</strong>. Le permite recuperar el acceso si olvida su contraseña y no tiene internet ni correo.
+            </div>
+        </div>
+
+        <div class="key-security-box">
+
+            <p class="text-white-50 small mb-3" style="font-size: 0.88rem;">
+                Presione el botón para guardarlo en su equipo o en un pendrive:
+            </p>
+
+            <a href="{% url 'descargar_archivo_key' %}" class="btn-vault-download text-decoration-none" title="Descargar archivo de recuperación (.key)">
+                <i class="fas fa-file-download fa-lg"></i> Descargar archivo de recuperación (.key)
+            </a>
+
+            <div class="text-muted small mt-3" style="font-size: 0.78rem; color: #94a3b8 !important;">
+                <i class="fas fa-info-circle mr-1 text-info"></i> Archivo exclusivo de <strong>{{ username }}</strong>. Guárdelo en un lugar seguro.
+            </div>
+        </div>
+
+        <form method="POST" class="mt-4">
+            {% csrf_token %}
+            <button type="submit" class="btn-vault-continue" title="Continuar">
+                Ya lo descargué, ir al inicio de sesión <i class="fas fa-arrow-right ml-2"></i>
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

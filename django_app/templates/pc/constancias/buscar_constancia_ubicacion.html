@@ -1,0 +1,79 @@
+{% extends 'pc/base/base_admin.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link href="{% static 'static_templates/css/pc/constancias/buscar_constancias.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <h2 class="text-center text-primary fw-bold mb-4">
+        <i class="fas fa-search me-2"></i>Buscar Trabajador Para Constancia de Trabajo
+    </h2>
+
+    <form method="get" class="search-form mb-4">
+        <input type="text" name="cedula_codigo" placeholder="Cédula (ej: 12345678)" value="{{ request.GET.cedula_codigo }}" pattern="[0-9]+" inputmode="numeric" required autofocus autocomplete="off">
+        <button type="submit" title="Buscar"><i class="fas fa-search me-2"></i>Buscar</button>
+    </form>
+
+    {% if trabajadores %}
+        <p class="text-center text-success fw-semibold mb-3">
+            Se encontraron {{ trabajadores|length }} trabajador{{ trabajadores|length|pluralize }}.
+        </p>
+
+        <div class="dt-container-custom">
+            <table id="workersTable" class="table table-striped table-hover align-middle w-100">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Nombres y Apellidos</th>
+                        <th>Cédula</th>
+                        <th>Código / Cargo</th>
+                        <th class="text-center">Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for trabajador in trabajadores %}
+                    <tr>
+                        <td class="fw-bold text-primary"><i class="fas fa-user me-2"></i>{{ trabajador.nombres }} {{ trabajador.apellidos }}</td>
+                        <td>{{ trabajador.cedula }}</td>
+                        <td>
+                            Cód: {{ trabajador.codigo }} <br>
+                            <small class="text-muted"><i class="fas fa-briefcase me-1"></i>{{ trabajador.cargo|default:"No especificado" }}</small>
+                        </td>
+                        <td class="text-center">
+                            <a href="{% url 'generar_planilla_pdf' trabajador.id %}" class="btn btn-pdf rounded-pill px-3 py-1 btn-generate-pdf" title="Generar">
+                                <i class="fas fa-file-pdf me-1"></i>Generar
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% elif request.GET.cedula_codigo %}
+        <div class="alert-custom">
+            <i class="fas fa-exclamation-circle me-2"></i>No se encontró ningún trabajador con la cédula ingresada.
+        </div>
+    {% endif %}
+
+    <div class="text-center mt-5">
+        <a href="{% url 'vista_submenu' %}" class="btn btn-outline-dark shadow-sm btn-sm rounded-pill px-4 py-2" title="Volver al Listado">
+            <i class="fas fa-arrow-left me-2"></i>Volver al Listado
+        </a>
+    </div>
+</div>
+
+<div id="reactorOverlay" class="reactor-overlay">
+    <div class="reactor-core-wrapper">
+        <div class="reactor-ring-1"></div><div class="reactor-ring-2"></div><div class="reactor-ring-3"></div><div class="reactor-core"></div>
+    </div>
+    <div class="reactor-text">Generando Planilla...</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'static_templates/js/pc/constancias/buscar_constancias.js' %}"></script>
+{% endblock %}
+
+{% block css_tablas %}{% include "pc/base/librerias/tablas_css.html" %}{% endblock %}
+{% block js_tablas %}{% include "pc/base/librerias/tablas_js.html" %}{% endblock %}

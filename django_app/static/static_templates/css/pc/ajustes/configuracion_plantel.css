@@ -1,0 +1,168 @@
+:root {
+    --primary-color: var(--color-acento, #0b5d78);
+    --primary-hover: var(--color-acento-hover, #08485e);
+    --bg-light: var(--color-fondo, #f4f6f8);
+    --card-bg: var(--color-superficie, #ffffff);
+    --text-dark: var(--color-texto, #16202a);
+    --text-muted: var(--color-texto-suave, #526270);
+    --border-radius: var(--radius, 8px);
+    --shadow-soft: var(--shadow-sm);
+}
+
+body { background-color: var(--bg-light); font-family: var(--font-body, system-ui, sans-serif); }
+.config-container {
+    max-width: 1000px;
+    margin: 40px auto;
+    padding-bottom: 80px;
+}
+
+.page-header {
+    text-align: center;
+    margin-bottom: 40px;
+}
+.page-header h2 {
+    font-weight: 800;
+    color: var(--text-dark);
+    font-size: 2rem;
+    letter-spacing: -0.5px;
+}
+.page-header p { color: var(--text-muted); }
+.settings-card {
+    background: var(--card-bg);
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-soft);
+    padding: 30px;
+    margin-bottom: 25px;
+    border: 1px solid var(--color-borde, #d5dde4);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.settings-card:hover { transform: translateY(-2px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05); }
+
+.card-title-custom {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--primary-color);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 2px solid #f0f0f0;
+    padding-bottom: 15px;
+}
+.form-group label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    margin-bottom: 6px;
+    display: block;
+}
+.form-control {
+    border-radius: var(--radius, 8px);
+    border: 1px solid #e5e7eb;
+    padding: 10px 15px;
+    font-size: 0.95rem;
+    transition: all 0.2s;
+}
+.form-control:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+}
+.image-upload-box {
+    border: 1.5px dashed var(--color-borde-fuerte, #b6c2cd);
+    border-radius: var(--radius, 8px);
+    padding: 16px;
+    text-align: left;
+    background: var(--color-superficie-alta, #eef2f5);
+    transition: border-color 0.2s;
+    position: relative;
+    font-size: 0.84rem;
+    color: var(--color-texto-suave, #526270);
+    line-height: 1.6;
+}
+.image-upload-box input[type="file"] {
+    display: block;
+    width: 100%;
+    margin-top: 8px;
+    font-size: 0.82rem;
+    color: var(--color-texto, #16202a);
+}
+.image-upload-box a {
+    color: var(--color-acento, #0b5d78);
+    font-weight: 600;
+    word-break: break-all;
+}
+.image-upload-box:hover { border-color: var(--primary-color); background: #fff; }
+.preview-img {
+    max-width: 100%;
+    height: 80px;
+    object-fit: contain;
+    margin-top: 10px;
+    border-radius: 6px;
+    display: none;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+}
+.preview-active { display: block; }
+.action-bar {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 30px;
+}
+.btn-save {
+    background: var(--primary-color);
+    color: #ffffff;
+    padding: 11px 28px;
+    border-radius: var(--radius, 8px);
+    font-weight: 600;
+    border: 1px solid var(--primary-color);
+    box-shadow: var(--shadow-sm);
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+.btn-save:hover { background: var(--primary-hover); transform: translateY(-1px); color: #ffffff; }
+
+.btn-salary {
+    background: var(--card-bg);
+    color: var(--primary-color);
+    border: 1px solid var(--primary-color);
+    padding: 11px 24px;
+    border-radius: var(--radius, 8px);
+    font-weight: 600;
+    transition: background-color 0.2s ease;
+}
+.btn-salary:hover { background: var(--color-acento-suave, #e6f2f6); }
+.modal-content { border-radius: var(--radius, 8px); border: none; overflow: hidden; }
+.modal-header { background: var(--primary-color); color: white; border-bottom: none; padding: 20px 25px; }
+.modal-title { font-weight: 700; }
+.close { color: white; opacity: 0.8; text-shadow: none; }
+.close:hover { opacity: 1; }
+
+.salary-list-container {
+    border: 1px solid #e5e7eb;
+    border-radius: var(--radius, 8px);
+    height: 400px;
+    overflow-y: auto;
+    background: #fff;
+}
+.list-group-item {
+    border: none;
+    border-bottom: 1px solid #f3f4f6;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background 0.15s;
+}
+.list-group-item:hover { background-color: #f9fafb; }
+.list-group-item:last-child { border-bottom: none; }
+
+.cargo-info { display: flex; align-items: center; gap: 12px; }
+.cargo-badge {
+    background: #e0e7ff; color: #4338ca;
+    padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 700;
+}
+.salary-display { font-family: 'Courier New', monospace; font-weight: 700; color: #059669; }
+@keyframes highlightUpdate {
+    0% { background-color: #d1fae5; }
+    100% { background-color: transparent; }
+}
+.updated-row { animation: highlightUpdate 1.5s ease-out; }

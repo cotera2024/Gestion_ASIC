@@ -1,0 +1,178 @@
+{% extends 'pc/base/base_admin.html' %}
+{% load datos_json %}
+{% load static %}
+{% load grupos_extras %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'static_templates/css/pc/personal/tablas_personal.css' %}">
+{% endblock %}
+{% block content %}
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+
+        <div class="d-flex flex-column flex-md-row align-items-center mb-3 pb-2 border-bottom">
+            <div class="d-none d-md-block flex-fill"></div>
+            <h5 class="font-weight-bold m-0 text-center" style="font-size: 1.2rem; color: var(--color-texto, #16202a);">
+                <i class="fas fa-users mr-2" style="color: var(--color-acento, #0b5d78);"></i>Trabajadores Activos
+            </h5>
+            <div class="d-flex justify-content-md-end flex-fill align-items-center mt-2 mt-md-0">
+                {% if user|has_group:"ADMIN" %}
+                <a href="{% url 'registrar_trabajador' %}" class="btn btn-asic-primary btn-sm mr-2" title="Registrar un nuevo trabajador en el sistema"><i class="fas fa-plus mr-1"></i> Nuevo trabajador</a>
+                {% endif %}
+                <a href="{% url 'exportar_activos' %}" class="btn btn-asic-neutral btn-sm mr-2"><i class="fas fa-file-excel mr-1"></i> Excel</a>
+                <a href="{% url 'trabajadores_fullscreen' %}" class="btn btn-asic-neutral btn-sm" target="_blank" title="Pantalla completa"><i class="fas fa-expand"></i></a>
+            </div>
+        </div>
+
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-3 gap-2">
+            <div class="buttons-carousel-container flex-shrink-0 my-0" data-carousel-id="status-carousel" style="max-width: 560px;">
+                <button class="carousel-nav-btn carousel-nav-left" onclick="scrollCarousel('status-carousel', 'left')"><i class="fas fa-chevron-left"></i></button>
+                <div class="buttons-carousel-wrapper">
+                    <div class="buttons-carousel-item"><a class="btn btn-asic-neutral btn-sm" href="{% url 'listar_suspendidos' %}"><i class="fas fa-user-clock mr-1"></i> Susp.</a></div>
+                    <div class="buttons-carousel-item"><a class="btn btn-asic-neutral btn-sm" href="{% url 'listar_egresados' %}"><i class="fas fa-user-minus mr-1"></i> Egresados</a></div>
+                    <div class="buttons-carousel-item"><a class="btn btn-asic-neutral btn-sm" href="{% url 'jubilado_trabajador' %}"><i class="fas fa-user-clock mr-1"></i> Jubilados</a></div>
+                    <div class="buttons-carousel-item"><a class="btn btn-asic-neutral btn-sm" href="{% url 'fallecido_trabajador' %}"><i class="fas fa-user-slash mr-1"></i> Fallecidos</a></div>
+                    <div class="buttons-carousel-item"><a class="btn btn-asic-neutral btn-sm" href="{% url 'trabajadores_reposos' %}"><i class="fas fa-bed mr-1"></i> Reposos</a></div>
+                    <div class="buttons-carousel-item"><a class="btn btn-asic-neutral btn-sm" href="{% url 'incapacitados_trabajador' %}"><i class="fas fa-wheelchair mr-1"></i> Incap.</a></div>
+                </div>
+                <button class="carousel-nav-btn carousel-nav-right" onclick="scrollCarousel('status-carousel', 'right')"><i class="fas fa-chevron-right"></i></button>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap bg-light p-2 rounded border mb-3">
+            <div class="d-flex align-items-center flex-wrap gap-2">
+                <a href="{% url 'buscar_trabajador' %}" class="btn btn-asic-neutral btn-sm mr-2"><i class="fas fa-search mr-1"></i> Avanzada</a>
+                {% if user|has_group:"ADMIN" %}
+                    <button id="toggle-edit-mode" class="btn btn-asic-neutral btn-sm mr-2"><i class="fas fa-pen mr-1"></i> Editar</button>
+                    <button id="btn-toggle-search" type="button" class="btn btn-asic-neutral btn-sm mr-2"><i class="fas fa-filter mr-1"></i> Filtrar</button>
+                {% endif %}
+                <div class="btn-group btn-group-sm" role="group" id="toggle-vista-grupo" aria-label="Modo de vista">
+                    <button type="button" class="btn btn-primary text-white font-weight-bold" id="btn-vista-simple" title="Vista compacta (Cédula, Nombre, Apellido y Cargo)">
+                        <i class="fas fa-table-cells mr-1"></i> Simple
+                    </button>
+                    <button type="button" class="btn btn-asic-neutral" id="btn-vista-detallada" title="Vista completa con todas las columnas">
+                        <i class="fas fa-table-list mr-1"></i> Detallada
+                    </button>
+                </div>
+                <select id="select-filtro-completitud" class="form-control form-control-sm ml-1 d-inline-block" style="width: auto; font-size: 0.8rem; font-weight: 600;" title="Filtrar por estado del expediente">
+                    <option value="todos">Calidad: Todos</option>
+                    <option value="completos">100% Completos</option>
+                    <option value="incompletos">Incompletos / Fuera de Norma</option>
+                </select>
+            </div>
+
+            {% if user|has_group:"ADMIN" %}
+                <div class="buttons-carousel-container ml-auto mb-0 mt-2 mt-md-0" data-carousel-id="action-carousel" style="max-width: 500px;">
+                    <button class="carousel-nav-btn carousel-nav-left" onclick="scrollCarousel('action-carousel', 'left')" title="Desplazar acciones hacia la izquierda"><i class="fas fa-chevron-left"></i></button>
+                    <div class="buttons-carousel-wrapper">
+                        <div class="buttons-carousel-item"><button id="toggle-egresar-mode" class="btn btn-asic-neutral btn-sm" title="Activar modo para egresar personal"><i class="fas fa-archive mr-1"></i> Egresar</button></div>
+                        <div class="buttons-carousel-item"><button id="toggle-suspender-mode" class="btn btn-outline-danger btn-sm" title="Activar modo para suspender personal temporalmente"><i class="fas fa-ban mr-1"></i> Suspender</button></div>
+                        <div class="buttons-carousel-item"><button id="toggle-reposo-mode" class="btn btn-asic-neutral btn-sm" title="Activar modo para asignar reposo médico"><i class="fas fa-bed mr-1"></i> Reposo</button></div>
+                        <div class="buttons-carousel-item"><button id="toggle-incapacitar-mode" class="btn btn-asic-neutral btn-sm" title="Activar modo para registrar incapacidad"><i class="fas fa-wheelchair mr-1"></i> Incapacitar</button></div>
+                        <div class="buttons-carousel-item"><button id="toggle-jubilar-mode" class="btn btn-asic-neutral btn-sm" title="Activar modo para tramitar jubilaciones"><i class="fas fa-user-check mr-1"></i> Jubilar</button></div>
+                        <div class="buttons-carousel-item"><button id="toggle-fallecer-mode" class="btn btn-outline-danger btn-sm" title="Activar modo para registrar defunciones"><i class="fas fa-skull-crossbones mr-1"></i> Fallecido</button></div>
+                    </div>
+                    <button class="carousel-nav-btn carousel-nav-right" onclick="scrollCarousel('action-carousel', 'right')" title="Desplazar acciones hacia la derecha"><i class="fas fa-chevron-right"></i></button>
+                </div>
+            {% endif %}
+        </div>
+
+        <div id="buscador-cedula" class="buscador-cedula mb-3" style="display:none;">
+            <div class="input-group input-group-sm">
+                <div class="input-group-prepend"><span class="input-group-text bg-asic-header text-white"><i class="fas fa-search"></i></span></div>
+                <input type="text" id="input-buscar-cedula" class="form-control" placeholder="Buscar en la tabla (Enter)...">
+                <div class="input-group-append">
+                    <button type="button" id="btn-cerrar-buscador" class="btn btn-outline-secondary btn-cerrar-buscador" onclick="cerrarBuscadorTabla();" title="Ocultar buscador y limpiar filtro"><i class="fas fa-times"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <div id="tabla-container" style="opacity: 0; transition: opacity 0.3s;">
+            <table id="tabla-trabajadores" class="table table-sm table-striped table-hover table-bordered mb-0 nowrap" style="width:100%;">
+                <thead class="bg-asic-header text-white text-center">
+                    <tr>
+                        <th class="acciones-col" style="width: 80px;">Acción</th>
+                        <th style="width: 40px;">#</th>
+                        <th>Cédula</th>
+                        <th>Nombre</th>
+                        <th>Apellido</th>
+                        <th>Cargo</th>
+                        <th>Sexo</th>
+                        <th>F. Nacim.</th>
+                        <th>Edad</th>
+                        <th>Teléfono</th>
+                        <th>Correo</th>
+                        <th>Dirección</th>
+                        <th>C. Votación</th>
+                        <th>Grado Instr.</th>
+                        <th>Tipo</th>
+                        <th>Código</th>
+                        <th>Funciones</th>
+                        <th>Dependencia</th>
+                        <th>Ubicación</th>
+                        <th>F. Ingreso</th>
+                        <th>Años Serv.</th>
+                        <th>Estatus</th>
+                        <th>Expediente</th>
+                        <th>Serial Carnet</th>
+                        <th>Cód. Carnet</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="confirmActionModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header border-0 pb-0"><button type="button" class="close" data-dismiss="modal">&times;</button></div>
+            <div class="modal-body text-center pt-0">
+                <i id="confirm-icon" class="confirm-icon-xl mb-3"></i>
+                <h5 id="confirm-title" class="font-weight-bold text-dark mb-2"></h5>
+                <p class="small text-muted mb-0">Trabajador: <strong id="trabajador-nombre-confirm" class="text-primary"></strong></p>
+                <p class="small text-muted">Acción: <strong id="estatus-tipo-confirm"></strong></p>
+                <div class="alert alert-warning small py-1 mt-2 mb-0"><i class="fas fa-exclamation-triangle mr-1"></i> Irreversible</div>
+            </div>
+            <div class="modal-footer border-0 justify-content-center pb-4">
+                <button type="button" class="btn btn-secondary btn-sm px-3" data-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-success btn-sm px-3 font-weight-bold" id="btn-confirm-accept">Confirmar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="egresarModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-warning text-dark"><h5 class="modal-title font-weight-bold"><i class="fas fa-edit mr-2"></i>Motivo</h5><button type="button" class="close" data-dismiss="modal">&times;</button></div>
+            <form id="form-egresar" method="POST">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="font-weight-bold small text-muted">Razón del cambio:</label>
+                        <textarea class="form-control" name="motivo_egreso" maxlength="300" rows="3" required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-link text-secondary btn-sm" data-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-dark btn-sm px-4">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% include "pc/personal/modal_detalle_trabajador.html" %}
+{% endblock %}
+
+{% block extra_js %}
+{{ trabajadores_json|json_listo:"trabajadores-data-raw" }}
+<script src="{% static 'static_templates/js/pc/personal/listar_trabajadores_datos.js' %}"></script>
+<script src="{% static 'static_templates/js/pc/personal/detalle_trabajador.js' %}"></script>
+<script src="{% static 'static_templates/js/pc/personal/listar_trabajadores.js' %}"></script>
+{% endblock %}
+
+{% block css_tablas %}{% include "pc/base/librerias/tablas_css.html" %}{% endblock %}
+{% block js_tablas %}{% include "pc/base/librerias/tablas_js.html" %}{% endblock %}

@@ -1,0 +1,46 @@
+{% extends 'pc/base/base_admin.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+  <form method="POST" id="selector-form">
+    {% csrf_token %}
+    <select name="planilla" class="form-control mb-4" onchange="this.form.submit()">
+        <option value="">-- Selecciona una Planilla --</option>
+        {% for p in planillas %}
+          <option value="{{ p.id }}" {% if seleccionada.id == p.id %}selected{% endif %}>
+            {{ p.nombre }}
+          </option>
+        {% endfor %}
+    </select>
+  </form>
+
+  {% if seleccionada %}
+    <div class="card p-4 shadow-sm">
+      <h3 class="text-primary">{{ seleccionada.nombre }}</h3>
+      <hr>
+      <form id="render-wrap"></form>
+      <button type="button" id="btn-enviar-datos" class="btn btn-success mt-3" title="Guardar Registro">
+         <i class="fas fa-save mr-1"></i> Guardar Registro
+      </button>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{{ block.super }}
+<script src="{% static 'vendor/formbuilder/form-render.min.js' %}"></script>
+<script src="{% static 'static_templates/js/comun/motor_calculos_planilla.js' %}"></script>
+{% if seleccionada %}
+{{ seleccionada.campos|json_script:"estructura-campos-data" }}
+<script>
+    window.ASIC_DATOS = Object.assign(window.ASIC_DATOS || {}, {
+        seleccionada_id: "{{ seleccionada.id }}",
+        csrf_token: "{{ csrf_token }}",
+        formbuilder_url: "{% static 'vendor/formbuilder/' %}"
+    });
+</script>
+<script src="{% static 'static_templates/js/pc/planillas/usar_planilla.js' %}"></script>
+{% endif %}
+{% endblock %}

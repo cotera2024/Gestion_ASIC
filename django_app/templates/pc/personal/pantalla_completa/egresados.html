@@ -1,0 +1,51 @@
+{% load datos_json %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="es" {% include "pc/base/apariencia_atributos.html" %}>
+<head>
+    <meta name="author" content="Isaac Daniel Cotera (Cotera)">
+    <link rel="author" href="https://github.com/cotera2024">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Listado de Egresados - Pantalla Completa</title>
+    <link rel="shortcut icon" href="{% static 'assets/favicon/favicon.ico' %}" />
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'assets/favicon/favicon-32x32.png' %}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{% static 'assets/favicon/favicon-16x16.png' %}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'assets/favicon/apple-touch-icon.png' %}" />
+    <link rel="manifest" href="{% static 'assets/favicon/manifest.json' %}" />
+    <link href="{% static 'vendor/bootstrap/bootstrap.min.css' %}" rel="stylesheet" />
+    <link rel="stylesheet" href="{% static 'vendor/fontawesome/css/all.min.css' %}">
+    <link rel="stylesheet" href="{% static 'vendor/datatables/dataTables.bootstrap4.min.css' %}">
+    <link rel="stylesheet" href="{% static 'vendor/datatables/scroller.bootstrap4.min.css' %}">
+    <link rel="stylesheet" href="{% static 'static_templates/css/pc/personal/pantalla_completa/pantalla_completa.css' %}">
+    {% if system_config.graficos == 'disabled' or system_config.optimizacion == 'enabled' %}
+    <link rel="stylesheet" href="{% static 'static_templates/tools/optimizador/optimizador.css' %}">
+    {% endif %}
+{% include "pc/base/apariencia_cabecera.html" %}
+</head>
+<body>
+    <div class="app-container">
+        <div class="app-header">
+            <h1 style="color: #fd7e14;"><i class="fas fa-user-minus mr-2"></i>Listado de Egresados</h1>
+            {% include "pc/base/salir_panel.html" %}
+            <button onclick="window.close()" class="btn btn-sm btn-outline-secondary" title="Cerrar ventana de pantalla completa"><i class="fas fa-times"></i> Cerrar</button>
+        </div>
+        <div class="table-wrapper">
+            <table id="tabla-egresados" class="table table-bordered mb-0" style="width:100%">
+                <thead>
+                    <tr><th>Nro</th><th>Nombre</th><th>Apellido</th><th>Cédula</th><th>Sexo</th><th>Fecha Nac.</th><th>Edad</th><th>Grado Instrucción</th><th>Cargo</th><th>Tipo Personal</th><th>Código</th><th>Fecha Ingreso</th><th>Fecha Egreso</th><th>Motivo Egreso</th><th>Serial Carnet</th><th>Código Carnet</th><th>Años Servicio</th><th>Estatus</th><th>Ubicación</th><th>Dependencia</th><th>Funciones</th><th>Dirección</th><th>Teléfono</th><th>Correo</th><th>C. Votación</th></tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+    <script src="{% static 'static_templates/js/comun/escapar.js' %}"></script>
+    <script src="{% static 'vendor/jquery/jquery-3.7.1.min.js' %}"></script>
+    <script src="{% static 'vendor/datatables/jquery.dataTables.min.js' %}"></script>
+    <script src="{% static 'vendor/datatables/dataTables.bootstrap4.min.js' %}"></script>
+    <script src="{% static 'vendor/datatables/dataTables.scroller.min.js' %}"></script>
+    {{ trabajadores_json|json_listo:"trabajadores-data-raw" }}
+
+    <script src="{% static 'static_templates/js/pc/personal/pantalla_completa/egresados.js' %}"></script>
+</body>
+</html>

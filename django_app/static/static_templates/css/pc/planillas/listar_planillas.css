@@ -1,0 +1,222 @@
+:root {
+        --primary-soft: var(--color-acento-suave, #e6f2f6);
+        --primary-strong: var(--color-acento, #0b5d78);
+        --success-soft: rgba(21, 115, 71, 0.10);
+        --success-strong: var(--color-exito, #157347);
+        --text-dark: var(--color-texto, #16202a);
+        --text-muted: var(--color-texto-suave, #526270);
+    }
+
+    .page-header {
+        background: var(--color-superficie, #ffffff);
+        border: 1px solid var(--color-borde, #d5dde4);
+        padding: 1.25rem 1.5rem;
+        border-radius: var(--radius, 8px);
+        box-shadow: var(--shadow-sm);
+        margin-bottom: 1.75rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 14px;
+    }
+    .page-header > div {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+    }
+    .page-header .btn {
+        border-radius: var(--radius, 8px) !important;
+        padding: 0.45rem 1rem !important;
+        font-size: 0.88rem !important;
+        font-weight: 600 !important;
+    }
+    .btn-importar {
+        background: var(--color-superficie, #ffffff) !important;
+        color: var(--color-exito, #157347) !important;
+        border: 1px solid var(--color-exito, #157347) !important;
+    }
+    .btn-importar:hover {
+        background: var(--color-exito, #157347) !important;
+        color: #ffffff !important;
+    }
+
+    .plan-card {
+        background: var(--color-superficie, #ffffff);
+        border: 1px solid var(--color-borde, #d5dde4);
+        border-radius: var(--radius, 8px);
+        box-shadow: var(--shadow-sm);
+        transition: border-color 0.2s ease, transform 0.2s ease;
+        position: relative;
+        overflow: hidden;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .plan-card::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0;
+        width: 100%; height: 4px;
+        background: var(--color-acento, #0b5d78);
+    }
+
+    .plan-card.is-excel::before {
+        background: var(--color-exito, #157347);
+    }
+
+    .plan-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+    }
+
+    .card-body-custom { padding: 1.5rem; flex: 1; }
+
+    .card-icon-header {
+        width: 50px; height: 50px;
+        background-color: var(--primary-soft);
+        color: var(--primary-strong);
+        border-radius: var(--radius, 8px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .card-icon-header.excel-icon {
+        background-color: var(--success-soft);
+        color: var(--success-strong);
+    }
+
+    .plan-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--text-dark);
+        margin-bottom: 0.5rem;
+        line-height: 1.2;
+    }
+
+    .plan-meta {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 1rem;
+    }
+
+    .fields-preview {
+        background-color: #f8f9fc;
+        border-radius: var(--radius, 8px);
+        padding: 12px;
+        min-height: 80px;
+        margin-bottom: 1.5rem;
+        border: 1px dashed #d1d3e2;
+        display: flex;
+        flex-wrap: wrap;
+        align-content: flex-start;
+    }
+
+    .excel-preview {
+        background-color: #f0fdf4;
+        border-color: #bbf7d0;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+    }
+
+    .mini-badge {
+        font-size: 0.7rem;
+        padding: 4px 8px;
+        background: #fff;
+        border: 1px solid #e3e6f0;
+        color: #5a5c69;
+        border-radius: var(--radius, 8px);
+        display: inline-block;
+        margin: 2px;
+        font-weight: 600;
+    }
+
+    .card-actions {
+        padding: 1rem 1.5rem;
+        background-color: #fff;
+        border-top: 1px solid #f0f2f5;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .btn-circle-action {
+        width: 40px; height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid transparent;
+        transition: all 0.2s;
+        background-color: #f8f9fc;
+        color: #6e707e;
+        cursor: pointer;
+    }
+    .btn-circle-action:hover { transform: translateY(-1px); }
+    .btn-circle-action.view:hover { background-color: #e8f0fe; color: #4e73df; }
+    .btn-circle-action.edit:hover { background-color: #fef9e7; color: #f6c23e; }
+    .btn-circle-action.delete:hover { background-color: #fce8e8; color: #e74a3b; }
+
+    .btn-registros {
+        background-color: #fff;
+        color: var(--text-dark);
+        border: 2px solid #e3e6f0;
+        font-weight: 600;
+    }
+    .btn-registros:hover { background-color: #f8f9fc; color: var(--primary-strong); border-color: var(--primary-soft); }
+
+    .btn-importar {
+        background-color: var(--success-soft);
+        color: var(--success-strong);
+        border: 1px solid transparent;
+        font-weight: 600;
+    }
+    .btn-importar:hover { background-color: #d1fae5; color: #10b981; }
+
+    .detail-row {
+        border-bottom: 1px solid #eee;
+        padding: 15px 0;
+        display: flex;
+        align-items: flex-start;
+    }
+    .detail-row:last-child { border-bottom: none; }
+
+    .detail-icon {
+        width: 40px; height: 40px;
+        background: #f8f9fc;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        margin-right: 15px;
+        color: #4e73df;
+    }
+
+    .detail-content { flex: 1; }
+    .detail-label { font-weight: 700; color: #2c3e50; font-size: 1rem; display: block;}
+    .detail-type { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; color: #858796; font-weight: 600; margin-bottom: 4px; display: block;}
+
+    .logic-box {
+        background-color: #fdfdfe;
+        border: 1px solid #eef2f7;
+        border-left: 3px solid #36b9cc;
+        padding: 8px 12px;
+        margin-top: 8px;
+        border-radius: 4px;
+        font-size: 0.85rem;
+    }
+
+    .options-grid { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+    .option-pill { background: #eaecf4; color: #5a5c69; font-size: 0.8rem; padding: 2px 10px; border-radius: var(--radius, 8px); }
+
+    .custom-file-label::after { content: "Buscar"; }

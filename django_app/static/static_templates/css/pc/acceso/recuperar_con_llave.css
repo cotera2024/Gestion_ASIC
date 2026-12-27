@@ -1,0 +1,25 @@
+.recovery-form-card {
+        background: rgba(15, 23, 42, 0.94);
+        border: 1px solid rgba(245, 158, 11, 0.4);
+        border-radius: var(--radius, 8px);
+box-shadow: var(--shadow-sm);
+        color: #fff;
+        max-width: 520px;
+        width: 100%;
+        padding: 40px;
+        margin: 40px auto;
+    }
+    .custom-file-upload {
+        border: 2px dashed rgba(245, 158, 11, 0.5);
+        border-radius: var(--radius, 8px);
+        padding: 26px 20px;
+        text-align: center;
+        background: rgba(30, 41, 59, 0.5);
+        cursor: pointer;
+        transition: all 0.25s;
+    }
+    .custom-file-upload:hover {
+        border-color: #f59e0b;
+        background: rgba(245, 158, 11, 0.1);
+        transform: translateY(-1px);
+    }

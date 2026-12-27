@@ -1,0 +1,94 @@
+{% extends 'mobile/base/base_publica.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'static_templates/css/mobile/publico/portal_publico.css' %}">
+{% endblock extra_css %}
+
+{% block content %}
+<div class="guide-container">
+    <div class="guide-hero animate__animated animate__fadeIn">
+        <div class="guide-hero-icon">
+            <i class="fas fa-hospital-user"></i>
+        </div>
+        <h1 class="guide-hero-title">{{ configuracion.nombre_plantel|default:"Sistema ASIC" }}</h1>
+        <p class="guide-hero-desc">
+            Portal de servicios digitales, autogestión de constancias, noticias institucionales y atención al personal.
+        </p>
+    </div>
+
+    <div class="guide-step-card animate__animated animate__fadeInUp">
+        <div class="guide-step-header">
+            <div class="guide-step-badge badge-cyan">
+                <i class="fas fa-bullhorn"></i>
+            </div>
+            <div class="guide-step-titles">
+                <h3 class="guide-step-name">Anuncios y Noticias</h3>
+            </div>
+        </div>
+        <p class="guide-step-body">
+            Consulta comunicados oficiales, jornadas de salud, convocatorias y participa comentando en las publicaciones institucionales.
+        </p>
+        <a href="{% url 'ver_noticias' %}" class="guide-btn guide-btn-cyan">
+            <span>Ver Anuncios</span> <i class="fas fa-arrow-right"></i>
+        </a>
+    </div>
+
+    <div class="guide-step-card animate__animated animate__fadeInUp">
+        <div class="guide-step-header">
+            <div class="guide-step-badge badge-green">
+                <i class="fas fa-file-invoice"></i>
+            </div>
+            <div class="guide-step-titles">
+                <h3 class="guide-step-name">Generar Constancias</h3>
+            </div>
+        </div>
+        <p class="guide-step-body">
+            Descarga en formato PDF tus constancias de trabajo, aceptación o asignación de ubicación física para validación del centro.
+        </p>
+        <a href="{% url 'solicitudes_trabajador' %}" class="guide-btn guide-btn-green">
+            <span>Ir a Solicitudes</span> <i class="fas fa-arrow-right"></i>
+        </a>
+    </div>
+
+    <div class="guide-step-card animate__animated animate__fadeInUp">
+        <div class="guide-step-header">
+            <div class="guide-step-badge badge-orange">
+                <i class="fas fa-headset"></i>
+            </div>
+            <div class="guide-step-titles">
+                <h3 class="guide-step-name">Atención y Soporte</h3>
+            </div>
+        </div>
+        <p class="guide-step-body">
+            Envía mensajes directos, reportes técnicos o sugerencias a la dirección de talento humano del hospital.
+        </p>
+        <a href="{% url 'contactus' %}" class="guide-btn guide-btn-orange">
+            <span>Contactar Soporte</span> <i class="fas fa-arrow-right"></i>
+        </a>
+    </div>
+
+    <div class="guide-step-card animate__animated animate__fadeInUp">
+        <div class="guide-step-header">
+            <div class="guide-step-badge badge-purple">
+                <i class="fas fa-user-shield"></i>
+            </div>
+            <div class="guide-step-titles">
+                <span class="guide-step-number">Administración</span>
+                <h3 class="guide-step-name">Acceso Administrativo</h3>
+            </div>
+        </div>
+        <p class="guide-step-body">
+            Área para supervisores y administradores del centro.
+        </p>
+        <a href="{% url 'adminclick' %}" class="guide-btn guide-btn-purple">
+            <span>Iniciar sesión</span> <i class="fas fa-arrow-right"></i>
+        </a>
+    </div>
+
+    <div class="guide-footer-card">
+        <h4>Sistema ASIC</h4>
+        <p>{{ configuracion.nombre_plantel|default:"Sin Datos" }}</p>
+    </div>
+</div>
+{% endblock content %}

@@ -1,0 +1,82 @@
+{% extends "pc/base/base_publica.html" %}
+{% load widget_tweaks static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'static_templates/css/pc/acceso/inicio_sesion.css' %}">
+<link rel="stylesheet" href="{% static 'static_templates/css/pc/acceso/establecer_contrasena.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="login-wrapper">
+    <div class="recovery-form-card">
+        <div class="text-center mb-4">
+            <div style="width: 64px; height: 64px; border-radius: 50%; background: rgba(16, 185, 129, 0.15); border: 2px solid #10b981; display: inline-flex; align-items: center; justify-content: center; font-size: 1.8rem; color: #34d399; margin-bottom: 12px;">
+                <i class="fas fa-lock-open"></i>
+            </div>
+            <h3 class="font-weight-bold text-white mb-1">Nueva Contraseña</h3>
+            <p class="text-white-50 small mb-0">Cambiando la contraseña de <strong>{{ username }}</strong></p>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-danger small mb-3 py-2 px-3" style="border-radius: 8px; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5;">
+                    <i class="fas fa-exclamation-triangle mr-1"></i> {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger small mb-3 py-2 px-3" style="border-radius: 8px; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5;">
+                {% for err in form.non_field_errors %}
+                    <div><i class="fas fa-times-circle mr-1"></i> {{ err }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form method="POST" autocomplete="off" id="formNuevaClave">
+            {% csrf_token %}
+
+            <div class="form-group mb-3 text-left">
+                <label class="small text-white-50 mb-1"><i class="fas fa-key mr-1 text-primary"></i> Nueva Contraseña</label>
+                <div class="input-container" style="position: relative;">
+                    {% render_field form.new_password id="id_new_password" class="ultra-input" style="padding-left: 14px;" maxlength="64" %}
+                </div>
+                {% if form.new_password.errors %}
+                    <small class="text-danger">{{ form.new_password.errors.0 }}</small>
+                {% endif %}
+            </div>
+
+            <div class="form-group mb-3 text-left">
+                <label class="small text-white-50 mb-1"><i class="fas fa-lock mr-1 text-primary"></i> Confirmar Contraseña</label>
+                <div class="input-container" style="position: relative;">
+                    {% render_field form.confirm_password id="id_confirm_password" class="ultra-input" style="padding-left: 14px;" maxlength="64" %}
+                </div>
+                {% if form.confirm_password.errors %}
+                    <small class="text-danger">{{ form.confirm_password.errors.0 }}</small>
+                {% endif %}
+            </div>
+
+            <div class="p-3 mb-4 rounded" style="background: rgba(30, 41, 59, 0.5); border: 1px solid rgba(255,255,255,0.08);">
+                <div class="req-item" id="req-len"><i class="far fa-circle"></i> Entre 9 y 64 caracteres</div>
+                <div class="req-item" id="req-up"><i class="far fa-circle"></i> Al menos 1 letra mayúscula</div>
+                <div class="req-item" id="req-sym"><i class="far fa-circle"></i> Al menos 1 símbolo (#, @, %, &)</div>
+                <div class="req-item" id="req-match"><i class="far fa-circle"></i> Contraseñas coinciden</div>
+            </div>
+
+            <button type="submit" class="btn-ultra-submit" id="btnSubmitClave" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #fff; font-weight: 700;" title="ACTUALIZAR CONTRASEÑA">
+                ACTUALIZAR CONTRASEÑA <i class="fas fa-save ml-2"></i>
+            </button>
+        </form>
+
+        <div class="text-center mt-4 pt-3 border-top border-secondary">
+            <a href="{% url 'adminlogin' %}" style="color: #94a3b8; text-decoration: none; font-size: 0.88rem;">
+                <i class="fas fa-arrow-left mr-1"></i> Cancelar y volver al inicio de sesión
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'static_templates/js/pc/acceso/establecer_contrasena.js' %}"></script>
+{% endblock %}

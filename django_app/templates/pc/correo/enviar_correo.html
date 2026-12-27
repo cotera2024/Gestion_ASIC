@@ -1,0 +1,291 @@
+{% extends 'pc/base/base_admin.html' %}
+{% block css_control_recursos %}{% include "mobile/base/librerias_control_recursos_css.html" %}{% endblock %}
+{% block js_control_recursos %}{% include "mobile/base/librerias_control_recursos_js.html" %}{% endblock %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'static_templates/css/pc/correo/enviar_correo.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <div class="composer-wrapper">
+    <div class="card card-composer">
+
+      <div class="composer-header">
+        <div class="d-flex align-items-center justify-content-between">
+          <div class="d-flex align-items-center gap-3">
+            <div class="composer-header-icon mr-3">
+              <i class="fas fa-paper-plane text-white"></i>
+            </div>
+            <div>
+              <h4 class="font-weight-bold mb-1 text-white">Redactar correo</h4>
+              <p class="text-white-50 mb-0 small">Envío de correo institucional</p>
+            </div>
+          </div>
+          <a href="{% url 'listar_trabajadores' %}" class="btn btn-outline-light btn-sm rounded-pill px-3 font-weight-bold" title="Volver a Personal">
+            <i class="fas fa-users mr-1"></i> Personal
+          </a>
+        </div>
+      </div>
+
+      <div class="composer-body">
+
+        <form method="post" enctype="multipart/form-data" id="formRedactarCorreo">
+          {% csrf_token %}
+          <input type="hidden" name="trabajador_id" id="input_trabajador_id" value="{{ trabajador_seleccionado.id|default:'' }}">
+
+          <div class="form-group mb-4">
+            <label for="id_destinatario" class="field-label">
+              <i class="fas fa-envelope text-primary"></i> Dirección de Correo del Destinatario <span class="text-danger">*</span>
+            </label>
+
+            <div class="input-group">
+              <div class="input-group-prepend">
+                <span class="input-group-text bg-white border-right-0 text-muted" style="border-radius: 12px 0 0 12px;">
+                  <i class="fas fa-at"></i>
+                </span>
+              </div>
+              <input type="email"
+                     name="destinatario"
+                     id="id_destinatario"
+                     class="form-control border-left-0"
+                     style="border-radius: 0; height: 48px; font-size: 0.95rem;"
+                     placeholder="Escriba cualquier correo electrónico libre (ej: usuario@gmail.com)..."
+                     value="{{ destinatario_inicial }}"
+                     required
+                     autocomplete="email">
+              <div class="input-group-append">
+                <button type="button"
+                        class="btn btn-primary px-3 font-weight-bold d-flex align-items-center"
+                        style="border-radius: 0 12px 12px 0; background: #2563eb; border-color: #2563eb;"
+                        data-toggle="modal"
+                        data-target="#modalDirectorioTrabajadores"
+                        title="Abrir directorio de personal para buscar">
+                  <i class="fas fa-address-book mr-2"></i> Buscar en Directorio
+                </button>
+              </div>
+            </div>
+
+            <div id="cardTrabajadorSeleccionado" class="worker-selected-card" style="{% if not trabajador_seleccionado %}display:none;{% endif %}">
+              <div class="d-flex align-items-center gap-3">
+                <div class="worker-avatar mr-3" id="avatarLetras">
+                  {{ trabajador_seleccionado.nombre|slice:":2"|upper|default:"CI" }}
+                </div>
+                <div>
+                  <h6 class="font-weight-bold mb-0 text-dark" id="txtTrabajadorNombre">
+                    {{ trabajador_seleccionado.nombre|default:"" }}
+                  </h6>
+                  <div class="small text-muted mt-1">
+                    <span><i class="fas fa-id-card text-secondary mr-1"></i> C.I: <strong id="txtTrabajadorCedula">{{ trabajador_seleccionado.cedula|default:"" }}</strong></span> &bull;
+                    <span id="txtTrabajadorCargo" class="text-primary font-weight-semibold">{{ trabajador_seleccionado.cargo|default:"Personal" }}</span>
+                    <span id="wrapTrabajadorDep" style="{% if not trabajador_seleccionado.dependencia %}display:none;{% endif %}">&bull; <span id="txtTrabajadorDep" class="text-secondary">{{ trabajador_seleccionado.dependencia|default:"" }}</span></span>
+                  </div>
+                </div>
+              </div>
+              <button type="button"
+                      class="btn btn-sm btn-outline-danger rounded-pill px-3 font-weight-bold"
+                      id="btnQuitarTrabajador"
+                      title="Quitar vinculación del trabajador (manteniendo el correo)">
+                <i class="fas fa-times mr-1"></i> Desvincular
+              </button>
+            </div>
+
+            <small class="form-text text-muted mt-1">
+              <i class="fas fa-info-circle mr-1 text-primary"></i> Puede escribir libremente la dirección que desee o hacer clic en <strong>Buscar en Directorio</strong> para auto-completar el correo de un trabajador.
+            </small>
+          </div>
+
+          <div class="form-group mb-4">
+            <label for="id_asunto" class="field-label">
+              <i class="fas fa-heading text-primary"></i> Asunto del Mensaje <span class="text-danger">*</span>
+            </label>
+            <div class="input-group">
+              <div class="input-group-prepend">
+                <span class="input-group-text bg-white text-muted" style="border-radius: 12px 0 0 12px;">
+                  <i class="fas fa-pen-nib"></i>
+                </span>
+              </div>
+              <input type="text"
+                     name="asunto"
+                     id="id_asunto"
+                     class="form-control"
+                     style="border-radius: 0 12px 12px 0; height: 46px;"
+                     placeholder="Ej: Notificación de Guardia / Solicitud de Recaudos / Convocatoria..."
+                     value="{{ asunto_inicial }}"
+                     required
+                     maxlength="150"
+                     autocomplete="off">
+            </div>
+          </div>
+
+          <div class="form-group mb-4">
+            <label for="id_mensaje" class="field-label">
+              <i class="fas fa-align-left text-primary"></i> Contenido del Comunicado <span class="text-danger">*</span>
+            </label>
+            <textarea name="mensaje"
+                      id="id_mensaje"
+                      rows="7"
+                      class="form-control"
+                      style="border-radius: 14px; font-size: 0.95rem; line-height: 1.6;"
+                      placeholder="Escriba aquí el contenido detallado del comunicado institucional..."
+                      required>{{ mensaje_inicial }}</textarea>
+          </div>
+
+          <div class="form-group mb-4">
+            <label class="field-label">
+              <i class="fas fa-paperclip text-primary"></i> Archivo o Soporte Adjunto <span class="text-muted small font-weight-normal">(Opcional)</span>
+            </label>
+            <div class="file-dropzone" onclick="document.getElementById('id_archivo').click();">
+              <i class="fas fa-cloud-upload-alt fa-2x text-primary mb-2"></i>
+              <h6 class="font-weight-bold text-dark mb-1">Haga clic aquí para seleccionar un archivo</h6>
+              <p class="text-muted small mb-0">Formatos permitidos: PDF, Word, Excel, TXT, JPG, PNG, WEBP, AVIF &bull; Máx. 10 MB</p>
+              <input type="file" name="archivo" id="id_archivo" class="d-none" accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.jpg,.jpeg,.png,.webp,.avif">
+              <input type="hidden" name="documento_id_adjunto" id="id_documento_precargado" value="{{ documento_precargado.id|default:'' }}">
+              <input type="hidden" name="expediente_id_adjunto" id="id_expediente_precargado" value="{{ expediente_precargado.id|default:'' }}">
+              <div id="filePreviewContainer" style="{% if not documento_precargado and not expediente_precargado %}display:none;{% endif %}" class="mt-2">
+                <span class="file-preview-badge">
+                  <i class="fas fa-file-pdf text-danger"></i>
+                  <span id="fileNameTxt">{% if documento_precargado %}{{ documento_precargado.titulo }}.pdf{% elif expediente_precargado %}Ficha_Formal_{{ expediente_precargado.titulo }}.pdf{% else %}archivo.pdf{% endif %}</span>
+                  <span id="fileSizeTxt" class="badge badge-light border">{% if documento_precargado %}Documento institucional{% elif expediente_precargado %}Ficha Formal PDF del expediente{% else %}0 KB{% endif %}</span>
+                  <button type="button" class="btn btn-link p-0 text-danger ml-1" id="btnQuitarArchivo" onclick="event.stopPropagation(); quitarArchivo();" title="Quitar archivo">
+                    <i class="fas fa-times"></i>
+                  </button>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex align-items-center justify-content-between pt-2 border-top">
+            <button type="button" class="btn btn-light border px-4 font-weight-bold text-secondary rounded-pill" onclick="limpiarFormulario();">
+              <i class="fas fa-eraser mr-1"></i> Limpiar
+            </button>
+            <button type="submit" class="btn btn-send-mail" id="btnEnviarCorreo">
+              <i class="fas fa-paper-plane mr-2"></i> Enviar correo
+            </button>
+          </div>
+
+        </form>
+
+      </div>
+
+      <div class="bg-light py-3 px-4 text-center border-top">
+        <small class="text-muted">
+          <i class="fas fa-lock text-success mr-1"></i> El correo se envía con la cuenta configurada en el sistema.
+        </small>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<div class="modal fade" id="modalDirectorioTrabajadores" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+    <div class="modal-content border-0 shadow-lg" style="border-radius: 20px; overflow: hidden;">
+
+      <div class="modal-header bg-primary text-white py-3 px-4" style="background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%) !important;">
+        <div class="d-flex align-items-center gap-3">
+          <div class="bg-white text-primary rounded-circle d-flex align-items-center justify-content-center mr-3" style="width: 42px; height: 42px; font-size: 1.2rem;">
+            <i class="fas fa-address-book"></i>
+          </div>
+          <div>
+            <h5 class="modal-title font-weight-bold mb-0 text-white">Directorio de Personal</h5>
+            <small class="text-white-50">Busque por cédula, nombre o cargo</small>
+          </div>
+        </div>
+        <button type="button" class="close text-white opacity-100" data-dismiss="modal" aria-label="Cerrar" title="Cerrar">
+          <span>&times;</span>
+        </button>
+      </div>
+
+      <div class="modal-body p-4 bg-light">
+
+        <div class="row mb-3 align-items-center">
+          <div class="col-md-8 mb-2 mb-md-0">
+            <div class="input-group search-input-group">
+              <div class="input-group-prepend">
+                <span class="input-group-text bg-white text-muted border-right-0" style="border-radius: 12px 0 0 12px;">
+                  <i class="fas fa-search"></i>
+                </span>
+              </div>
+              <input type="text"
+                     id="inputBuscarDirectorio"
+                     class="form-control border-left-0"
+                     style="height: 48px; font-size: 0.95rem;"
+                     placeholder="Escriba Cédula, Nombres, Apellidos o Cargo para buscar..."
+                     autocomplete="off">
+              <div class="input-group-append">
+                <button type="button"
+                        class="btn btn-outline-secondary px-3"
+                        id="btnLimpiarBusqueda"
+                        title="Limpiar búsqueda"
+                        style="display: none; border-color: #cbd5e1; background: #fff;">
+                  <i class="fas fa-times text-muted"></i>
+                </button>
+                <button type="button"
+                        class="btn btn-primary px-4 font-weight-bold"
+                        id="btnEjecutarBusqueda"
+                        style="border-radius: 0 12px 12px 0; background: #2563eb; border-color: #2563eb;">
+                  <i class="fas fa-search mr-1"></i> Buscar
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-4 d-flex justify-content-md-end justify-content-start">
+            <div class="btn-group btn-group-toggle shadow-sm" data-toggle="buttons">
+              <label class="btn btn-outline-secondary btn-sm active" id="lblFiltroTodos">
+                <input type="radio" name="filtroCorreo" id="optTodos" checked> Todos
+              </label>
+              <label class="btn btn-outline-secondary btn-sm" id="lblFiltroConCorreo">
+                <input type="radio" name="filtroCorreo" id="optConCorreo"> Solo con Correo
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-responsive bg-white rounded-3 p-2 border shadow-sm" style="border-radius: 14px;">
+          <table id="tablaDirectorioTrabajadores" class="table table-hover table-sm w-100 mb-0" style="width:100%;">
+            <thead class="thead-light">
+              <tr>
+                <th width="6%" class="text-center">#</th>
+                <th width="16%">Cédula</th>
+                <th width="32%">Nombres y Apellidos</th>
+                <th width="20%">Cargo / Área</th>
+                <th width="16%">Correo Electrónico</th>
+                <th width="10%" class="text-center">Acción</th>
+              </tr>
+            </thead>
+            <tbody>
+
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+
+      <div class="modal-footer bg-white border-top py-2 px-4 justify-content-between">
+        <span></span>
+        <button type="button" class="btn btn-secondary rounded-pill px-4 font-weight-bold" data-dismiss="modal">
+          Cerrar
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+{{ directorio_json|default:"[]"|json_script:"directorio-trabajadores-raw" }}
+<script>
+  window.CSRF_TOKEN = '{{ csrf_token }}';
+</script>
+<script src="{% static 'static_templates/js/pc/correo/enviar_correo.js' %}"></script>
+{% endblock %}
+
+{% block css_tablas %}{% include "pc/base/librerias/tablas_css.html" %}{% endblock %}
+{% block js_tablas %}{% include "pc/base/librerias/tablas_js.html" %}{% endblock %}

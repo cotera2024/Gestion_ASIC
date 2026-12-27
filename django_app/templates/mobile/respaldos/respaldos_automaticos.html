@@ -1,0 +1,136 @@
+{% extends 'mobile/base/base_admin.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'static_templates/css/mobile/respaldos/respaldos_automaticos.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="mobile-monitor-frame">
+    <div class="mobile-header">
+        <div style="display:flex; align-items:center; gap:12px;">
+            <a href="{% url 'supremo' %}" class="enlace-tactil" style="color:var(--accent-blue); font-size:20px;"><i class="fas fa-chevron-left"></i></a>
+            <h1>Respaldos automáticos</h1>
+        </div>
+        <button type="button" class="btn btn-sm btn-success rounded-pill px-3" id="btnRunNowMobile">
+            <i class="fas fa-play"></i> Ahora
+        </button>
+    </div>
+
+    <form method="POST" action="{% url 'guardar_configuracion_backup' %}">
+        {% csrf_token %}
+        <div class="section-title">Configuración</div>
+        <div class="ios-group">
+            <div class="ios-row">
+                <span>Servicio Automático</span>
+                <label class="ios-toggle">
+                    <input type="checkbox" name="enabled" {% if config.enabled %}checked{% endif %}>
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <div class="ios-row">
+                <span>Destino</span>
+                <select name="destino" class="mobile-input-select">
+                    <option value="local" {% if config.destino == 'local' %}selected{% endif %}>Local</option>
+                    <option value="nube" {% if config.destino == 'nube' %}selected{% endif %} {% if not drive_disponible %}disabled{% endif %}>Nube{% if not drive_disponible %} (No disponible){% endif %}</option>
+                    <option value="hibrido" {% if config.destino == 'hibrido' %}selected{% endif %} {% if not drive_disponible %}disabled{% endif %}>Local y nube{% if not drive_disponible %} (Requiere Drive){% endif %}</option>
+                </select>
+            </div>
+            <div class="ios-row">
+                <span>Frecuencia</span>
+                <select name="frecuencia" class="mobile-input-select">
+                    <option value="diario" {% if config.frecuencia == 'diario' %}selected{% endif %}>Diario</option>
+                    <option value="cada_2_dias" {% if config.frecuencia == 'cada_2_dias' %}selected{% endif %}>2 Días</option>
+                    <option value="cada_3_dias" {% if config.frecuencia == 'cada_3_dias' %}selected{% endif %}>3 Días</option>
+                    <option value="semanal" {% if config.frecuencia == 'semanal' %}selected{% endif %}>Semanal</option>
+                </select>
+            </div>
+            <div class="ios-row">
+                <span>Hora</span>
+                <input type="time" name="hora_ejecucion" value="{{ config.hora_ejecucion|default:'02:00' }}" class="mobile-input-select">
+            </div>
+            <div class="ios-row">
+                <span>Copias a conservar</span>
+                <input type="number" name="retencion_maxima" min="1" max="50" value="{{ config.retencion_maxima|default:7 }}" style="width:60px;" class="mobile-input-select">
+            </div>
+        </div>
+
+        <div style="padding: 0 16px 16px 16px;">
+            <button type="submit" class="btn btn-primary w-100 rounded-pill py-2" style="font-weight:600;">
+                Guardar Configuración
+            </button>
+            <div style="font-size:11px; color:var(--text-secondary); text-align:center; margin-top:8px;">
+                Alertas gestionadas en <a href="{% url 'configurar_notificaciones' %}" style="color:var(--accent-blue);">Notificaciones</a>.
+            </div>
+        </div>
+    </form>
+
+    <div class="section-title">Respaldos Almacenados ({{ total_backups }})</div>
+
+    {% if backups %}
+        {% for b in backups %}
+        <div class="mobile-backup-card" id="mcard-{{ forloop.counter }}">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                <div>
+                    <div style="font-size:14px; font-weight:700; color:var(--accent-blue);">{{ b.filename }}</div>
+                    <div style="font-size:11px; color:var(--text-secondary);">{{ b.fecha_legible|default:b.timestamp }} • {{ b.tamano_mb }} MB</div>
+                </div>
+                <span class="badge bg-warning text-dark" style="font-size:10px;">{{ b.motivo }}</span>
+            </div>
+
+            <div class="mb-stat-grid">
+                <div><div class="mb-stat-label">Total</div><div class="mb-stat-val">{{ b.estadisticas.trabajadores.total }}</div></div>
+                <div><div class="mb-stat-label">Activos</div><div class="mb-stat-val text-success">{{ b.estadisticas.trabajadores.activos }}</div></div>
+                <div><div class="mb-stat-label">Jubilados</div><div class="mb-stat-val text-warning">{{ b.estadisticas.trabajadores.jubilados }}</div></div>
+                <div><div class="mb-stat-label">Reposo</div><div class="mb-stat-val text-info">{{ b.estadisticas.trabajadores.reposo }}</div></div>
+            </div>
+
+            <div style="display:flex; gap:8px;">
+                <a href="{% url 'descargar_respaldo_auto' b.filename %}" class="btn-mobile-action btn-secondary">
+                    <i class="fas fa-download"></i> Bajar
+                </a>
+                <button type="button" class="btn-mobile-action btn-danger" onclick="restaurarRespaldoMobile('{{ b.filename }}')">
+                    <i class="fas fa-undo"></i> Restaurar
+                </button>
+                <button type="button" class="btn-mobile-action btn-dark" onclick="eliminarRespaldoMobile('{{ b.filename }}', 'mcard-{{ forloop.counter }}')">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="text-center py-4 text-muted">
+            <i class="fas fa-boxes fa-2x mb-2"></i>
+            <div>Sin respaldos automáticos aún</div>
+        </div>
+    {% endif %}
+</div>
+
+<div class="modal fade" id="progressModalMobile" tabindex="-1" role="dialog" data-backdrop="static" data-keyboard="false" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
+            <div class="modal-body text-center p-4">
+                <div class="spinner-border text-primary mb-3" role="status"></div>
+                <h6 class="font-weight-bold mb-2">Restaurando respaldo</h6>
+                <p id="progressMessageMobile" class="small text-muted mb-3">Preparando restauración...</p>
+                <div class="progress" style="height: 18px; border-radius: 999px;">
+                    <div id="progressBarFillMobile" class="progress-bar progress-bar-striped progress-bar-animated bg-primary font-weight-bold" role="progressbar" style="width: 0%;">0%</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    window.ASIC_DATOS = Object.assign(window.ASIC_DATOS || {}, {
+        url_ejecutar_respaldo_ahora: "{% url 'ejecutar_respaldo_ahora' %}",
+        url_eliminar_respaldo_auto: "{% url 'eliminar_respaldo_auto' %}",
+        url_restaurar_respaldo_auto: "{% url 'restaurar_respaldo_auto' %}",
+        url_get_progress: "{% url 'get_progress' %}",
+        url_admin_dashboard: "{% url 'admin-dashboard' %}"
+    });
+    const CSRF_TOKEN = '{{ csrf_token }}';
+    const USER_ID = {{ user_id|default:request.user.id }};
+</script>
+<script src="{% static 'static_templates/js/mobile/respaldos/respaldos_automaticos.js' %}"></script>
+{% endblock %}

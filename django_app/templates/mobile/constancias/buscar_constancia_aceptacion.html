@@ -1,0 +1,102 @@
+{% extends 'mobile/base/base_admin.html' %}
+{% block js_sweetalert %}{% include "mobile/base/librerias_sweetalert.html" %}{% endblock %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'static_templates/css/mobile/constancias/buscar_constancias.css' %}">
+{% endblock %}
+
+{% block content %}
+<div id="loading-overlay" class="d-none theme-blue">
+    <div class="reactor-container">
+        <div class="reactor">
+            <div class="coil-container">
+                <div class="coil coil-1"></div>
+                <div class="coil coil-2"></div>
+                <div class="coil coil-3"></div>
+            </div>
+            <div class="core-inner"></div>
+            <div class="core-outer"></div>
+        </div>
+        <p class="reactor-text" id="loading-text">PROCESANDO...</p>
+    </div>
+</div>
+
+<div class="app-header-blue">
+    <div class="header-content">
+        <a href="{% url 'vista_submenu' %}" class="btn-back-white">
+            <i class="fas fa-arrow-left"></i>
+        </a>
+        <span class="header-title">Aceptación de Cargo</span>
+        <div class="header-spacer"></div>
+    </div>
+</div>
+
+<div class="app-container">
+    <div class="search-section">
+        <form method="get" class="search-wrapper" id="search-form">
+            <div class="input-pill">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" name="q" class="clean-input"
+                       placeholder="Cédula (ej: 12345678)"
+                       value="{{ request.GET.q }}" pattern="[0-9]+" inputmode="numeric" required autocomplete="off">
+            </div>
+            <button type="submit" class="btn-search-blue">
+                <i class="fas fa-arrow-right"></i>
+            </button>
+        </form>
+    </div>
+
+    <div class="results-section">
+        {% if trabajadores %}
+            <p class="section-label">PERSONAL ENCONTRADO (<span id="total-count">{{ trabajadores|length }}</span>)</p>
+
+            <div class="worker-stack" id="worker-list">
+                {% for t in trabajadores %}
+                    <div class="worker-row lazy-item d-none">
+                        <div class="avatar-box">
+                            <i class="fas fa-user-tie"></i>
+                        </div>
+
+                        <div class="info-box">
+                            <h3 class="name">{{ t.nombres }} {{ t.apellidos }}</h3>
+                            <div class="details">
+                                <span class="badge-blue">{{ t.codigo }}</span>
+                                <span class="cedula">V-{{ t.cedula }}</span>
+                            </div>
+                        </div>
+
+                        <a href="{% url 'generar_constancia_aceptacion' t.id %}"
+                           class="btn-action-pdf js-generar-pdf"
+                           data-filename="Constancia_{{ t.nombres|slugify }}_{{ t.apellidos|slugify }}.pdf"
+                           data-loading="GENERANDO CONSTANCIA...">
+                            <i class="fas fa-file-contract"></i>
+                        </a>
+                    </div>
+                {% endfor %}
+            </div>
+            <div id="scroll-sentinel" style="height: 20px;"></div>
+
+        {% elif request.GET %}
+            <div class="empty-state">
+                <i class="fas fa-folder-open empty-icon"></i>
+                <h3>No hay resultados</h3>
+                <p>Verifique la cédula escrita.</p>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <i class="fas fa-search empty-icon"></i>
+                <h3>Buscador de Personal</h3>
+                <p>Ingrese los datos arriba para generar la constancia.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'static_templates/js/mobile/constancias/buscar_constancias.js' %}"></script>
+{% endblock %}
+
+{% block css_tablas %}{% include "pc/base/librerias/tablas_css.html" %}{% endblock %}
+{% block js_tablas %}{% include "pc/base/librerias/tablas_js.html" %}{% endblock %}

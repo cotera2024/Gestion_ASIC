@@ -1,0 +1,304 @@
+{% extends 'pc/base/base_publica.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'static_templates/css/pc/publico/descarga_app.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="descarga-hero-container">
+    <div class="descarga-panel-card">
+
+        <div class="text-center mb-4">
+            <div class="d-inline-flex align-items-center justify-content-center p-2 mb-3 bg-white rounded-circle shadow-sm border">
+                <img src="{% static 'assets/favicon/android-chrome-192x192.png' %}" alt="Logo ASIC" style="width: 64px; height: 64px; border-radius: 50%; object-fit: contain;">
+            </div>
+            <h1 class="app-titulo mb-1">Conéctate al Sistema ASIC</h1>
+            <p class="app-subtitulo text-muted">
+                {{ configuracion.nombre_plantel|default:"Salud Integral Comunitaria" }}
+            </p>
+            <p class="app-lema mx-auto">
+                Descarga esta aplicación o programa para establecer conexión directa con el Sistema ASIC.
+                Mantente siempre conectado de una manera sencilla y rápida.
+            </p>
+        </div>
+
+        <div class="aviso-wifi-banner mb-4">
+            <div class="aviso-wifi-icono">
+                <i class="fas fa-wifi"></i>
+            </div>
+            <div class="aviso-wifi-texto">
+                <strong>¿Cuál es el único requisito para conectarte?</strong>
+                <p class="mb-0">
+                    Tu computadora o teléfono debe estar conectado a la <strong>misma red Wi-Fi o cableada</strong> donde está funcionando el servidor ASIC en el centro de salud. ¡No necesitas configurar direcciones IP ni números extraños!
+                </p>
+            </div>
+        </div>
+
+        <ul class="nav nav-pills nav-justified mb-4 selector-sistemas" id="descargaTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link {% if es_cliente_windows or not es_cliente_linux %}active{% endif %}" id="win-tab" data-bs-toggle="pill" data-bs-target="#tab-windows" type="button" role="tab" aria-controls="tab-windows" aria-selected="{% if es_cliente_windows or not es_cliente_linux %}true{% else %}false{% endif %}">
+                    <i class="fab fa-windows me-2"></i> Windows (PC / Laptop)
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link {% if es_cliente_linux %}active{% endif %}" id="linux-tab" data-bs-toggle="pill" data-bs-target="#tab-linux" type="button" role="tab" aria-controls="tab-linux" aria-selected="{% if es_cliente_linux %}true{% else %}false{% endif %}">
+                    <i class="fab fa-linux me-2"></i> Linux (Canaima / Mint / Ubuntu)
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="android-tab" data-bs-toggle="pill" data-bs-target="#tab-android" type="button" role="tab" aria-controls="tab-android" aria-selected="false">
+                    <i class="fab fa-android me-2"></i> Teléfonos y Tablets (Android)
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content" id="descargaTabsContent">
+
+            <div class="tab-pane fade {% if es_cliente_windows or not es_cliente_linux %}show active{% endif %}" id="tab-windows" role="tabpanel" aria-labelledby="win-tab">
+                <div class="tarjeta-sistema">
+                    <div class="row align-items-center g-4">
+                        <div class="col-lg-7">
+                            <div class="d-flex align-items-center mb-2">
+                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1 rounded-pill me-2">
+                                    <i class="fab fa-windows me-1"></i> Para Computadoras
+                                </span>
+                                <span class="text-muted small">Sin instalación requerida</span>
+                            </div>
+                            <h3 class="sistema-titulo">Conector Oficial para Windows</h3>
+                            <p class="sistema-desc">
+                                Programa ligero y portátil. Al abrirlo, busca automáticamente el servidor ASIC en la red del hospital y te abre el sistema al instante en tu navegador favorito.
+                            </p>
+
+                            <div class="d-grid gap-2 mb-3">
+                                {% if tiene_exe %}
+                                <a href="{% url 'descargar_conector_pc' %}?formato=exe" class="btn btn-descarga-principal btn-win">
+                                    <div class="btn-icono"><i class="fab fa-windows"></i></div>
+                                    <div class="btn-detalles text-start">
+                                        <span class="btn-titulo">Descargar para Windows (64 bits)</span>
+                                        <span class="btn-sub">{{ tamano_exe }} · Recomendado para Windows 10 y Windows 11</span>
+                                    </div>
+                                    <div class="btn-flecha"><i class="fas fa-arrow-down"></i></div>
+                                </a>
+                                {% endif %}
+                            </div>
+
+                            {% if tiene_exe_32 %}
+                            <div class="p-3 bg-light rounded-3 border mb-3">
+                                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                                    <div>
+                                        <strong class="text-dark small d-block">¿Tienes una computadora antigua con Windows 7, 8 o Windows 10 de 32 bits?</strong>
+                                        <span class="text-muted small">Versión especial optimizada para equipos antiguos ({{ tamano_exe_32 }}).</span>
+                                    </div>
+                                    <a href="{% url 'descargar_conector_pc' %}?formato=exe_32" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-download me-1"></i> Descargar versión 32 bits
+                                    </a>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-lg-5">
+                            <div class="guia-pasos-card">
+                                <h5 class="pasos-encabezado">
+                                    <i class="fas fa-shield-alt text-primary me-2"></i> Solo 3 pasos sencillos:
+                                </h5>
+                                <div class="paso-item">
+                                    <div class="paso-numero">1</div>
+                                    <div class="paso-texto">
+                                        <strong>Descarga el archivo</strong>
+                                        <p>Pulsa el botón azul y guárdalo en tu Escritorio o carpeta de Descargas.</p>
+                                    </div>
+                                </div>
+                                <div class="paso-item">
+                                    <div class="paso-numero">2</div>
+                                    <div class="paso-texto">
+                                        <strong>Conéctate a la red</strong>
+                                        <p>Verifica que la PC esté conectada al Wi-Fi o cable de red del centro de salud.</p>
+                                    </div>
+                                </div>
+                                <div class="paso-item">
+                                    <div class="paso-numero">3</div>
+                                    <div class="paso-texto">
+                                        <strong>Haz doble clic y ¡listo!</strong>
+                                        <p>Se abrirá el Sistema ASIC en tu navegador sin configurar nada más.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade {% if es_cliente_linux %}show active{% endif %}" id="tab-linux" role="tabpanel" aria-labelledby="linux-tab">
+                <div class="tarjeta-sistema">
+                    <div class="row align-items-center g-4">
+                        <div class="col-lg-7">
+                            <div class="d-flex align-items-center mb-2">
+                                <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1 rounded-pill me-2">
+                                    <i class="fab fa-linux me-1"></i> Canaima / Mint / Ubuntu / Debian
+                                </span>
+                                <span class="text-muted small">Paquete oficial Debian</span>
+                            </div>
+                            <h3 class="sistema-titulo">Conector Oficial para Linux</h3>
+                            <p class="sistema-desc">
+                                Paquete instalable con icono y acceso directo en el menú de aplicaciones del sistema. Ideal para las computadoras de consulta de los CDI y ambulatorios.
+                            </p>
+
+                            <div class="d-grid gap-2 mb-3">
+                                {% if tiene_deb %}
+                                <a href="{% url 'descargar_conector_pc' %}?formato=deb" class="btn btn-descarga-principal btn-linux">
+                                    <div class="btn-icono"><i class="fab fa-linux"></i></div>
+                                    <div class="btn-detalles text-start">
+                                        <span class="btn-titulo">Descargar Paquete Linux (.deb)</span>
+                                        <span class="btn-sub">{{ tamano_deb }} · Para sistemas de 64 bits (Mint, Canaima, Ubuntu, Debian)</span>
+                                    </div>
+                                    <div class="btn-flecha"><i class="fas fa-arrow-down"></i></div>
+                                </a>
+                                {% endif %}
+                            </div>
+
+                            <div class="p-3 bg-light rounded-3 border mb-3">
+                                <div class="row g-2 align-items-center">
+                                    {% if tiene_deb_32 %}
+                                    <div class="col-sm-6">
+                                        <div class="p-2 bg-white rounded border">
+                                            <strong class="text-dark small d-block mb-1"><i class="fab fa-linux text-primary me-1"></i> Canaima 32 bits (i386)</strong>
+                                            <p class="text-muted small mb-2">Para Canaima 3, 4 o 5 en equipos antiguos ({{ tamano_deb_32 }}).</p>
+                                            <a href="{% url 'descargar_conector_pc' %}?formato=deb_i386" class="btn btn-sm btn-outline-success w-100">
+                                                Descargar .deb (32 bits)
+                                            </a>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                    {% if tiene_linux %}
+                                    <div class="col-sm-6">
+                                        <div class="p-2 bg-white rounded border">
+                                            <strong class="text-dark small d-block mb-1"><i class="fas fa-file-code text-secondary me-1"></i> Binario sin instalar</strong>
+                                            <p class="text-muted small mb-2">Ejecutable directo portátil sin paquete ({{ tamano_linux }}).</p>
+                                            <a href="{% url 'descargar_conector_pc' %}?formato=binario" class="btn btn-sm btn-outline-secondary w-100">
+                                                Descargar binario
+                                            </a>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-5">
+                            <div class="guia-pasos-card">
+                                <h5 class="pasos-encabezado">
+                                    <i class="fas fa-terminal text-success me-2"></i> Instalación en 3 pasos:
+                                </h5>
+                                <div class="paso-item">
+                                    <div class="paso-numero">1</div>
+                                    <div class="paso-texto">
+                                        <strong>Descarga el instalador .deb</strong>
+                                        <p>Pulsa el botón verde para guardar el paquete en tu equipo.</p>
+                                    </div>
+                                </div>
+                                <div class="paso-item">
+                                    <div class="paso-numero">2</div>
+                                    <div class="paso-texto">
+                                        <strong>Instala con doble clic</strong>
+                                        <p>Abre el archivo descargado y presiona el botón <em>"Instalar paquete"</em>.</p>
+                                    </div>
+                                </div>
+                                <div class="paso-item">
+                                    <div class="paso-numero">3</div>
+                                    <div class="paso-texto">
+                                        <strong>Entra desde tu menú</strong>
+                                        <p>Busca <strong>«Conectar con Sistema ASIC»</strong> en tus aplicaciones y conéctate.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="tab-android" role="tabpanel" aria-labelledby="android-tab">
+                <div class="tarjeta-sistema">
+                    <div class="row align-items-center g-4">
+                        <div class="col-lg-7">
+                            <div class="d-flex align-items-center mb-2">
+                                <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1 rounded-pill me-2">
+                                    <i class="fab fa-android me-1"></i> Aplicación Móvil
+                                </span>
+                                <span class="text-muted small">Para teléfonos y tablets</span>
+                            </div>
+                            <h3 class="sistema-titulo">App ASIC Móvil para Android</h3>
+                            <p class="sistema-desc">
+                                Diseñada especialmente para médicos, enfermeros y personal del centro. Permite consultar historias, personal de guardia, solicitar constancias y usar el asistente clínico por voz.
+                            </p>
+
+                            <div class="d-grid gap-2 mb-3">
+                                {% if tiene_apk %}
+                                <a href="{% url 'descargar_apk' %}" class="btn btn-descarga-principal btn-android">
+                                    <div class="btn-icono"><i class="fab fa-android"></i></div>
+                                    <div class="btn-detalles text-start">
+                                        <span class="btn-titulo">Descargar APK para Android</span>
+                                        <span class="btn-sub">{{ tamano_mb }} · Compatible con Android 7.0 hasta Android 14+</span>
+                                    </div>
+                                    <div class="btn-flecha"><i class="fas fa-download"></i></div>
+                                </a>
+                                {% endif %}
+                            </div>
+
+                            <div class="caracteristicas-mini-grid">
+                                <div class="caract-chip">
+                                    <i class="fas fa-wifi text-primary"></i>
+                                    <span>Conexión Wi-Fi automática</span>
+                                </div>
+                                <div class="caract-chip">
+                                    <i class="fas fa-microphone text-success"></i>
+                                    <span>Asistente clínico por voz</span>
+                                </div>
+                                <div class="caract-chip">
+                                    <i class="fas fa-lock text-info"></i>
+                                    <span>Comunicaciones cifradas</span>
+                                </div>
+                                <div class="caract-chip">
+                                    <i class="fas fa-id-card text-warning"></i>
+                                    <span>Libreta de contactos rápida</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-5 text-center">
+                            <div class="qr-tarjeta-destacada">
+                                <div class="qr-encabezado mb-2">
+                                    <i class="fas fa-qrcode text-primary me-1"></i>
+                                    <strong>Escanear con tu Teléfono</strong>
+                                </div>
+                                <p class="text-muted small mb-2">Apunta la cámara de tu celular a este código para abrir y descargar la app de inmediato:</p>
+
+                                {% if qr_descarga_b64 %}
+                                <div class="qr-marco-blanco shadow-sm">
+                                    <img src="data:image/png;base64,{{ qr_descarga_b64 }}" alt="Código QR para Descarga ASIC Móvil" class="qr-imagen-hd">
+                                </div>
+                                {% endif %}
+
+                                <span class="d-block text-muted small mt-2">
+                                    <i class="fas fa-info-circle me-1 text-primary"></i> Requiere estar conectado al Wi-Fi del centro
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="mt-4 pt-3 border-top text-center text-muted small">
+            <span>Sistema ASIC · Salud Integral Comunitaria · Plataforma de Red Local Hospitalaria</span>
+        </div>
+
+    </div>
+</div>
+{% endblock content %}
+
+{% block extra_js %}
+<script src="{% static 'static_templates/js/pc/publico/descarga_app.js' %}"></script>
+{% endblock %}

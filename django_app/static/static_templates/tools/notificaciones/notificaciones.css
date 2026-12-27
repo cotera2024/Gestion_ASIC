@@ -1,0 +1,112 @@
+.django-global-toast-container {
+    position: fixed;
+    top: 75px;
+    right: 25px;
+    z-index: 2147483000;
+    width: 360px;
+    max-width: calc(100vw - 24px);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none;
+}
+
+.custom-toast {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 14px 15px;
+    border-radius: 10px;
+    border-left: 5px solid transparent;
+    color: #ffffff;
+    font-size: 0.88rem;
+    font-weight: 500;
+    line-height: 1.35;
+    text-align: left;
+    box-shadow: 0 10px 25px -3px rgba(0, 0, 0, 0.45);
+    pointer-events: auto;
+    animation: asicToastEntra 0.3s ease-out;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.custom-toast-success { background: #047857; border-left-color: #34d399; }
+.custom-toast-error { background: #b91c1c; border-left-color: #fca5a5; }
+.custom-toast-warning { background: #b45309; border-left-color: #fcd34d; }
+.custom-toast-info { background: #0369a1; border-left-color: #7dd3fc; }
+
+.custom-toast-saliendo {
+    opacity: 0;
+    transform: translateX(115%);
+    animation: none;
+}
+
+.custom-toast .toast-content {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.custom-toast .toast-icon {
+    flex-shrink: 0;
+    font-size: 1.1rem;
+    color: #ffffff;
+}
+
+.custom-toast .toast-text {
+    min-width: 0;
+    color: #ffffff;
+    word-break: break-word;
+}
+
+.custom-toast .toast-title {
+    display: block;
+    font-weight: 700;
+}
+
+.custom-toast .toast-close-btn {
+    flex-shrink: 0;
+    padding: 0 4px;
+    border: 0;
+    background: transparent;
+    color: #ffffff;
+    font-size: 1.3rem;
+    line-height: 1;
+    opacity: 0.8;
+    cursor: pointer;
+}
+
+.custom-toast .toast-close-btn:hover { opacity: 1; }
+
+.custom-toast .toast-progress-bar {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.7);
+    animation: asicToastBarra 4500ms linear forwards;
+}
+
+@keyframes asicToastEntra {
+    from { opacity: 0; transform: translateX(115%); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes asicToastBarra {
+    from { width: 100%; }
+    to { width: 0; }
+}
+
+@media (max-width: 768px) {
+    .django-global-toast-container {
+        top: 65px;
+        right: 12px;
+        width: 330px;
+    }
+}

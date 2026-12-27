@@ -1,0 +1,221 @@
+h2.text-primary {
+    color: var(--color-texto, #16202a) !important;
+    font-size: 1.5rem;
+}
+
+.search-form {
+    max-width: 760px;
+    margin: 0 auto 2rem auto;
+    padding: 24px 28px;
+    background: var(--color-superficie, #ffffff);
+    border: 1px solid var(--color-borde, #d5dde4);
+    border-radius: var(--radius, 8px);
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+}
+
+.search-form button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.search-form input[type="text"] {
+    flex: 1 1 200px;
+    padding: 0.6rem 1rem;
+    border-radius: var(--radius, 8px);
+    border: 1px solid var(--color-borde, #d5dde4);
+    transition: border-color 0.2s ease;
+    background: var(--color-superficie, #ffffff);
+    color: var(--color-texto, #16202a);
+}
+
+.search-form input[type="text"]:focus {
+    border-color: var(--color-acento, #0b5d78);
+    outline: none;
+    box-shadow: 0 0 0 3px var(--color-acento-suave, #e6f2f6);
+}
+
+.search-form button {
+    padding: 0.6rem 1.8rem;
+    border-radius: var(--radius, 8px);
+    border: 1px solid var(--color-acento, #0b5d78);
+    background: var(--color-acento, #0b5d78);
+    color: #ffffff;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.search-form button:hover {
+    background: var(--color-acento-hover, #08485e);
+    transform: translateY(-1px);
+}
+.btn-pdf {
+    background: var(--color-alerta, #b91c1c);
+    color: #ffffff;
+    border: none;
+    font-weight: 600;
+    border-radius: var(--radius, 8px);
+    transition: background-color 0.2s ease, transform 0.2s ease;
+    box-shadow: var(--shadow-sm);
+}
+
+.btn-pdf:hover {
+    background: #991b1b;
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+.alert-custom {
+    max-width: 700px;
+    margin: 1rem auto;
+    padding: 1rem 1.5rem;
+    border-radius: var(--radius, 8px);
+    background-color: #ffe6e6;
+    color: #cc0000;
+    box-shadow: 0 4px 15px rgba(204, 0, 0, 0.2);
+    font-weight: 600;
+    text-align: center;
+}
+.dt-container-custom {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: var(--radius, 8px);
+    padding: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    margin-bottom: 2rem;
+}
+.theme-dark .dt-container-custom {
+    background: rgba(15, 23, 42, 0.85);
+    color: #e2e8f0;
+    border: 1px solid rgba(255,255,255,0.1);
+}
+.theme-dark .table,
+.theme-dark table.dataTable,
+.theme-dark table.dataTable tbody tr,
+.theme-dark table.dataTable tbody td,
+.theme-dark table.dataTable tbody th,
+.theme-dark table.dataTable tbody tr.odd,
+.theme-dark table.dataTable tbody tr.even,
+.theme-dark table.dataTable tbody tr.odd > .sorting_1,
+.theme-dark table.dataTable tbody tr.even > .sorting_1 {
+    background-color: transparent !important;
+    background: transparent !important;
+    color: #e2e8f0 !important;
+    box-shadow: none;
+}
+.theme-dark .table td,
+.theme-dark .table th {
+    border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+.theme-dark table.dataTable tbody tr:hover,
+.theme-dark table.dataTable tbody tr:hover > td,
+.theme-dark table.dataTable tbody tr:hover > .sorting_1 {
+    background-color: rgba(0, 210, 255, 0.1) !important;
+    color: #ffffff !important;
+}
+.theme-dark .table .text-info,
+.theme-dark .table .text-primary {
+    color: var(--color-acento, #0b5d78) !important;
+}
+.theme-dark .table small,
+.theme-dark .table .text-muted {
+    color: #6c7b88 !important;
+}
+.theme-dark .dataTables_info,
+.theme-dark .dataTables_length label,
+.theme-dark .dataTables_filter label {
+    color: #e2e8f0 !important;
+}
+.theme-dark .dataTables_filter input,
+.theme-dark .dataTables_length select {
+    background-color: rgba(255, 255, 255, 0.1) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.3) !important;
+    border-radius: 6px;
+}
+.theme-dark .dataTables_filter input:focus {
+    outline: none;
+    border-color: var(--color-acento, #0b5d78) !important;
+    box-shadow: var(--shadow-sm);
+}
+.reactor-overlay {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(4, 9, 20, 0.92);
+display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 99999;
+    visibility: hidden;
+    opacity: 0;
+    transition: visibility 0s, opacity 0.4s ease;
+}
+
+.reactor-overlay.active {
+    visibility: visible;
+    opacity: 1;
+}
+
+.reactor-core-wrapper {
+    position: relative;
+    width: 120px; height: 120px;
+    display: flex; justify-content: center; align-items: center;
+}
+
+.reactor-core {
+    width: 50px; height: 50px;
+    background: var(--color-acento, #0b5d78);
+    border-radius: 50%;
+    box-shadow: var(--shadow-sm);
+    animation: none;
+}
+
+.reactor-ring-1, .reactor-ring-2, .reactor-ring-3 {
+    position: absolute;
+    border-radius: 50%;
+    border: 2px solid transparent;
+}
+
+.reactor-ring-1 {
+    width: 80px; height: 80px;
+    border-top: 2px solid var(--color-acento, #0b5d78); border-bottom: 2px solid var(--color-acento, #0b5d78);
+    animation: spin-right 2s linear infinite;
+}
+
+.reactor-ring-2 {
+    width: 100px; height: 100px;
+    border-left: 2px solid #1de9b6; border-right: 2px solid #1de9b6;
+    animation: spin-left 3s linear infinite;
+}
+
+.reactor-ring-3 {
+    width: 120px; height: 120px;
+    border-top: 2px dashed rgba(0, 210, 255, 0.5);
+    animation: spin-right 4s linear infinite;
+}
+
+.reactor-text {
+    margin-top: 30px;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--color-acento, #0b5d78);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    text-shadow: none;
+    animation: none;
+}
+
+@keyframes core-pulse {
+    0% { transform: scale(0.9); box-shadow: var(--shadow-sm); }
+    100% { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+}
+@keyframes spin-right { 100% { transform: rotate(360deg); } }
+@keyframes spin-left { 100% { transform: rotate(-360deg); } }
+@keyframes text-pulse { 0% { opacity: 0.6; } 100% { opacity: 1; text-shadow: none; } }

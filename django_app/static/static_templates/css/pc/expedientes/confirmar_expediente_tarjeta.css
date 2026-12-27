@@ -1,0 +1,107 @@
+body {
+        font-family: 'Poppins', sans-serif;
+    }
+    .ultra-container {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 20px;
+    }
+    .glass-card {
+        background: rgba(255, 255, 255, 0.95);
+border-radius: 32px;
+        padding: 48px 32px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        text-align: center;
+        max-width: 600px;
+        width: 100%;
+        transition: transform 0.3s ease;
+    }
+    .glass-card:hover {
+        transform: translateY(-5px);
+    }
+    .mega-icon-wrapper {
+        position: relative;
+        width: 120px;
+        height: 120px;
+        margin: 0 auto 30px;
+    }
+    .floating-core {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        animation: none;
+    }
+    .mega-svg {
+        width: 100%;
+        height: 100%;
+    }
+    @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+    }
+    .ultra-title {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 16px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+    .ultra-message {
+        font-size: 1rem;
+        color: #4a5568;
+        line-height: 1.6;
+        margin-bottom: 32px;
+    }
+    .btn-ultra {
+        padding: 12px 28px;
+        border-radius: 50px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        border: none;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+    }
+    .btn-ultra-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+    .btn-ultra-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        color: white;
+    }
+    .btn-ultra-secondary {
+        background: #e2e8f0;
+        color: #4a5568;
+    }
+    .btn-ultra-secondary:hover {
+        background: #cbd5e0;
+        transform: translateY(-2px);
+        color: #2d3748;
+    }
+    .gap-3 {
+        gap: 1rem;
+    }
+    .me-2 {
+        margin-right: 0.5rem;
+    }
+    .mb-3 {
+        margin-bottom: 1rem;
+    }
+    .mt-4 {
+        margin-top: 1.5rem;
+    }
+    .text-center {
+        text-align: center;
+    }
+    .fw-bold {
+        font-weight: 700;
+    }
+    .text-primary {
+        color: #667eea;
+    }

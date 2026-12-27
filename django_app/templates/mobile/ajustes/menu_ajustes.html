@@ -1,0 +1,79 @@
+{% extends 'mobile/base/base_admin.html' %}
+{% load static %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'static_templates/css/mobile/ajustes/menu_ajustes.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="supremo-wrapper animate__animated animate__fadeIn">
+
+    <div class="app-header">
+        <div class="app-title">
+            <span>Sistema</span>
+            <h1>Configuración</h1>
+        </div>
+    </div>
+
+    <div class="app-grid">
+        <a href="{% url 'personalizacion' %}" class="app-action-card">
+            <div class="action-icon-box color-user"><i class="fas fa-palette"></i></div>
+            <div class="action-title">Personalización</div>
+        </a>
+
+        <a href="{% url 'cambiar_contraseña' %}" class="app-action-card">
+            <div class="action-icon-box color-sec"><i class="fas fa-key"></i></div>
+            <div class="action-title">Cambiar contraseña</div>
+        </a>
+
+        <a href="{% url 'configuracion_plantel' %}" class="app-action-card">
+            <div class="action-icon-box color-sys"><i class="fas fa-sliders-h"></i></div>
+            <div class="action-title">Sistema</div>
+        </a>
+
+        <a href="{% url 'admin_sistema' %}" class="app-action-card">
+            <div class="action-icon-box color-user"><i class="fas fa-user-tie"></i></div>
+            <div class="action-title">Cargos</div>
+        </a>
+
+        <a href="{% url 'panel_supervisores' %}" class="app-action-card">
+            <div class="action-icon-box color-user"><i class="fas fa-users-cog"></i></div>
+            <div class="action-title">Supervisores</div>
+        </a>
+
+        <a href="javascript:void(0);" class="app-action-card" data-toggle="modal" data-target="#warningModal">
+            <div class="action-icon-box color-sec"><i class="fas fa-plug"></i></div>
+            <div class="action-title">Servicios IA/Correo</div>
+        </a>
+
+        <a href="{% url 'monitor_seguridad' %}" class="app-action-card">
+            <div class="action-icon-box" style="background: rgba(239, 68, 68, 0.15); color: #ef4444;"><i class="fas fa-user-shield"></i></div>
+            <div class="action-title">Seguridad</div>
+        </a>
+
+    </div>
+</div>
+
+<div class="modal fade" id="warningModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered px-3">
+    <div class="modal-content" style="border-radius: 16px; background: var(--color-superficie, #ffffff); color: var(--color-texto, #16202a); border: 1px solid var(--color-borde, #d5dde4);">
+      <div class="modal-body text-center p-4">
+        <div class="text-danger mb-3"><i class="fas fa-exclamation-triangle fa-3x"></i></div>
+        <h5 class="font-weight-bold" style="color: var(--color-texto, #16202a);">Acción importante</h5>
+        <p class="small" style="color: var(--color-texto-suave, #526270);">Vas a modificar la configuración de servicios del sistema.</p>
+        <div class="d-flex gap-2 mt-4 justify-content-center">
+            <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-dismiss="modal">Cerrar</button>
+            <a href="{% url 'edit_client_settings' %}" class="btn btn-danger rounded-pill px-4">Acceder</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    window.SYSTEM_STATS_URL = "{% url 'system_stats' %}";
+</script>
+<script src="{% static 'static_templates/js/mobile/ajustes/menu_ajustes.js' %}"></script>
+{% endblock %}

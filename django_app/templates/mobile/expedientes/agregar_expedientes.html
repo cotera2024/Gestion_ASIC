@@ -1,0 +1,218 @@
+{% extends 'mobile/base/base_admin.html' %}
+{% block css_control_recursos %}{% include "mobile/base/librerias_control_recursos_css.html" %}{% endblock %}
+{% block js_sweetalert %}{% include "mobile/base/librerias_sweetalert.html" %}{% endblock %}
+{% block js_control_recursos %}{% include "mobile/base/librerias_control_recursos_js.html" %}{% endblock %}
+{% load widget_tweaks %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'static_templates/css/mobile/expedientes/agregar_expedientes.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="exp-app-shell">
+
+  <div class="exp-app-header">
+    <div class="exp-header-left">
+      <span class="exp-eyebrow">Expediente Digital</span>
+      <h1 class="exp-title text-truncate">{{ trabajador.nombres }} {{ trabajador.apellidos }}</h1>
+      <span class="exp-subtitle"><i class="fas fa-id-card mr-1"></i> C.I. {{ trabajador.cedula }} &bull; <span class="text-danger font-weight-bold">*</span> Obligatorio</span>
+    </div>
+    <button type="button" class="exp-back-btn" onclick="if (document.referrer) { window.history.back(); } else { window.location.href='{% url 'ver_expedientes_trabajador' trabajador_id=trabajador.id %}'; }">
+      <i class="fas fa-chevron-left"></i>
+      <span>Volver</span>
+    </button>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" id="expedientes-formset" class="exp-form-body">
+    {% csrf_token %}
+    {{ formset.management_form }}
+
+    <div id="formset-container">
+      {% for form_base, form_cat in formularios_categoria %}
+        <div class="formset-form exp-group-card" data-prefix="{{ form_base.prefix }}">
+          <div class="exp-card-head">
+            <div class="d-flex align-items-center" style="gap: 10px; min-width: 0;">
+              <span class="exp-card-icon bg-blue-soft"><i class="fas fa-folder-plus"></i></span>
+              <div class="text-truncate">
+                <h2 class="exp-card-title">Categoría del Documento</h2>
+                <span class="exp-card-sub">Seleccione el tipo de soporte o registro</span>
+              </div>
+            </div>
+            <button type="button" class="remove-form exp-btn-remove-card" title="Quitar categoría" aria-label="Quitar categoría">
+              <i class="fas fa-trash-alt"></i>
+            </button>
+          </div>
+
+          <div class="mb-3">
+            <label class="exp-field-label">
+              TIPO DE REGISTRO <span class="text-danger font-weight-bold" title="Obligatorio">*</span>
+            </label>
+            {{ form_base.categoria|add_class:"form-control category-selector exp-select-main" }}
+          </div>
+
+          <div class="subform-container mb-3">
+            {% if form_cat %}
+              {% include "mobile/expedientes/subformulario_expediente.html" with subform=form_cat %}
+            {% else %}
+              <div class="exp-empty-subform">
+                <i class="fas fa-hand-point-up mb-1"></i>
+                <span>Seleccione una categoría arriba para desplegar sus campos.</span>
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="complementario-box">
+            <div class="row">
+
+              <div class="col-12 mb-3">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                  <label class="exp-section-label mb-0">
+                    <i class="fas fa-paperclip text-primary mr-1"></i> Documentos y Soportes
+                  </label>
+                  <span class="exp-hint-badge">Fotos o PDF</span>
+                </div>
+                <div class="file-manager-container">
+                  <div class="file-list-visual"></div>
+                  <div class="exp-media-picker-grid">
+                    <button type="button" class="exp-media-btn media-camera btn-add-file btn-trigger-upload" data-source="camara">
+                      <span class="exp-media-icon"><i class="fas fa-camera"></i></span>
+                      <span class="exp-media-txt">Tomar Foto</span>
+                      <small class="exp-media-sub">Cámara directa</small>
+                    </button>
+                    <button type="button" class="exp-media-btn media-gallery btn-add-file btn-trigger-upload" data-source="galeria">
+                      <span class="exp-media-icon"><i class="fas fa-images"></i></span>
+                      <span class="exp-media-txt">Galería</span>
+                      <small class="exp-media-sub">Imágenes</small>
+                    </button>
+                    <button type="button" class="exp-media-btn media-files btn-add-file btn-trigger-upload" data-source="archivo">
+                      <span class="exp-media-icon"><i class="fas fa-file-pdf"></i></span>
+                      <span class="exp-media-txt">Archivos</span>
+                      <small class="exp-media-sub">PDF o Doc</small>
+                    </button>
+                  </div>
+                  <input type="file" name="{{ form_base.prefix }}-archivos_generales" class="final-input-storage" style="display:none;" multiple>
+                  <input type="file" class="temp-file-input" accept="image/*,application/pdf,.pdf,.jpg,.jpeg,.png,.webp" style="display:none;" multiple>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <label class="exp-section-label mb-0">
+                    <i class="fas fa-sticky-note text-amber mr-1"></i> Observaciones
+                  </label>
+                  <button type="button" class="btn-toggle-nota exp-btn-note-toggle">
+                    <i class="fas fa-pen mr-1"></i> Agregar Nota
+                  </button>
+                </div>
+                <div class="anotacion-container">
+                  {{ form_base.anotacion|add_class:"form-control exp-note-textarea"|attr:"rows:3"|attr:"placeholder:Escribe observaciones administrativas sobre este documento..." }}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="exp-submit-bar btn-action-group">
+      <button type="button" id="add-form" class="btn-add-category exp-btn-secondary">
+        <i class="fas fa-plus-circle mr-1"></i>
+        <span>Otra Categoría</span>
+      </button>
+      <button type="submit" class="btn-save-all exp-btn-primary" id="btn-submit-all">
+        <i class="fas fa-check-circle mr-1"></i>
+        <span>Guardar Todo</span>
+      </button>
+    </div>
+  </form>
+</div>
+
+<div id="empty-form" style="display:none;">
+  <div class="formset-form exp-group-card" data-prefix="form-__prefix__">
+    <div class="exp-card-head">
+      <div class="d-flex align-items-center" style="gap: 10px; min-width: 0;">
+        <span class="exp-card-icon bg-emerald-soft"><i class="fas fa-layer-group"></i></span>
+        <div class="text-truncate">
+          <h2 class="exp-card-title">Nueva Categoría</h2>
+          <span class="exp-card-sub">Registro adicional de expediente</span>
+        </div>
+      </div>
+      <button type="button" class="remove-form exp-btn-remove-card" title="Quitar categoría" aria-label="Quitar categoría">
+        <i class="fas fa-trash-alt"></i>
+      </button>
+    </div>
+
+    <div class="mb-3">
+      <label class="exp-field-label">
+        TIPO DE REGISTRO <span class="text-danger font-weight-bold" title="Obligatorio">*</span>
+      </label>
+      {{ formset.empty_form.categoria|add_class:"form-control category-selector exp-select-main" }}
+    </div>
+
+    <div class="subform-container mb-3">
+      <div class="exp-empty-subform">
+        <i class="fas fa-hand-point-up mb-1"></i>
+        <span>Seleccione una categoría arriba para desplegar sus campos.</span>
+      </div>
+    </div>
+
+    <div class="complementario-box">
+      <div class="row">
+        <div class="col-12 mb-3">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <label class="exp-section-label mb-0">
+              <i class="fas fa-paperclip text-primary mr-1"></i> Documentos y Soportes
+            </label>
+            <span class="exp-hint-badge">Fotos o PDF</span>
+          </div>
+          <div class="file-manager-container">
+            <div class="file-list-visual"></div>
+            <div class="exp-media-picker-grid">
+              <button type="button" class="exp-media-btn media-camera btn-add-file btn-trigger-upload" data-source="camara">
+                <span class="exp-media-icon"><i class="fas fa-camera"></i></span>
+                <span class="exp-media-txt">Tomar Foto</span>
+                <small class="exp-media-sub">Cámara directa</small>
+              </button>
+              <button type="button" class="exp-media-btn media-gallery btn-add-file btn-trigger-upload" data-source="galeria">
+                <span class="exp-media-icon"><i class="fas fa-images"></i></span>
+                <span class="exp-media-txt">Galería</span>
+                <small class="exp-media-sub">Imágenes</small>
+              </button>
+              <button type="button" class="exp-media-btn media-files btn-add-file btn-trigger-upload" data-source="archivo">
+                <span class="exp-media-icon"><i class="fas fa-file-pdf"></i></span>
+                <span class="exp-media-txt">Archivos</span>
+                <small class="exp-media-sub">PDF o Doc</small>
+              </button>
+            </div>
+            <input type="file" name="form-__prefix__-archivos_generales" class="final-input-storage" style="display:none;" multiple>
+            <input type="file" class="temp-file-input" accept="image/*,application/pdf,.pdf,.jpg,.jpeg,.png,.webp" style="display:none;" multiple>
+          </div>
+        </div>
+
+        <div class="col-12">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <label class="exp-section-label mb-0">
+              <i class="fas fa-sticky-note text-amber mr-1"></i> Observaciones
+            </label>
+            <button type="button" class="btn-toggle-nota exp-btn-note-toggle">
+              <i class="fas fa-pen mr-1"></i> Agregar Nota
+            </button>
+          </div>
+          <div class="anotacion-container">
+            {{ formset.empty_form.anotacion|add_class:"form-control exp-note-textarea"|attr:"rows:3"|attr:"placeholder:Escribe observaciones administrativas sobre este documento..." }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    window.URL_CARGAR_SUBFORM = "{% url 'cargar_subformulario_ajax' %}";
+</script>
+<script src="{% static 'static_templates/js/comun/validaciones_ve.js' %}"></script>
+<script src="{% static 'static_templates/js/mobile/expedientes/agregar_expedientes.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,220 @@
+{% extends 'mobile/base/base_admin.html' %}
+{% block js_sweetalert %}{% include "mobile/base/librerias_sweetalert.html" %}{% endblock %}
+{% load datos_json %}
+{% load static %}
+{% load grupos_extras %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'static_templates/css/mobile/personal/tablas_personal.css' %}">
+<link rel="stylesheet" href="{% static 'static_templates/css/mobile/personal/buscar_trabajador.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="app-container">
+    <div class="app-header">
+        <div class="header-top">
+            <a href="{% url 'listar_trabajadores' %}" class="btn btn-sm btn-light rounded-circle text-dark border-0 shadow-sm">
+                <i class="fas fa-arrow-left fa-lg"></i>
+            </a>
+            <h6 class="m-0 font-weight-bold text-dark" style="letter-spacing: 0.5px;">Directorio ASIC</h6>
+            <button onclick="$('#filtros-drawer').slideToggle()" class="btn btn-sm btn-primary rounded-circle shadow-sm">
+                <i class="fas fa-filter"></i>
+            </button>
+        </div>
+
+        <div class="header-search pb-2 px-3">
+            <div class="d-flex align-items-center">
+                <div class="flex-grow-1 mr-2 position-relative">
+                    <i class="fas fa-search text-muted position-absolute" style="left: 15px; top: 12px;"></i>
+                    <input type="text" id="f_nombre" class="form-control input-round pl-5 filtro-texto" placeholder="Buscar por Nombre...">
+                </div>
+                <div style="width: 120px;">
+                    <input type="text" id="f_cedula" class="form-control input-round text-center filtro-texto" placeholder="Cédula">
+                </div>
+            </div>
+        </div>
+
+        <div class="header-chips">
+            <button type="button" id="btn-mode-select" class="btn-chip mode-select shadow-sm" onclick="setMode('select')">
+               <i class="fas fa-check-circle"></i> Selección Masiva
+            </button>
+
+            {% if user|has_group:"ADMIN" %}
+            <button type="button" id="btn-mode-edit" class="btn-chip mode-edit shadow-sm" onclick="setMode('edit')">
+               <i class="fas fa-pen"></i> Edición Rápida
+            </button>
+            {% endif %}
+
+            <button type="button" id="btn-mode-view" class="btn-chip mode-view shadow-sm" onclick="setMode('view')">
+               <i class="fas fa-folder-open"></i> Expedientes
+            </button>
+
+            <button type="button" onclick="$('#filtros-drawer').slideToggle()" class="btn-chip shadow-sm border-primary text-primary">
+                <i class="fas fa-sliders-h"></i> Filtros
+            </button>
+
+            <button type="button" onclick="limpiarFiltros()" class="btn-chip text-danger shadow-sm">
+                <i class="fas fa-trash-alt"></i> Limpiar
+            </button>
+        </div>
+
+        <div id="filtros-drawer" style="display:none; padding:20px; background:white; position:absolute; width:100%; z-index:99; border-bottom:1px solid #eee; box-shadow: 0 10px 25px rgba(0,0,0,0.1); max-height: 60vh; overflow-y: auto;">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="font-weight-bold text-primary m-0"><i class="fas fa-sliders-h mr-2"></i>Filtros Avanzados</h6>
+                <button type="button" class="close" onclick="$('#filtros-drawer').slideUp()">&times;</button>
+            </div>
+            <div class="row">
+                <div class="col-6 mb-3">
+                    <label class="small font-weight-bold text-muted text-uppercase">Cargo</label>
+                    <select id="filtro-cargo" class="form-control form-control-sm filtro-dinamico">
+                        <option value="">Todos</option>
+                        {% for c in cargos %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="col-6 mb-3">
+                    <label class="small font-weight-bold text-muted text-uppercase">Dependencia</label>
+                    <select id="filtro-dependencia" class="form-control form-control-sm filtro-dinamico">
+                        <option value="">Todas</option>
+                        {% for d in dependencias %}<option value="{{ d }}">{{ d }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="col-6 mb-3">
+                    <label class="small font-weight-bold text-muted text-uppercase">Estatus</label>
+                    <select id="filtro-estatus" class="form-control form-control-sm filtro-dinamico">
+                        <option value="">Todos</option>
+                        {% for e in estatus %}<option value="{{ e }}">{{ e }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="col-6 mb-3">
+                    <label class="small font-weight-bold text-muted text-uppercase">Funciones</label>
+                    <select id="filtro-funciones" class="form-control form-control-sm filtro-dinamico">
+                        <option value="">Todas</option>
+                        {% for f in funciones %}<option value="{{ f }}">{{ f }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="col-6 mb-3">
+                    <label class="small font-weight-bold text-muted text-uppercase">Grado Instr.</label>
+                    <select id="filtro-grado" class="form-control form-control-sm filtro-dinamico">
+                        <option value="">Todos</option>
+                        {% for g in grados %}<option value="{{ g }}">{{ g }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="col-6 mb-3">
+                    <label class="small font-weight-bold text-muted text-uppercase">Tipo Personal</label>
+                    <select id="filtro-tipo" class="form-control form-control-sm filtro-dinamico">
+                        <option value="">Todos</option>
+                        {% for t in tipos %}<option value="{{ t }}">{{ t|title }}</option>{% endfor %}
+                    </select>
+                </div>
+            </div>
+            <button onclick="$('#filtros-drawer').slideUp()" class="btn btn-light btn-block font-weight-bold mt-2 border">Aplicar y Cerrar</button>
+        </div>
+    </div>
+
+    <div class="app-body">
+        <div id="pinned-container" style="display:none;">
+            <div class="p-1 px-2 bg-success text-white d-flex justify-content-between align-items-center" style="border-radius: 9px 9px 0 0;">
+                <small class="font-weight-bold"><i class="fas fa-check-double mr-1"></i> Pre-Seleccionados</small>
+                <span class="badge badge-light text-success font-weight-bold shadow-sm" id="pinned-badge-count">0</span>
+            </div>
+            <table id="pinned-table" class="table-sm table-borderless m-0"><tbody></tbody></table>
+        </div>
+
+        <table id="tabla-trabajadores" class="tabla-personal-cards" style="width:100%">
+            <thead class="d-none"><tr><th>Trabajador</th></tr></thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <div id="export-controls">
+        <div class="d-flex flex-column align-items-center">
+            <span class="small text-muted font-weight-bold" style="font-size:9px; letter-spacing: 1px;">SELECCIONADOS</span>
+            <span class="h4 text-success font-weight-bold m-0" id="count-sel">0</span>
+        </div>
+        <div class="btn-group mx-2 shadow-sm rounded">
+            <button type="button" id="btn-select-visible" class="btn btn-light border-right px-2" title="Seleccionar Visibles"><i class="fas fa-check-double text-primary"></i></button>
+            <button type="button" id="btn-clear-selection" class="btn btn-light px-2" title="Limpiar Selección"><i class="fas fa-trash-alt text-danger"></i></button>
+        </div>
+        <button type="button" id="btn-pre-confirm" class="btn btn-success font-weight-bold shadow-lg px-3 py-2" style="border-radius: 25px; font-size: 1rem;">
+            Exportar <i class="fas fa-file-excel ml-1"></i>
+        </button>
+    </div>
+
+    <div id="modalCampos" class="modal fade pr-0" tabindex="-1" role="dialog" data-backdrop="static">
+        <div class="modal-dialog m-0 h-100 w-100" role="document">
+            <div class="modal-sheet h-75 mt-auto">
+                <div class="modal-header border-bottom p-3 bg-light" style="border-radius: 24px 24px 0 0;">
+                    <h5 class="font-weight-bold m-0 text-dark d-flex align-items-center">
+                        <i class="fas fa-file-excel text-success mr-2 fa-lg"></i> Elegir columnas
+                    </h5>
+                    <button type="button" class="close" data-dismiss="modal" style="font-size: 1.8rem; outline: none;">&times;</button>
+                </div>
+
+                <div class="modal-body p-4 overflow-auto bg-white">
+                    <p class="text-muted small mb-3">Seleccione las columnas que desea incluir en el archivo Excel generado.</p>
+
+                    <div class="custom-control custom-checkbox mb-4 p-3 bg-light border rounded shadow-sm">
+                        <input type="checkbox" class="custom-control-input" id="select_all_columns" checked>
+                        <label class="custom-control-label font-weight-bold text-primary" for="select_all_columns" style="font-size: 1.1rem;">Marcar / Desmarcar Todo</label>
+                    </div>
+
+                    <div class="row px-1">
+                        <div class="col-6 mb-3"><div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input col-field" id="col_nombres" value="nombres" checked><label class="custom-control-label" for="col_nombres">Nombres</label></div></div>
+                        <div class="col-6 mb-3"><div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input col-field" id="col_apellidos" value="apellidos" checked><label class="custom-control-label" for="col_apellidos">Apellidos</label></div></div>
+                        <div class="col-6 mb-3"><div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input col-field" id="col_cedula" value="cedula" checked><label class="custom-control-label" for="col_cedula">Cédula</label></div></div>
+                        <div class="col-6 mb-3"><div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input col-field" id="col_cargo" value="cargo" checked><label class="custom-control-label" for="col_cargo">Cargo</label></div></div>
+                        <div class="col-6 mb-3"><div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input col-field" id="col_dependencia" value="dependencia" checked><label class="custom-control-label" for="col_dependencia">Dependencia</label></div></div>
+                        <div class="col-6 mb-3"><div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input col-field" id="col_estatus" value="estatus" checked><label class="custom-control-label" for="col_estatus">Estatus</label></div></div>
+                        <div class="col-6 mb-3"><div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input col-field" id="col_serial_carnet" value="serial_carnet"><label class="custom-control-label" for="col_serial_carnet">Serial Carnet</label></div></div>
+                        <div class="col-6 mb-3"><div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input col-field" id="col_codigo_carnet" value="codigo_carnet"><label class="custom-control-label" for="col_codigo_carnet">Cód. Carnet</label></div></div>
+                        <div class="col-6 mb-3"><div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input col-field" id="col_fecha_egreso" value="fecha_egreso"><label class="custom-control-label" for="col_fecha_egreso">F. Estatus</label></div></div>
+                        <div class="col-6 mb-3"><div class="custom-control custom-checkbox"><input type="checkbox" class="custom-control-input col-field" id="col_motivo_egreso" value="motivo_egreso"><label class="custom-control-label" for="col_motivo_egreso">Motivo Estatus</label></div></div>
+                    </div>
+                </div>
+
+                <div class="modal-footer p-3 bg-white">
+                    <button type="button" id="btn-descarga-final" class="btn btn-success btn-block btn-lg font-weight-bold shadow-lg" style="height: 60px; font-size: 1.2rem; border-radius: 12px;">
+                        <i class="fas fa-download mr-2"></i> Iniciar Descarga
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <form id="export-wrapper-form" method="post" action="{% url 'exportar_fichas_excel' %}">
+        {% csrf_token %}
+        <input type="hidden" name="selected_ids" id="selected_ids_input" value="">
+        <input type="hidden" name="selected_columns" id="selected_columns_input" value="">
+    </form>
+
+    <div id="excel-reactor-overlay" style="display:none;">
+        <div class="reactor-container">
+            <div class="reactor-ring-outer"></div>
+            <div class="reactor-ring-inner"></div>
+            <div class="reactor-core">
+                <i class="fas fa-file-excel fa-2x text-white"></i>
+            </div>
+        </div>
+        <h3 class="reactor-title">GENERANDO EXCEL</h3>
+        <p class="reactor-subtitle">Preparando el archivo. Por favor espere...</p>
+        <div class="reactor-progress-bar"><div class="reactor-progress-fill"></div></div>
+    </div>
+
+</div>
+{% include "mobile/personal/modal_detalle_trabajador.html" %}
+{% endblock %}
+
+{% block extra_js %}
+{{ trabajadores_json|json_listo:"trabajadores-data-raw" }}
+<script>
+    window.URL_EDITAR_BASE = "{% url 'editar_trabajador' 0 %}";
+    window.URL_EXPEDIENTE_BASE = "{% url 'ver_expedientes_trabajador' 0 %}";
+</script>
+<script src="{% static 'static_templates/js/mobile/personal/buscar_trabajador_datos.js' %}"></script>
+
+<script src="{% static 'static_templates/js/pc/personal/detalle_trabajador.js' %}"></script>
+<script src="{% static 'static_templates/js/mobile/personal/buscar_trabajador.js' %}"></script>
+{% endblock %}
+
+{% block css_tablas %}{% include "pc/base/librerias/tablas_css.html" %}{% endblock %}
+{% block js_tablas %}{% include "pc/base/librerias/tablas_js.html" %}{% endblock %}

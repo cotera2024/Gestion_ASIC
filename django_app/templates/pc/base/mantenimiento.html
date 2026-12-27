@@ -1,0 +1,124 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta name="author" content="Isaac Daniel Cotera (Cotera)">
+    <link rel="author" href="https://github.com/cotera2024">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema en Mantenimiento - ASIC</title>
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'vendor/fontawesome/css/all.min.css' %}">
+    <link rel="stylesheet" href="{% static 'static_templates/css/pc/base/mantenimiento.css' %}">
+{% if system_config.graficos == 'disabled' or system_config.optimizacion == 'enabled' %}<link rel="stylesheet" href="{% static 'static_templates/tools/optimizador/optimizador.css' %}">{% endif %}
+    <link rel="stylesheet" href="{% static 'static_templates/css/comun/tokens.css' %}">
+</head>
+<body>
+
+    <div class="mantenimiento-card shadow-lg">
+
+        <div id="contenedorRecarga" class="d-none">
+            <div class="card-disponible">
+                <div class="disponible-icon"><i class="fas fa-check-circle text-success"></i></div>
+                <div class="disponible-title">¡Sistema Disponible!</div>
+                <div class="disponible-desc">Las tareas de mantenimiento han finalizado. Reanudando sesión institucional en <strong id="segundos">10</strong>s...</div>
+                <div class="progress progress-disponible">
+                    <div id="barraProgreso" class="progress-bar progress-bar-disponible" role="progressbar" style="width: 100%"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="vistaNormal">
+            <div class="icon-radar-wrapper">
+                <div class="radar-ring"></div>
+                <div class="radar-ring"></div>
+                <div class="icon-container">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+            </div>
+
+            <h1 class="title">Sistema en Mantenimiento</h1>
+            <div class="subtitle-badge">
+                <i class="fas fa-lock"></i> Integridad y Cifrado de Datos Activo
+            </div>
+
+            <p class="description">
+                El sistema se encuentra temporalmente en resguardo para garantizar la integridad institucional. Estará disponible en breve.
+            </p>
+
+            <div class="status-pill-box">
+                <div class="pulse-dot"></div>
+                <span class="status-text">Comprobando disponibilidad automáticamente...</span>
+            </div>
+
+            <button id="btnAbrirJuego" class="btn btn-juego-abrir" title="Jugar mientras espera">
+                <i class="fas fa-gamepad"></i> Jugar Snake mientras espera
+            </button>
+        </div>
+
+        <div id="vistaJuego" class="d-none">
+            <div class="game-header">
+                <div class="game-stats">
+                    <div class="stat-item">
+                        <i class="fas fa-star text-primary"></i> <span id="puntosSnake">0</span>
+                    </div>
+                    <div class="stat-item gold" title="Máximo puntaje alcanzado">
+                        <i class="fas fa-trophy"></i> <span id="recordSnake">0</span>
+                    </div>
+                </div>
+
+                <div class="game-controls-top">
+                    <button id="btnSonidoJuego" class="game-icon-btn" title="Activar/Silenciar sonido">
+                        <i class="fas fa-volume-up" id="iconoSonido"></i>
+                    </button>
+                    <button id="btnPausaJuego" class="game-icon-btn" title="Pausar o reanudar">
+                        <i class="fas fa-pause" id="iconoPausa"></i>
+                    </button>
+                    <button id="btnCerrarJuego" class="game-icon-btn text-danger" title="Salir del juego">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="canvas-container">
+                <canvas id="juegoSnake" width="340" height="340"></canvas>
+            </div>
+
+            <div class="pc-controls-guide">
+                <div class="keyboard-hud">
+                    <div class="hud-movement">
+                        <div class="hud-title"><i class="fas fa-gamepad mr-1 text-primary"></i> Cruceta de movimiento</div>
+                        <div class="keys-display">
+                            <div class="key-cluster">
+                                <div class="key-row"><span class="k-badge">▲</span></div>
+                                <div class="key-row">
+                                    <span class="k-badge">◄</span>
+                                    <span class="k-badge">▼</span>
+                                    <span class="k-badge">►</span>
+                                </div>
+                            </div>
+                            <span class="k-divider">o</span>
+                            <div class="key-cluster">
+                                <div class="key-row"><span class="k-badge">W</span></div>
+                                <div class="key-row">
+                                    <span class="k-badge">A</span>
+                                    <span class="k-badge">S</span>
+                                    <span class="k-badge">D</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="hud-actions">
+                        <div class="hud-action-item">
+                            <span class="k-badge k-space">Espacio</span>
+                            <span class="k-label">Pausar / Reiniciar</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+   <script src="{% static 'static_templates/js/pc/base/mantenimiento.js' %}"></script>
+</body>
+</html>

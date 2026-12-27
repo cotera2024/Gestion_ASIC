@@ -1,0 +1,285 @@
+{% load static %}
+<div class="pers-pagina">
+  <header class="pers-cabecera">
+    <div class="pers-titulo-bloque">
+      <div class="pers-icono-principal"><i class="fas fa-palette"></i></div>
+      <div>
+        <h1>Personalización y Apariencia</h1>
+        <p class="pers-subtitulo">Adapta el aspecto visual, los colores, la disposición del menú y el fondo de tu espacio de trabajo.</p>
+      </div>
+    </div>
+    <div class="pers-cabecera-acciones">
+      <span id="estado-guardado" role="status" aria-live="polite"></span>
+      <a href="{% url 'admin-dashboard' %}" class="btn-volver-pers"><i class="fas fa-arrow-left"></i> Volver al panel</a>
+    </div>
+  </header>
+
+  {% if system_config.optimizacion == 'enabled' %}
+  <div class="pers-aviso">
+    <i class="fas fa-bolt"></i>
+    <span>Este equipo usa el <strong>modo óptimo</strong>: el fondo propio, el sonido y las animaciones quedan desactivados para ahorrar recursos, aunque tu elección se guarda.</span>
+  </div>
+  {% endif %}
+
+  <form id="form-preferencias" action="{% url 'guardar_preferencias' %}" method="post">
+    {% csrf_token %}
+
+    <div class="pers-rejilla-superior">
+      <section class="pers-seccion">
+        <div class="pers-sec-encabezado">
+          <span class="pers-sec-icono"><i class="fas fa-adjust"></i></span>
+          <div>
+            <h2>Modo de color</h2>
+            <p class="pers-sec-desc">Elige entre interfaz clara, oscura o sincronizada con tu sistema.</p>
+          </div>
+        </div>
+        <div class="pers-opciones pers-opciones-modo">
+          {% for valor, nombre in modos %}
+          <label class="pers-opcion">
+            <input type="radio" name="modo" value="{{ valor }}" {% if preferencias.modo == valor %}checked{% endif %}>
+            <span class="pers-caja pers-caja-modo">
+              <span class="icono-modo icono-modo-{{ valor }}">
+                {% if valor == 'claro' %}<i class="fas fa-sun"></i>{% elif valor == 'oscuro' %}<i class="fas fa-moon"></i>{% else %}<i class="fas fa-laptop"></i>{% endif %}
+              </span>
+              <span class="pers-nombre">{{ nombre }}</span>
+            </span>
+          </label>
+          {% endfor %}
+        </div>
+      </section>
+
+      <section class="pers-seccion">
+        <div class="pers-sec-encabezado">
+          <span class="pers-sec-icono"><i class="fas fa-sliders-h"></i></span>
+          <div>
+            <h2>Sonido, movimiento y accesibilidad</h2>
+            <p class="pers-sec-desc">Controla efectos auditivos, transiciones visuales y refuerzo de contraste.</p>
+          </div>
+        </div>
+        <div class="pers-interruptores-lista">
+          <label class="pers-interruptor">
+            <div class="pers-int-texto">
+              <strong><i class="fas fa-volume-up mr-1"></i> Sonidos del sistema</strong>
+              <small>Reproducir efectos al interactuar con menús y alertas</small>
+            </div>
+            <input type="checkbox" name="sonido" {% if preferencias.sonido %}checked{% endif %}>
+          </label>
+          <label class="pers-interruptor">
+            <div class="pers-int-texto">
+              <strong><i class="fas fa-feather-alt mr-1"></i> Reducir animaciones</strong>
+              <small>Transiciones instantáneas para mayor agilidad visual</small>
+            </div>
+            <input type="checkbox" name="reducir_animaciones" {% if preferencias.reducir_animaciones %}checked{% endif %}>
+          </label>
+          <label class="pers-interruptor">
+            <div class="pers-int-texto">
+              <strong><i class="fas fa-low-vision mr-1"></i> Modo de alto contraste</strong>
+              <small>Refuerza bordes, textos secundarios y foco en todo el panel</small>
+            </div>
+            <input type="checkbox" name="alto_contraste" {% if preferencias.alto_contraste %}checked{% endif %}>
+          </label>
+        </div>
+      </section>
+    </div>
+
+    <section class="pers-seccion">
+      <div class="pers-sec-encabezado">
+        <span class="pers-sec-icono"><i class="fas fa-swatchbook"></i></span>
+        <div>
+          <h2>Tema y paleta de acento</h2>
+          <p class="pers-sec-desc">Personaliza el color principal de barras, botones, indicadores y bordes activos.</p>
+        </div>
+      </div>
+      <div class="pers-opciones pers-opciones-temas">
+        {% for valor, nombre in paletas %}
+        <label class="pers-opcion">
+          <input type="radio" name="paleta" value="{{ valor }}" {% if preferencias.paleta == valor %}checked{% endif %}>
+          <span class="pers-caja pers-caja-tema">
+            <span class="muestra-tema muestra-{{ valor }}">
+              <span class="muestra-punto"></span>
+            </span>
+            <span class="pers-nombre">{{ nombre }}</span>
+          </span>
+        </label>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="pers-seccion">
+      <div class="pers-sec-encabezado">
+        <span class="pers-sec-icono"><i class="fas fa-columns"></i></span>
+        <div>
+          <h2>Distribución del menú</h2>
+          <p class="pers-sec-desc">{% if es_telefono %}Elige cómo navegar desde tu teléfono (el computador conserva su propia distribución).{% else %}Ubicación del panel de navegación principal en tu pantalla (el teléfono conserva su propia distribución).{% endif %}</p>
+        </div>
+      </div>
+      <div class="pers-opciones pers-opciones-distribucion">
+        {% if es_telefono %}
+        {% for valor, nombre in distribuciones_movil %}
+        <label class="pers-opcion">
+          <input type="radio" name="distribucion_movil" value="{{ valor }}" {% if preferencias.distribucion_movil == valor %}checked{% endif %}>
+          <span class="pers-caja pers-caja-dist">
+            <span class="mini mini-{% if valor == 'clasica' %}inferior{% else %}{{ valor }}{% endif %}">
+              {% if valor == 'tarjetas' %}<i></i><i></i><i></i><i></i><i></i><i></i>{% else %}<i></i><b></b>{% endif %}
+            </span>
+            <span class="pers-nombre">{{ nombre }}</span>
+          </span>
+        </label>
+        {% endfor %}
+        {% else %}
+        {% for valor, nombre in distribuciones %}
+        <label class="pers-opcion">
+          <input type="radio" name="distribucion" value="{{ valor }}" {% if preferencias.distribucion == valor %}checked{% endif %}>
+          <span class="pers-caja pers-caja-dist">
+            <span class="mini mini-{{ valor }}">
+              {% if valor == 'tarjetas' %}<i></i><i></i><i></i><i></i><i></i><i></i>{% else %}<i></i><b></b>{% endif %}
+            </span>
+            <span class="pers-nombre">{{ nombre }}</span>
+          </span>
+        </label>
+        {% endfor %}
+        {% endif %}
+      </div>
+      {% if es_telefono %}<input type="hidden" name="distribucion" value="{{ preferencias.distribucion }}">{% else %}<input type="hidden" name="distribucion_movil" value="{{ preferencias.distribucion_movil }}">{% endif %}
+    </section>
+
+    <div class="pers-rejilla-superior">
+      <section class="pers-seccion">
+        <div class="pers-sec-encabezado">
+          <span class="pers-sec-icono"><i class="fas fa-vector-square"></i></span>
+          <div>
+            <h2>Estilo de esquinas</h2>
+            <p class="pers-sec-desc">Define la forma de tarjetas, botones, modales y campos en todo el panel.</p>
+          </div>
+        </div>
+        <div class="pers-opciones pers-opciones-modo">
+          {% for valor, nombre in esquinas_opciones %}
+          <label class="pers-opcion">
+            <input type="radio" name="esquinas" value="{{ valor }}" {% if preferencias.esquinas == valor %}checked{% endif %}>
+            <span class="pers-caja">
+              <span class="muestra-esquina muestra-esquina-{{ valor }}"></span>
+              <span class="pers-nombre">{{ nombre }}</span>
+            </span>
+          </label>
+          {% endfor %}
+        </div>
+      </section>
+
+      <section class="pers-seccion">
+        <div class="pers-sec-encabezado">
+          <span class="pers-sec-icono"><i class="fas fa-text-height"></i></span>
+          <div>
+            <h2>Tamaño de texto</h2>
+            <p class="pers-sec-desc">Escala la tipografía global del panel para mayor comodidad de lectura.</p>
+          </div>
+        </div>
+        <div class="pers-opciones pers-opciones-modo">
+          {% for valor, nombre in escalas_texto %}
+          <label class="pers-opcion">
+            <input type="radio" name="escala_texto" value="{{ valor }}" {% if preferencias.escala_texto == valor %}checked{% endif %}>
+            <span class="pers-caja">
+              <span class="muestra-escala muestra-escala-{{ valor }}">Aa</span>
+              <span class="pers-nombre">{{ nombre }}</span>
+            </span>
+          </label>
+          {% endfor %}
+        </div>
+      </section>
+    </div>
+
+    <section class="pers-seccion">
+      <div class="pers-sec-encabezado">
+        <span class="pers-sec-icono"><i class="fas fa-sign-in-alt"></i></span>
+        <div>
+          <h2>Pantalla de inicio al iniciar sesión</h2>
+          <p class="pers-sec-desc">Elige en qué módulo abrirá tu sesión automáticamente al ingresar al sistema.</p>
+        </div>
+      </div>
+      <div>
+        <select name="pantalla_inicio" id="id_pantalla_inicio" class="pers-select-inicio" aria-label="Pantalla de inicio al iniciar sesión">
+          {% for valor, nombre in pantallas_inicio %}
+          <option value="{{ valor }}" {% if preferencias.pantalla_inicio == valor %}selected{% endif %}>{{ nombre }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </section>
+  </form>
+
+  <div class="pers-rejilla-fondos">
+    <section class="pers-seccion pers-seccion-fondo">
+      <div class="pers-sec-encabezado">
+        <span class="pers-sec-icono"><i class="fas fa-image"></i></span>
+        <div>
+          <h2>Fondo de mi panel</h2>
+          <p class="pers-sec-desc">JPG, PNG, WEBP o AVIF hasta 8 MB. Solo tú la ves en tu sesión.</p>
+        </div>
+      </div>
+      <form id="{% if es_telefono %}form-fondo-movil{% else %}form-fondo-pc{% endif %}" class="form-imagen" action="{% if es_telefono %}{% url 'cambiar_fondo' 'movil' %}{% else %}{% url 'cambiar_fondo' 'pc' %}{% endif %}" method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="previa-contenedor">
+          {% if es_telefono %}
+          <img class="previa-imagen" alt="Fondo actual" src="{% if preferencias.fondo_movil %}{{ preferencias.fondo_movil.url }}{% else %}{% static 'assets/images/backgrounds/admin/mobile/admin_background_mobile.avif' %}{% endif %}">
+          {% else %}
+          <img class="previa-imagen" alt="Fondo actual" src="{% if preferencias.fondo %}{{ preferencias.fondo.url }}{% else %}{% static 'assets/images/backgrounds/admin/desktop/admin_background_desktop.avif' %}{% endif %}">
+          {% endif %}
+        </div>
+        <div class="imagen-acciones">
+          <label class="archivo-selector">
+            <i class="fas fa-upload"></i> <span>Seleccionar imagen desde mi equipo</span>
+            <input type="file" name="imagen" accept=".jpg,.jpeg,.png,.webp,.avif" aria-label="Elegir imagen">
+          </label>
+          <span class="error-imagen"></span>
+          <div class="imagen-botones">
+            <button type="submit" class="btn btn-primary btn-sm btn-subir" disabled><i class="fas fa-check mr-1"></i> Usar esta imagen</button>
+            <button type="submit" name="restaurar" value="on" class="btn btn-outline-secondary btn-sm btn-restaurar-fondo"><i class="fas fa-undo mr-1"></i> Predeterminada</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    {% if es_admin_de_portada %}
+    <section class="pers-seccion pers-seccion-fondo">
+      <div class="pers-sec-encabezado">
+        <span class="pers-sec-icono"><i class="fas fa-hospital-alt"></i></span>
+        <div>
+          <h2>Imagen de la portada pública</h2>
+          <p class="pers-sec-desc">La ve todo el que abra el portal principal sin iniciar sesión.</p>
+        </div>
+      </div>
+      <form id="form-fondo-portada" class="form-imagen" action="{% url 'cambiar_portada' %}" method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="previa-contenedor">
+          <img class="previa-imagen" alt="Portada actual" src="{% if plantel.foto_plantel %}{{ plantel.foto_plantel.url }}{% else %}{% static 'assets/images/backgrounds/admin/desktop/admin_background_desktop.avif' %}{% endif %}">
+        </div>
+        <div class="imagen-acciones">
+          <label class="archivo-selector">
+            <i class="fas fa-upload"></i> <span>Seleccionar portada desde mi equipo</span>
+            <input type="file" name="imagen" accept=".jpg,.jpeg,.png,.webp,.avif" aria-label="Elegir imagen">
+          </label>
+          <span class="error-imagen"></span>
+          <div class="imagen-botones">
+            <button type="submit" class="btn btn-primary btn-sm btn-subir" disabled><i class="fas fa-check mr-1"></i> Usar esta imagen</button>
+            <button type="submit" name="restaurar" value="on" class="btn btn-outline-secondary btn-sm btn-restaurar-fondo"><i class="fas fa-undo mr-1"></i> Predeterminada</button>
+          </div>
+        </div>
+      </form>
+    </section>
+    {% endif %}
+  </div>
+
+  <section class="pers-seccion pers-seccion-restablecer">
+    <div class="pers-sec-encabezado mb-0">
+      <span class="pers-sec-icono"><i class="fas fa-undo-alt"></i></span>
+      <div>
+        <h2>Restablecer toda mi personalización</h2>
+        <p class="pers-sec-desc">Devuelve tu tema, colores, esquinas, texto, alto contraste, pantalla de inicio y fondos propios a valores de fábrica.</p>
+      </div>
+    </div>
+    <form id="form-restablecer-todo" action="{% url 'restablecer_preferencias' %}" method="post" class="m-0">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-outline-danger btn-sm px-3 py-2 font-weight-bold">
+        <i class="fas fa-sync-alt mr-1"></i> Restablecer todo a fábrica
+      </button>
+    </form>
+  </section>
+</div>

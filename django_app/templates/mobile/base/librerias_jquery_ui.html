@@ -1,0 +1,7 @@
+{% load static %}<script src="{% static 'vendor/jquery-ui/jquery-ui.min.js' %}"></script>
+<script src="{% static 'vendor/jquery-touch-punch/jquery.ui.touch-punch.min.js' %}"></script>
+<script>
+if (window.jQuery && window.jQuery.widget && window.jQuery.ui && window.jQuery.ui.tooltip) {
+    window.jQuery.widget.bridge('uitooltip', window.jQuery.ui.tooltip);
+}
+</script>

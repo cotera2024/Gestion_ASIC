@@ -1,0 +1,21 @@
+@media (max-width: 576px) {
+        .comment-content-box {
+            word-break: break-word;
+        }
+        .word-break {
+            word-break: break-word;
+        }
+        .btn-primary.rounded-pill {
+            padding-top: 10px;
+            padding-bottom: 10px;
+        }
+        .form-control-file {
+            font-size: 0.9rem;
+        }
+    }
+
+    .text-secondary {
+        overflow-wrap: break-word;
+        word-wrap: break-word;
+        hyphens: auto;
+    }

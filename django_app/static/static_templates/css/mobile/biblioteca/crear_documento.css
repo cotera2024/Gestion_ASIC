@@ -1,0 +1,154 @@
+.app-layout {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: calc(100vh - 56px - 75px);
+    background-color: #f8fafc;
+    position: relative;
+}
+
+.mini-header {
+    position: sticky;
+    top: 0;
+    background: #ffffff !important;
+    z-index: 1020;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    padding: 10px 16px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.mini-header .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 0.85rem;
+    padding: 7px 18px;
+    border-radius: var(--radius, 8px);
+    transition: transform 0.15s ease;
+}
+
+.mini-header .btn:active {
+    transform: scale(0.95);
+}
+
+#aviso-swipe {
+    font-size: 0.74rem;
+    color: #64748b;
+    background: #f1f5f9;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 6px 16px;
+    display: flex;
+    align-items: center;
+}
+
+.contenedor-editor {
+    flex-grow: 1;
+    width: 100%;
+    padding: 12px 14px calc(85px + env(safe-area-inset-bottom, 0)) 14px;
+    box-sizing: border-box;
+}
+
+.tox-tinymce {
+    border-radius: var(--radius, 8px);
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    overflow: hidden !important;
+    background: #ffffff;
+    margin-top: 4px;
+}
+
+.tox .tox-toolbar-overlord {
+    background-color: #f8fafc !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    padding: 4px 6px !important;
+    overflow: hidden !important;
+}
+
+.tox .tox-toolbar,
+.tox .tox-toolbar__primary {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    width: 100% !important;
+    background: transparent !important;
+    scrollbar-width: none !important;
+}
+
+.tox .tox-toolbar::-webkit-scrollbar,
+.tox .tox-toolbar__primary::-webkit-scrollbar {
+    display: none !important;
+    height: 0 !important;
+}
+
+.tox .tox-toolbar__group {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    flex-shrink: 0 !important;
+    padding: 0 4px !important;
+}
+
+.tox .tox-tbtn {
+    flex-shrink: 0 !important;
+    width: 38px !important;
+    height: 38px !important;
+    margin: 2px 2px !important;
+    border-radius: var(--radius, 8px);
+    transition: background 0.15s ease;
+}
+
+.tox .tox-tbtn--more,
+.tox .tox-toolbar__overflow {
+    display: none !important;
+}
+
+.tox .tox-tbtn:hover,
+.tox .tox-tbtn:active {
+    background-color: rgba(0, 210, 255, 0.12) !important;
+}
+
+.tox .tox-tbtn--enabled {
+    background-color: rgba(168, 85, 247, 0.18) !important;
+}
+
+.dropzone-importar {
+    border: 2px dashed #3b82f6;
+    border-radius: var(--radius, 8px);
+    background-color: #eff6ff;
+    transition: all 0.2s ease;
+}
+
+.dropzone-importar:active {
+    background-color: #dbeafe;
+    transform: scale(0.98);
+}
+
+.verificacion-box {
+    background: #f8fafc;
+    border-radius: var(--radius, 8px);
+    border: 1px solid #e2e8f0;
+}
+
+#modalImportarDocumento,
+#modalGuardar {
+    z-index: 10500 !important;
+}
+
+#modalImportarDocumento .modal-dialog,
+#modalGuardar .modal-dialog {
+    margin: 68px 12px 20px 12px !important;
+    max-width: calc(100% - 24px) !important;
+}
+
+#modalImportarDocumento .modal-body,
+#modalGuardar .modal-body {
+    max-height: calc(100vh - 190px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.aviso-importacion {
+    transition: all 0.25s ease-in-out;
+}

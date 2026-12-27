@@ -1,0 +1,120 @@
+# Secretos y credenciales
+.env
+*.env
+apikeys
+client_secret_*.json
+client_secrets.json
+credentials.json
+drive_auth/*.json
+django_app/drive_auth/*.json
+*.secret
+.credentials
+
+# Bases de datos (información real del hospital)
+*.sqlite3
+*.sqlite3-shm
+*.sqlite3-wal
+*.db
+*.db-shm
+*.db-wal
+DataBase/
+
+# Documentos y datos personales de trabajadores
+utilidades/material cdi/
+*.xlsx
+*.xls
+*.doc
+*.docx
+
+# Binarios grandes / instaladores
+*.zip
+*.exe
+!lanzadores/Sistema ASIC.exe
+!lanzadores/Conectar ASIC.exe
+!django_app/static/descargas/Conectar_ASIC.exe
+!django_app/static/descargas/Conectar_ASIC
+*.msi
+*.apk
+!django_app/static/descargas/SistemaASIC.apk
+
+# Android / Gradle (Cliente Móvil)
+.gradle/
+**/build/
+cliente_movil/local.properties
+cliente_movil/keystore.properties
+cliente_movil/*.jks
+cliente_movil/*.keystore
+*.jks
+*.keystore
+
+
+# Logs
+*.log
+logs/
+
+# Python / Django
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg-info/
+.venv/
+venv/
+env/
+*.egg
+
+# Entornos virtuales
+.venv
+venv
+
+# Archivos temporales y de editor
+*.swp
+*.swo
+.~lock.*
+*~
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Otros
+sesiones*
+*.bak
+django_app/scratch/
+django_app/media/expedientes_anexos/*
+!django_app/media/expedientes_anexos/.gitkeep
+django_app/media/identidad/*
+!django_app/media/identidad/*/.gitkeep
+django_app/media/carnet_patria/*
+!django_app/media/carnet_patria/**/.gitkeep
+django_app/media/documentos/*
+!django_app/media/documentos/**/.gitkeep
+django_app/media/uploads/*
+!django_app/media/uploads/**/.gitkeep
+django_app/media/fondos/*
+!django_app/media/fondos/**/.gitkeep
+django_app/media/logos/*
+!django_app/media/logos/**/.gitkeep
+django_app/media/sellos/*
+!django_app/media/sellos/**/.gitkeep
+django_app/media/fondos_usuario/*
+!django_app/media/fondos_usuario/.gitkeep
+django_app/media/imagenes_noticias/*
+!django_app/media/imagenes_noticias/.gitkeep
+django_app/media/archivos_noticias/*
+!django_app/media/archivos_noticias/.gitkeep
+django_app/media/comentarios_archivos/*
+!django_app/media/comentarios_archivos/.gitkeep
+django_app/media/respuestas_archivos/*
+!django_app/media/respuestas_archivos/.gitkeep
+django_app/media/vacunas/*
+!django_app/media/vacunas/**/.gitkeep
+
+# Se generan en cada instalación
+django_app/core_config/data/*.json
+runtime
+runtime/
+django_app/core_config/data/caddy/
+django_app/core_config/data/.*.pid
+django_app/staticfiles/

@@ -1,0 +1,230 @@
+{% extends "pc/base/base_publica.html" %}
+{% load widget_tweaks static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'static_templates/css/pc/acceso/registro_administrador.css' %}">
+{% if system_config.graficos == 'disabled' %}
+<link rel="stylesheet" href="{% static 'static_templates/tools/optimizador/optimizador.css' %}">
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="security-wrapper">
+    <div class="card-techno-horizon">
+
+        <div class="techno-side-panel">
+            <div class="shield-icon-container" id="mainShield">
+                <i class="fas fa-user-shield"></i>
+            </div>
+            <h4 class="mb-1 font-weight-bold" style="color: #fff; font-size: 1.15rem;">Requisitos de Seguridad</h4>
+
+            <div class="validation-list">
+                <div class="req-item" id="req-length">
+                    <i class="far fa-circle"></i> <span>Más de 8 caracteres</span>
+                </div>
+                <div class="req-item" id="req-upper">
+                    <i class="far fa-circle"></i> <span>Al menos 1 Mayúscula</span>
+                </div>
+                <div class="req-item" id="req-symbol">
+                    <i class="far fa-circle"></i> <span>Símbolo (# @ % &)</span>
+                </div>
+                <div class="req-item" id="req-match">
+                    <i class="far fa-circle"></i> <span>Contraseñas coinciden</span>
+                </div>
+            </div>
+
+            <button type="button" class="btn-quick-vault" onclick="toggleGenerator()" title="Abrir generador de contraseñas seguras">
+                <i class="fas fa-key mr-2"></i> Generador de Contraseña Segura
+            </button>
+        </div>
+
+        <div class="techno-form-panel">
+            <div class="form-header">
+                <h2>Registro de Administrador</h2>
+                <p>Configure los datos de acceso al Sistema ASIC.</p>
+            </div>
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger py-2 mb-3 small">
+                    {% for error in form.non_field_errors %}
+                        <div><i class="fas fa-exclamation-circle mr-1"></i> {{ error }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <form method="POST" id="adminSignupForm" autocomplete="off">
+                {% csrf_token %}
+                <div class="signup-form-grid">
+
+                    <div class="form-field-group">
+                        <label for="id_first_name"><i class="fas fa-id-card text-primary"></i> Nombre *</label>
+                        <div class="input-with-icon">
+                            {% render_field form.first_name id="id_first_name" placeholder="Ej: Carlos" %}
+                        </div>
+                        {% if form.first_name.errors %}
+                            <div class="error-feedback"><i class="fas fa-times-circle"></i> {{ form.first_name.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-field-group">
+                        <label for="id_last_name"><i class="fas fa-id-card-alt text-primary"></i> Apellido *</label>
+                        <div class="input-with-icon">
+                            {% render_field form.last_name id="id_last_name" placeholder="Ej: Mendoza" %}
+                        </div>
+                        {% if form.last_name.errors %}
+                            <div class="error-feedback"><i class="fas fa-times-circle"></i> {{ form.last_name.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-field-group">
+                        <label for="id_username"><i class="fas fa-user-tag text-primary"></i> Usuario *</label>
+                        <div class="input-with-icon">
+                            {% render_field form.username id="id_username" placeholder="Ej: admin_central" %}
+                        </div>
+                        {% if form.username.errors %}
+                            <div class="error-feedback"><i class="fas fa-times-circle"></i> {{ form.username.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-field-group">
+                        <label for="id_email"><i class="fas fa-envelope text-primary"></i> Correo Electrónico *</label>
+                        <div class="input-with-icon">
+                            {% render_field form.email id="id_email" placeholder="Ej: admin@hospital.gob.ve" %}
+                        </div>
+                        {% if form.email.errors %}
+                            <div class="error-feedback"><i class="fas fa-times-circle"></i> {{ form.email.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-field-group">
+                        <label for="id_password"><i class="fas fa-key text-primary"></i> Contraseña *</label>
+                        <div class="input-with-icon">
+                            {% render_field form.password id="id_password" placeholder="Mínimo 9 caracteres con #@%&" %}
+                            <button type="button" class="input-eye-toggle" onclick="togglePassVisibility('id_password', this)" tabindex="-1" title="Mostrar/Ocultar contraseña">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        {% if form.password.errors %}
+                            <div class="error-feedback"><i class="fas fa-times-circle"></i> {{ form.password.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-field-group">
+                        <label for="id_confirm_password"><i class="fas fa-lock text-primary"></i> Confirmar Contraseña *</label>
+                        <div class="input-with-icon">
+                            {% render_field form.confirm_password id="id_confirm_password" placeholder="Repita la contraseña" %}
+                            <button type="button" class="input-eye-toggle" onclick="togglePassVisibility('id_confirm_password', this)" tabindex="-1" title="Mostrar/Ocultar contraseña">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        {% if form.confirm_password.errors %}
+                            <div class="error-feedback"><i class="fas fa-times-circle"></i> {{ form.confirm_password.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-field-group" style="grid-column: span 2;">
+                        <div class="d-flex align-items-center justify-content-between mb-2 mt-2 pt-3 border-top border-secondary">
+                            <h6 class="font-weight-bold text-info mb-0" style="font-size: 0.95rem;">
+                                <i class="fas fa-user-shield mr-1"></i> Preguntas de seguridad (recuperación sin internet)
+                            </h6>
+                        </div>
+                        <p class="text-white-50 small mb-2">
+                            Configure dos preguntas de seguridad. Al finalizar el registro podrá descargar su <strong>archivo de recuperación (.key)</strong>, que le permite recuperar el acceso sin internet.
+                        </p>
+                    </div>
+
+                    <div class="form-field-group">
+                        <label for="id_pregunta_1"><i class="fas fa-question-circle text-primary"></i> Pregunta de seguridad 1 *</label>
+                        <div class="input-with-icon">
+                            {% render_field form.pregunta_1 id="id_pregunta_1" class="form-select w-100" style="background: rgba(15, 23, 42, 0.85); color: #fff; border: 1px solid rgba(255,255,255,0.15); border-radius: 8px; padding: 10px; height: 44px;" %}
+                        </div>
+                        {% if form.pregunta_1.errors %}
+                            <div class="error-feedback"><i class="fas fa-times-circle"></i> {{ form.pregunta_1.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-field-group">
+                        <label for="id_respuesta_1"><i class="fas fa-comment-dots text-primary"></i> Respuesta 1 *</label>
+                        <div class="input-with-icon">
+                            {% render_field form.respuesta_1 id="id_respuesta_1" placeholder="Tu respuesta a la pregunta 1" %}
+                        </div>
+                        {% if form.respuesta_1.errors %}
+                            <div class="error-feedback"><i class="fas fa-times-circle"></i> {{ form.respuesta_1.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-field-group">
+                        <label for="id_pregunta_2"><i class="fas fa-question-circle text-primary"></i> Pregunta de seguridad 2 *</label>
+                        <div class="input-with-icon">
+                            {% render_field form.pregunta_2 id="id_pregunta_2" class="form-select w-100" style="background: rgba(15, 23, 42, 0.85); color: #fff; border: 1px solid rgba(255,255,255,0.15); border-radius: 8px; padding: 10px; height: 44px;" %}
+                        </div>
+                        {% if form.pregunta_2.errors %}
+                            <div class="error-feedback"><i class="fas fa-times-circle"></i> {{ form.pregunta_2.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-field-group">
+                        <label for="id_respuesta_2"><i class="fas fa-comment-dots text-primary"></i> Respuesta 2 *</label>
+                        <div class="input-with-icon">
+                            {% render_field form.respuesta_2 id="id_respuesta_2" placeholder="Tu respuesta a la pregunta 2" %}
+                        </div>
+                        {% if form.respuesta_2.errors %}
+                            <div class="error-feedback"><i class="fas fa-times-circle"></i> {{ form.respuesta_2.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="form-actions d-flex justify-content-end">
+                    <button type="submit" class="btn-tech-save" id="btnSubmit" disabled title="Registrar Administrador">
+                        Registrar Administrador <i class="fas fa-user-check ml-2"></i>
+                    </button>
+                </div>
+            </form>
+
+            {% if admin_exists %}
+            <div class="mt-4 pt-3 border-top d-flex justify-content-between align-items-center text-muted small">
+                <span>¿Ya tienes una cuenta administrativa?</span>
+                <a href="{% url 'adminlogin' %}" style="color: #0072ff; font-weight: 600; text-decoration: none;">
+                    <i class="fas fa-sign-in-alt mr-1"></i> Iniciar sesión aquí
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div id="draggable-gen">
+    <div class="drag-header" id="drag-header">
+        <span class="text-white font-weight-bold"><i class="fas fa-key mr-2 text-info"></i>Generador de contraseñas</span>
+        <i class="fas fa-times text-muted" onclick="toggleGenerator()" style="cursor: pointer;" title="Cerrar"></i>
+    </div>
+    <div class="gen-body">
+        <div class="password-display" id="pass-output">...</div>
+        <div class="d-flex justify-content-between text-white-50 small mb-1">
+            <span>Longitud de clave:</span> <span id="char-count" class="text-white font-weight-bold">14</span>
+        </div>
+        <input type="range" class="custom-range" id="pass-length" min="9" max="32" value="14" oninput="updateLen(this.value)">
+
+        <div class="options-grid">
+            <label class="text-white-50 small"><input type="checkbox" id="inc-upper" checked> A-Z Mayús</label>
+            <label class="text-white-50 small"><input type="checkbox" id="inc-sym" checked> #@%& Símb</label>
+        </div>
+
+        <button type="button" class="btn-hacker btn-hacker-apply" onclick="applyGeneratedPassword()" title="Usar en Formulario">
+            <i class="fas fa-check"></i> Usar en Formulario
+        </button>
+        <div class="d-flex gap-2" style="gap: 8px;">
+            <button type="button" class="btn-hacker btn-hacker-gen" onclick="generatePassword()" title="Generar otra">
+                <i class="fas fa-sync-alt"></i> Generar otra
+            </button>
+            <button type="button" class="btn-hacker btn-hacker-copy" id="btn-copy" onclick="copyPassword()" title="Copiar">
+                <i class="fas fa-copy"></i> Copiar
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'static_templates/js/pc/acceso/registro_administrador.js' %}"></script>
+{% endblock %}

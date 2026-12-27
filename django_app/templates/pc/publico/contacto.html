@@ -1,0 +1,73 @@
+{% extends 'pc/base/base_publica.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'static_templates/css/pc/publico/contacto.css' %}">
+{% endblock %}
+
+{% block content %}
+<div id="intro-overlay">
+    <div class="pulse-ring"></div>
+    <h1 class="intro-title">Contáctanos</h1>
+</div>
+
+<div class="contact-wrapper d-flex justify-content-center align-items-center">
+    <div class="glass-card">
+        <div class="text-center mb-4">
+            <div class="icon-header">
+                <i class="fas fa-envelope-open-text"></i>
+            </div>
+            <h2 class="font-weight-bold text-white mb-2">Envíanos un Mensaje</h2>
+            <p class="text-light opacity-75">Tu opinión nos ayuda a mejorar el sistema.</p>
+        </div>
+
+        <form method="POST" class="contact-form" id="desktop-contact-form" autocomplete="off">
+            {% csrf_token %}
+
+            <div style="display:none !important; position:absolute; left:-9999px;">
+                {{ form.website_hp }}
+            </div>
+
+            <div class="django-form-fields">
+                <div class="form-group-cyber mb-3">
+                    <label for="{{ form.Name.id_for_label }}">
+                        <i class="fas fa-user mr-2 text-info"></i> {{ form.Name.label }}
+                    </label>
+                    {{ form.Name }}
+                    {% if form.Name.errors %}
+                        <div class="text-danger small mt-1">{{ form.Name.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group-cyber mb-3">
+                    <label for="{{ form.Email.id_for_label }}">
+                        <i class="fas fa-envelope mr-2 text-info"></i> {{ form.Email.label }}
+                    </label>
+                    {{ form.Email }}
+                    {% if form.Email.errors %}
+                        <div class="text-danger small mt-1">{{ form.Email.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group-cyber mb-3">
+                    <label for="{{ form.Message.id_for_label }}">
+                        <i class="fas fa-comment-dots mr-2 text-info"></i> {{ form.Message.label }}
+                    </label>
+                    {{ form.Message }}
+                    {% if form.Message.errors %}
+                        <div class="text-danger small mt-1">{{ form.Message.errors.0 }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-submit btn-block mt-4" id="btn-submit-desktop" title="Enviar Mensaje">
+                <span>Enviar Mensaje</span> <i class="fas fa-paper-plane ml-2"></i>
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock content %}
+
+{% block extra_js %}
+<script src="{% static 'static_templates/js/pc/publico/contacto.js' %}"></script>
+{% endblock %}

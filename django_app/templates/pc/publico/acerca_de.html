@@ -1,0 +1,10 @@
+{% extends 'pc/base/base_publica.html' %}
+{% load static %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'static_templates/css/pc/publico/acerca_de.css' %}">
+{% endblock %}
+
+{% block content %}
+{% include "pc/publico/acerca_de_contenido.html" %}
+{% endblock content %}

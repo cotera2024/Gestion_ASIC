@@ -1,0 +1,85 @@
+{% extends 'mobile/base/base_publica.html' %}
+{% load static %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'static_templates/css/mobile/publico/solicitudes.css' %}">
+{% endblock %}
+
+{% block content %}
+  <div id="tsparticles"></div>
+
+  <div class="container-fluid content-wrapper">
+
+    <div class="header-section text-center">
+      <h2 class="page-title">Portal del Trabajador</h2>
+      <p class="text-light opacity-75">Genera tus documentos al instante</p>
+    </div>
+
+    <div class="row justify-content-center">
+
+      <div class="col-12 mb-4">
+        <div class="export-card">
+          <a href="{% url 'publico_trabajo' %}" class="export-link">
+            <div class="card-content">
+              <div class="export-icon">
+                <i class="fas fa-file-contract"></i>
+              </div>
+              <div class="text-content">
+                <h6>Constancia de Trabajo</h6>
+                <p>Descarga inmediata</p>
+              </div>
+              <div class="arrow-icon">
+                <i class="fas fa-chevron-right"></i>
+              </div>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <div class="col-12 mb-4">
+        <div class="export-card">
+          <a href="{% url 'publico_aceptacion' %}" class="export-link">
+            <div class="card-content">
+              <div class="export-icon">
+                <i class="fas fa-check-circle"></i>
+              </div>
+              <div class="text-content">
+                <h6>Carta de Aceptación</h6>
+                <p>Verificación oficial</p>
+              </div>
+              <div class="arrow-icon">
+                <i class="fas fa-chevron-right"></i>
+              </div>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <div class="col-12 mb-4">
+        <div class="export-card">
+          <a href="{% url 'publico_ubicacion' %}" class="export-link">
+            <div class="card-content">
+              <div class="export-icon">
+                <i class="fas fa-map-marker-alt"></i>
+              </div>
+              <div class="text-content">
+                <h6>Ubicación Física</h6>
+                <p>Dirección del plantel</p>
+              </div>
+              <div class="arrow-icon">
+                <i class="fas fa-chevron-right"></i>
+              </div>
+            </div>
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+{% endblock content %}
+
+{% block extra_js %}
+  <script src="{% static 'static_templates/js/comun/particulas.js' %}"></script>
+
+  <script src="{% static 'static_templates/js/mobile/publico/solicitudes.js' %}"></script>
+{% endblock %}

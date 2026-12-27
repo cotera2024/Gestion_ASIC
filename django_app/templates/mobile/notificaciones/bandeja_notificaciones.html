@@ -1,0 +1,153 @@
+{% extends 'mobile/base/base_admin.html' %}
+{% block js_sweetalert %}{% include "mobile/base/librerias_sweetalert.html" %}{% endblock %}
+{% load static %}
+
+{% block content %}
+<div class="d-none">{% csrf_token %}</div>
+
+<link rel="stylesheet" href="{% static 'static_templates/css/mobile/notificaciones/bandeja_notificaciones.css' %}">
+
+<div class="mobile-frame">
+    <div class="ambient-glow"></div>
+
+    <header class="ios-header">
+        <div class="header-title">
+            <h1>Notificaciones
+                <span id="contador-header" class="badge-pill"
+                      style="{% if cantidad_notificaciones == 0 %}display:none;{% endif %}">
+                    {{ cantidad_notificaciones }}
+                </span>
+            </h1>
+        </div>
+        <div class="header-actions">
+            <a href="{% url 'notificaciones' %}" class="icon-btn" title="Refrescar" onclick="if(window.ASIC_Audio) ASIC_Audio.play('notification');"><i class="fas fa-sync-alt"></i></a>
+            <a href="{% url 'configurar_notificaciones' %}" class="icon-btn" title="Ajustes"><i class="fas fa-cog"></i></a>
+        </div>
+    </header>
+
+    <div class="bulk-actions">
+        <button type="button" class="text-btn danger" onclick="accionMasiva('{% url 'borrar_todas_notificaciones' %}', 'borrar')">
+            <i class="far fa-trash-alt"></i> Borrar todo
+        </button>
+        <button type="button" class="text-btn" onclick="accionMasiva('{% url 'marcar_leida_todas' %}', 'leer')">
+            <i class="fas fa-check-double"></i> Leer todo
+        </button>
+    </div>
+
+    <div class="noti-list" id="contenedor-lista">
+        {% if notifications %}
+            {% for n in notifications %}
+            <article class="ios-card {% if n.unread %}unread{% endif %}" id="noti-{{ n.id }}" data-tipo="{{ n.tipo }}">
+
+                <div class="card-top">
+                    <div class="card-meta">
+                        <div class="app-icon {% if n.level == 'error' %}bg-error{% elif n.level == 'warn' %}bg-warn{% elif n.level == 'success' %}bg-success{% else %}bg-info{% endif %}">
+                            <i class="{{ n.icon }}"></i>
+                        </div>
+                        <span style="font-size:12px; font-weight:600; color:var(--text-secondary);">SISTEMA</span>
+                    </div>
+                    <span style="font-size:12px; color:var(--text-secondary);">{{ n.time_ago }}</span>
+                </div>
+
+                <div class="card-title">{{ n.title }}</div>
+                <div class="card-msg">{{ n.message|default:'' }}</div>
+
+                {% if n.items_detalle and n.count|default:0 > 0 %}
+                <button type="button" class="toggle-detalles" onclick="verDetalles('{{ n.id }}')">
+                    Ver {{ n.count }} detalles <i class="fas fa-chevron-down"></i>
+                </button>
+                <div class="detalles-box" id="detalles-{{ n.id }}">
+                    {% for t in n.items_detalle %}
+                    <div class="detalle-row">
+                        <div>
+                            <div style="color:var(--text-primary); font-weight:600; font-size:13px;">{{ t.nombres }} {{ t.apellidos }}</div>
+                            <div style="color:var(--text-secondary); font-size:11px;">CI: {{ t.cedula }}</div>
+                            {% if t.mensaje_jubilacion %}
+                            <div style="color:#FF9500; font-size:11px; margin-top:2px;"><i class="fas fa-hourglass-half"></i> {{ t.mensaje_jubilacion }}</div>
+                            {% endif %}
+                            {% if t.dias_en_estado is not None %}
+                            <div style="color:var(--text-secondary); font-size:11px; margin-top:2px;"><i class="far fa-calendar-alt"></i> {{ t.dias_en_estado }} días en estado</div>
+                            {% endif %}
+                            {% if t.motivo_egreso %}
+                            <div style="color:var(--text-secondary); font-size:11px; margin-top:2px;">Motivo: {{ t.motivo_egreso }}</div>
+                            {% endif %}
+                        </div>
+                        <button class="icon-btn" style="width:28px; height:28px; font-size:12px;" onclick="copiar('{{ t.cedula }}')">
+                            <i class="far fa-copy"></i>
+                        </button>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% elif n.has_backup_details and n.detalle_backup %}
+                <button type="button" class="toggle-detalles" onclick="verDetalles('{{ n.id }}')">
+                    <i class="fas fa-layer-group mr-1"></i> Ver desglose de respaldo <i class="fas fa-chevron-down ml-1"></i>
+                </button>
+                <div class="detalles-box" id="detalles-{{ n.id }}">
+                    <div class="backup-mobile-grid">
+                        {% if n.detalle_backup.personal_total is not None %}
+                        <div class="backup-m-row">
+                            <span class="m-label"><i class="fas fa-users-cog text-info"></i> Personal</span>
+                            <span class="m-val">{{ n.detalle_backup.personal_total }} {% if n.detalle_backup.personal_activos %}<small style="color:var(--accent-green);">({{ n.detalle_backup.personal_activos }} act.)</small>{% endif %}</span>
+                        </div>
+                        {% endif %}
+                        {% if n.detalle_backup.noticias is not None %}
+                        <div class="backup-m-row">
+                            <span class="m-label"><i class="fas fa-newspaper text-warning"></i> Noticias</span>
+                            <span class="m-val">{{ n.detalle_backup.noticias }}</span>
+                        </div>
+                        {% endif %}
+                        {% if n.detalle_backup.planillas is not None %}
+                        <div class="backup-m-row">
+                            <span class="m-label"><i class="fas fa-file-invoice text-primary"></i> Planillas</span>
+                            <span class="m-val">{{ n.detalle_backup.planillas }}</span>
+                        </div>
+                        {% endif %}
+                        {% if n.detalle_backup.expedientes is not None %}
+                        <div class="backup-m-row">
+                            <span class="m-label"><i class="fas fa-folder-open text-success"></i> Expedientes</span>
+                            <span class="m-val">{{ n.detalle_backup.expedientes }}</span>
+                        </div>
+                        {% endif %}
+                        {% if n.detalle_backup.tamano_mb %}
+                        <div class="backup-m-row">
+                            <span class="m-label"><i class="fas fa-weight-hanging text-danger"></i> Tamaño</span>
+                            <span class="m-val">{{ n.detalle_backup.tamano_mb }} MB</span>
+                        </div>
+                        {% endif %}
+                        {% if n.detalle_backup.destino %}
+                        <div class="backup-m-row">
+                            <span class="m-label"><i class="fas fa-hdd text-info"></i> Destino</span>
+                            <span class="m-val" style="font-size:11px; max-width:180px; text-align:right;">{{ n.detalle_backup.destino }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="card-actions">
+                    <button type="button" class="btn-action btn-read"
+                            onclick="procesarNotificacion('{% url 'marcar_leida' n.id %}', '{{ n.id }}', 'leer')">
+                        <i class="fas fa-check"></i> Leído
+                    </button>
+
+                    <button type="button" class="btn-action btn-delete"
+                            onclick="procesarNotificacion('{% url 'borrar_notificacion' n.id %}', '{{ n.id }}', 'borrar')">
+                        <i class="fas fa-times"></i> Borrar
+                    </button>
+                </div>
+
+            </article>
+            {% endfor %}
+        {% else %}
+            <div class="empty-screen" id="empty-msg">
+                <i class="fas fa-bell-slash" style="font-size:40px; margin-bottom:15px; opacity:0.3;"></i>
+                <h3>Al día</h3>
+                <p>No tienes notificaciones pendientes.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<script src="{% static 'static_templates/js/mobile/notificaciones/bandeja_notificaciones.js' %}"></script>
+
+{% endblock %}

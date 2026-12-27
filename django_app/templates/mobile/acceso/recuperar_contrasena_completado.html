@@ -1,0 +1,38 @@
+{% extends 'mobile/base/base_publica.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'static_templates/css/mobile/acceso/recuperar_contrasena_completado.css' %}">
+{% endblock extra_css %}
+
+{% block content %}
+<div class="app-welcome-container">
+    <div class="animated-bg"></div>
+
+    <div class="content-card">
+
+        <div class="security-badge">
+            <i class="fas fa-shield-check mr-1"></i> Listo
+        </div>
+
+        <div class="icon-wrapper glow-pulse">
+            <i class="fas fa-check"></i>
+        </div>
+
+        <h2 class="app-title">Contraseña actualizada</h2>
+        <p class="app-subtitle">Tu contraseña se cambió correctamente. Ya puedes iniciar sesión.</p>
+
+        <div class="encryption-container">
+            <div class="encryption-bar"></div>
+        </div>
+
+        <a href="{% url 'adminlogin' %}" class="btn-success-cyber" id="btn-login-redirect">
+            INICIAR SESIÓN <i class="fas fa-sign-in-alt ml-2"></i>
+        </a>
+    </div>
+</div>
+{% endblock content %}
+
+{% block extra_js %}
+<script src="{% static 'static_templates/js/mobile/acceso/recuperar_contrasena_completado.js' %}"></script>
+{% endblock extra_js %}

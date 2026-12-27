@@ -1,0 +1,238 @@
+{% extends 'mobile/base/base_admin.html' %}
+{% block css_control_recursos %}{% include "mobile/base/librerias_control_recursos_css.html" %}{% endblock %}
+{% block js_control_recursos %}{% include "mobile/base/librerias_control_recursos_js.html" %}{% endblock %}
+{% load static %}
+{% load widget_tweaks %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'static_templates/css/mobile/biblioteca/crear_documento.css' %}">
+{% endblock %}
+
+{% block content %}
+<form method="POST" enctype="multipart/form-data" class="app-layout" id="form-app">
+    {% csrf_token %}
+
+    <input type="file" id="input-imagen-oculto" accept="image/*" style="display:none;">
+
+    <div class="mini-header d-flex justify-content-between align-items-center px-3 py-2 bg-white border-bottom shadow-sm">
+        <a href="{% url 'biblioteca' %}" class="btn btn-light btn-sm rounded-pill font-weight-bold text-dark border">
+            <i class="fas fa-arrow-left mr-1"></i> Volver
+        </a>
+        <div class="d-flex align-items-center">
+            <button type="button" class="btn btn-outline-info btn-sm rounded-pill font-weight-bold px-3 mr-2 shadow-sm" data-toggle="modal" data-target="#modalImportarDocumento">
+                <i class="fas fa-file-import mr-1"></i> Importar
+            </button>
+            <button type="button" class="btn btn-primary btn-sm rounded-pill font-weight-bold px-3 shadow-sm" data-toggle="modal" data-target="#modalGuardar">
+                <i class="fas fa-save mr-1"></i> Guardar
+            </button>
+        </div>
+    </div>
+
+    <div id="aviso-swipe" class="px-3 py-1 bg-light border-bottom text-muted small d-flex align-items-center">
+        <i class="fas fa-arrows-alt-h text-primary mr-2"></i>
+        <span>Desliza la barra de herramientas para ver más opciones</span>
+    </div>
+
+    {% if form.errors %}
+    <div class="alert alert-danger alert-dismissible fade show m-2 py-2 px-3 small" role="alert">
+        <strong>No se pudo guardar el documento:</strong>
+        {% for field, errs in form.errors.items %}
+            {% for err in errs %}<div class="mb-0">{{ err }}</div>{% endfor %}
+        {% endfor %}
+        <button type="button" class="close py-2" data-dismiss="alert"><span>&times;</span></button>
+    </div>
+    {% endif %}
+
+    <div class="contenedor-editor p-2" style="position: relative; min-height: 380px;">
+        <div id="editor-loader-overlay" style="position: absolute; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--color-fondo, #f4f6f8); color: var(--color-texto, #16202a);">
+            <div class="spinner-border text-primary mb-2" style="width: 2.25rem; height: 2.25rem;" role="status"></div>
+            <div id="editor-loader-text" class="font-weight-bold small">Cargando editor...</div>
+        </div>
+        <textarea id="editor-final" name="contenido" style="visibility: hidden;">
+            {{ form.contenido.value|default_if_none:"" }}
+        </textarea>
+    </div>
+
+    <div class="modal fade" id="modalGuardar" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content border-0 shadow" style="border-radius: 20px;">
+                <div class="modal-header bg-primary text-white" style="border-radius: 20px 20px 0 0;">
+                    <h5 class="modal-title font-weight-bold">
+                        <i class="fas fa-save mr-2"></i> Guardar Documento
+                    </h5>
+                    <button type="button" class="close text-white" data-dismiss="modal"><span>&times;</span></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="form-group mb-3">
+                        <label class="small font-weight-bold text-muted text-uppercase mb-1">Título</label>
+                        {{ form.titulo|add_class:"form-control rounded-lg" }}
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label class="small font-weight-bold text-muted text-uppercase mb-1">Carpeta</label>
+                        {{ form.categoria|add_class:"form-control rounded-lg" }}
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label class="small font-weight-bold text-muted text-uppercase mb-1">Formato de Guardado</label>
+                        <div class="bg-light p-2 rounded-lg border">
+                            <div class="custom-control custom-radio mb-2">
+                                <input type="radio" id="m_formatoEditable" name="formato_guardado" value="editable" class="custom-control-input" checked>
+                                <label class="custom-control-label font-weight-bold text-primary small" for="m_formatoEditable">
+                                    <i class="fas fa-file-word mr-1"></i> Editable (Word / Texto)
+                                </label>
+                            </div>
+                            <div class="custom-control custom-radio">
+                                <input type="radio" id="m_formatoPdf" name="formato_guardado" value="pdf" class="custom-control-input">
+                                <label class="custom-control-label font-weight-bold text-danger small" for="m_formatoPdf">
+                                    <i class="fas fa-file-pdf mr-1"></i> PDF (Sellado)
+                                </label>
+                            </div>
+                        </div>
+
+                        <div id="m_avisoFormatoEditable" class="alert alert-light border py-2 px-2 mt-2 mb-0" style="font-size: 0.78rem; border-radius: 8px;">
+                            <i class="fas fa-info-circle text-primary mr-1"></i> Podrás seguir modificando este documento en cualquier momento.
+                        </div>
+                        <div id="m_avisoFormatoPdf" class="alert alert-warning py-2 px-2 mt-2 mb-0 font-weight-bold text-dark d-none" style="font-size: 0.78rem; border-radius: 8px; border-left: 3px solid #dc3545;">
+                            <i class="fas fa-exclamation-triangle text-danger mr-1"></i> <strong>Aviso:</strong> Se guardará como PDF sellado y no se podrá editar posteriormente.
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-4">
+                        <label class="small font-weight-bold text-muted text-uppercase mb-1">Adjuntar PDF/Word (Opcional)</label>
+                        {{ form.archivo_adjunto|add_class:"form-control-file" }}
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block btn-lg rounded-pill shadow-sm font-weight-bold w-100"
+                            onclick="if(typeof tinymce !== 'undefined') tinymce.triggerSave()">
+                        <i class="fas fa-check-circle mr-2"></i> CONFIRMAR GUARDADO
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+<div class="modal fade" id="modalImportarDocumento" tabindex="-1" role="dialog" aria-hidden="true" data-backdrop="static">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 20px; overflow: hidden;">
+            <div class="modal-header bg-dark text-white p-3">
+                <h6 class="modal-title font-weight-bold mb-0">
+                    <i class="fas fa-file-import mr-2 text-info"></i> Importar Documento Digital
+                </h6>
+                <button type="button" class="close text-white" data-dismiss="modal"><span>&times;</span></button>
+            </div>
+
+            <form id="formImportarDocumento" method="POST" action="{% url 'importar_documento' %}" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="file" id="inputImportarArchivo" name="archivo_adjunto" accept=".pdf,.docx,.txt,.jpg,.jpeg,.png,.webp" style="display:none;" required>
+
+                <div class="modal-body p-3">
+
+                    <div id="faseDropzoneImportar" class="text-center p-4" style="border: 2px dashed #0284c7; border-radius: 18px; background: #f0f9ff; cursor: pointer;" onclick="document.getElementById('inputImportarArchivo').click();">
+                        <div class="mb-3">
+                            <span class="d-inline-flex align-items-center justify-content-center bg-white shadow-sm rounded-circle" style="width: 72px; height: 72px;">
+                                <i class="fas fa-folder-open fa-2x text-primary"></i>
+                            </span>
+                        </div>
+                        <h6 class="font-weight-bold text-dark mb-1">Buscar documento en mi teléfono</h6>
+                        <p class="text-muted small mb-3">Toca aquí para seleccionar un PDF o documento de tus archivos</p>
+                        <button type="button" class="btn btn-primary btn-block py-2 font-weight-bold rounded-pill shadow-sm" onclick="event.stopPropagation(); document.getElementById('inputImportarArchivo').click();">
+                            <i class="fas fa-search mr-2"></i> Buscar en mi teléfono
+                        </button>
+                        <div class="mt-3 text-muted" style="font-size: 0.75rem;">
+                            <i class="fas fa-shield-alt text-success mr-1"></i> Formatos admitidos: <strong>PDF, DOCX, TXT, Fotos</strong> (Máx. 25 MB)
+                        </div>
+                    </div>
+
+                    <div id="faseVerificandoImportar" class="verificacion-box text-center p-3 d-none">
+                        <div class="spinner-border text-info mb-2" role="status"></div>
+                        <div class="mt-1"><i class="fas fa-file-pdf fa-2x text-danger" id="iconoTipoArchivo"></i></div>
+                        <h6 class="font-weight-bold text-dark mb-1 text-truncate" id="nombreArchivoVerificando">documento.pdf</h6>
+                        <p class="text-muted small mb-2" id="tamanoArchivoVerificando">0.0 MB</p>
+                        <div class="progress mb-2" style="height: 8px; border-radius: 4px;">
+                            <div class="progress-bar progress-bar-striped progress-bar-animated bg-success" id="barraProgresoImportar" style="width: 0%"></div>
+                        </div>
+                        <small class="font-weight-bold text-primary" id="textoEstadoImportar">Verificando archivo...</small>
+                    </div>
+
+                    <div id="faseDatosImportar" class="datos-box d-none">
+                        <div class="alert alert-success py-2 px-3 mb-2 d-flex align-items-center" style="border-radius: 12px;">
+                            <i class="fas fa-check-circle fa-lg text-success mr-2"></i>
+                            <div class="overflow-hidden">
+                                <div class="font-weight-bold text-dark text-truncate small" id="resumenNombreArchivo">documento.pdf</div>
+                                <small class="text-success font-weight-bold">✓ Archivo verificado y seguro</small>
+                            </div>
+                        </div>
+
+                        <div id="avisoImportacionPdf" class="alert alert-warning py-2 px-2 mb-2 align-items-center aviso-importacion" style="display: none; border-radius: 10px; font-size: 0.78rem; border-left: 3px solid #dc3545; background-color: #fff8f8;">
+                            <div class="mr-2 text-center" style="min-width: 26px;">
+                                <i class="fas fa-file-pdf fa-lg text-danger"></i>
+                            </div>
+                            <div>
+                                <strong class="text-danger">Documento PDF Sellado:</strong>
+                                <span class="text-dark">Lectura fiel. <strong>No se podrá editar</strong> y el botón de modificar se ocultará.</span>
+                            </div>
+                        </div>
+
+                        <div id="avisoImportacionEditable" class="alert alert-info py-2 px-2 mb-2 align-items-center aviso-importacion" style="display: none; border-radius: 10px; font-size: 0.78rem; border-left: 3px solid #0284c7; background-color: #f0f7ff;">
+                            <div class="mr-2 text-center" style="min-width: 26px;">
+                                <i class="fas fa-file-word fa-lg text-primary"></i>
+                            </div>
+                            <div>
+                                <strong class="text-primary">Formato Word Editable:</strong>
+                                <span class="text-dark">Se importará al editor para <strong>poder modificarlo y editarlo</strong>.</span>
+                            </div>
+                        </div>
+
+                        <div id="avisoImportacionImagen" class="alert alert-secondary py-2 px-2 mb-2 align-items-center aviso-importacion" style="display: none; border-radius: 10px; font-size: 0.78rem; border-left: 3px solid #6c757d; background-color: #f8f9fa;">
+                            <div class="mr-2 text-center" style="min-width: 26px;">
+                                <i class="fas fa-file-image fa-lg text-secondary"></i>
+                            </div>
+                            <div>
+                                <strong class="text-dark">Imagen Digital:</strong>
+                                <span class="text-muted">Se archivará como documento visual para consulta.</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-2">
+                            <label class="font-weight-bold text-dark small mb-1">Nombre del Documento:</label>
+                            <input type="text" name="titulo" id="inputTituloImportar" class="form-control form-control-sm rounded-lg font-weight-bold" required>
+                        </div>
+
+                        <div class="form-group mb-2">
+                            <label class="font-weight-bold text-dark small mb-1">Carpeta de Destino:</label>
+                            <select name="categoria" id="selectCategoriaImportar" class="form-control form-control-sm rounded-lg">
+                                <option value="0">General (Sin carpeta)</option>
+                                {% for c in carpetas %}
+                                <option value="{{ c.id }}">{{ c.nombre }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer bg-light p-2 border-top-0 d-flex justify-content-between">
+                    <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" data-dismiss="modal" id="btnCancelarImportar">
+                        Cancelar
+                    </button>
+                    <div id="accionesFinalesImportar" class="d-none">
+                        <button type="button" class="btn btn-light btn-sm rounded-pill border mr-1" onclick="reiniciarImportador()">
+                            <i class="fas fa-redo-alt mr-1"></i> Cambiar
+                        </button>
+                        <button type="submit" class="btn btn-success btn-sm font-weight-bold rounded-pill px-3 shadow-sm" id="btnConfirmarImportar">
+                            <i class="fas fa-save mr-1"></i> Guardar
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>window.CSRF_TOKEN = '{{ csrf_token }}';</script>
+<script src="{% static 'vendor/tinymce/js/tinymce/tinymce.min.js' %}"></script>
+<script src="{% static 'static_templates/js/mobile/biblioteca/crear_documento.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,101 @@
+{% extends 'mobile/base/base_publica.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'static_templates/css/mobile/publico/descarga_app.css' %}">
+{% endblock extra_css %}
+
+{% block content %}
+<div class="descarga-mobile-container">
+    <div class="descarga-mobile-card animate__animated animate__fadeIn">
+
+        <div class="app-logo-wrapper mb-2">
+            <img src="{% static 'assets/favicon/android-chrome-192x192.png' %}" alt="Logo ASIC" class="app-logo-badge">
+        </div>
+
+        <h1 class="app-titulo mb-1">ASIC Móvil</h1>
+        <p class="app-subtitulo text-muted mb-2">
+            {{ configuracion.nombre_plantel|default:"App Oficial para Personal de Salud" }}
+        </p>
+        <span class="version-tag mb-3">Versión {{ version_app|default:"1.0.0" }} · Android</span>
+
+        <div class="aviso-wifi-mobile my-3">
+            <div class="aviso-wifi-icon"><i class="fas fa-wifi"></i></div>
+            <div class="aviso-wifi-info text-start">
+                <strong>Requisito sencillo</strong>
+                <p class="mb-0">Tu teléfono debe estar conectado al <strong>Wi-Fi del centro médico</strong> para enlazar con el servidor.</p>
+            </div>
+        </div>
+
+        <div class="descarga-seccion my-3">
+            {% if tiene_apk %}
+            <a href="{% url 'descargar_apk_binario' %}" class="btn-descargar-mobile">
+                <div class="btn-icono-mobile"><i class="fab fa-android"></i></div>
+                <div class="btn-texto-mobile text-start">
+                    <span class="btn-texto-principal">Descargar App ASIC</span>
+                    <span class="btn-texto-secundario">{{ tamano_mb }} · Para teléfonos y tablets</span>
+                </div>
+                <div class="btn-flecha-mobile"><i class="fas fa-arrow-down"></i></div>
+            </a>
+            {% else %}
+            <div class="aviso-preparacion">
+                <i class="fas fa-info-circle me-1"></i>
+                <span>El instalador estará disponible en el servidor en breve.</span>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="ventajas-mobile">
+            <div class="ventaja-item">
+                <i class="fas fa-magic text-primary"></i>
+                <span><strong>Conexión Automática</strong>: Sin configurar IPs ni puertos.</span>
+            </div>
+            <div class="ventaja-item">
+                <i class="fas fa-microphone text-success"></i>
+                <span><strong>Asistente por Voz</strong>: Búsquedas clínicas instantáneas.</span>
+            </div>
+            <div class="ventaja-item">
+                <i class="fas fa-shield-halved text-info"></i>
+                <span><strong>Segura y Cifrada</strong>: Tus datos viajan protegidos.</span>
+            </div>
+        </div>
+
+        <div class="guia-pasos-mobile text-start my-3">
+            <h6><i class="fas fa-check-circle me-1 text-success"></i> ¿Cómo instalar en tu teléfono?</h6>
+            <ol class="small ps-3 mb-0">
+                <li>Toca el botón verde <strong>"Descargar App ASIC"</strong>.</li>
+                <li>Al terminar, pulsa en la notificación para abrir el archivo.</li>
+                <li>Si tu teléfono solicita permiso, pulsa <em>"Ajustes"</em> y activa <em>"Confiar en esta fuente"</em>.</li>
+                <li>Abre la app conectado al Wi-Fi del centro y ¡listo!</li>
+            </ol>
+        </div>
+
+        {% if tiene_exe or tiene_deb %}
+        <div class="descarga-pc-box mt-3 pt-3 border-top text-start">
+            <h6 class="small fw-bold text-muted mb-2">
+                <i class="fas fa-laptop me-1 text-primary"></i> ¿Deseas descargarlo para una computadora?
+            </h6>
+            <div class="d-flex flex-column gap-2">
+                {% if tiene_exe %}
+                <a href="{% url 'descargar_conector_pc' %}?formato=exe" class="btn btn-sm btn-outline-primary d-flex align-items-center justify-content-between p-2">
+                    <span><i class="fab fa-windows me-2"></i> Conector Windows (.exe)</span>
+                    <span class="badge bg-primary text-white">{{ tamano_exe }}</span>
+                </a>
+                {% endif %}
+                {% if tiene_deb %}
+                <a href="{% url 'descargar_conector_pc' %}?formato=deb" class="btn btn-sm btn-outline-success d-flex align-items-center justify-content-between p-2">
+                    <span><i class="fab fa-linux me-2"></i> Instalador Linux / Canaima (.deb)</span>
+                    <span class="badge bg-success text-white">{{ tamano_deb }}</span>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock content %}
+
+{% block extra_js %}
+<script src="{% static 'static_templates/js/mobile/publico/descarga_app.js' %}"></script>
+{% endblock extra_js %}

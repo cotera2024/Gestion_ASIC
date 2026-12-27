@@ -1,0 +1,48 @@
+{% extends 'mobile/base/base_admin.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'static_templates/css/mobile/ajustes/panel_supervisores.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-3 animate__animated animate__fadeIn" style="max-width: 600px; padding-bottom: 90px;">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <a href="{% url 'supremo' %}" class="btn btn-sm btn-light rounded-circle shadow-sm">
+            <i class="fas fa-arrow-left"></i>
+        </a>
+        <h5 class="fw-bold text-dark m-0">Supervisores</h5>
+        <a href="{% url 'crear_supervisor' %}" class="btn btn-sm btn-primary rounded-pill px-3 shadow-sm font-weight-bold">
+            <i class="fas fa-plus"></i> Nuevo
+        </a>
+    </div>
+
+    <div class="supervisor-list">
+        {% for sup in supervisores %}
+        <div class="card mb-2 border-0 shadow-sm supervisor-item-card" style="border-radius: 16px;">
+            <div class="card-body p-3 d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center">
+                    <div class="avatar-circle me-3" style="width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #a855f7, #6b21a8); color: white; display: flex; align-items: center; justify-content: center; font-weight: bold;">
+                        {{ sup.username|slice:":1"|upper }}
+                    </div>
+                    <div>
+                        <h6 class="mb-0 fw-bold text-dark">{{ sup.first_name }} {{ sup.last_name }}</h6>
+                        <span class="text-muted small">@{{ sup.username }} {% if sup.email %}• {{ sup.email }}{% endif %}</span>
+                    </div>
+                </div>
+                <a data-post href="{% url 'eliminar_supervisor' sup.id %}"
+                   class="btn btn-sm btn-outline-danger btn-circle"
+                   data-confirm="¿Deseas eliminar al supervisor @{{ sup.username }} del sistema?">
+                    <i class="fas fa-trash-alt"></i>
+                </a>
+            </div>
+        </div>
+        {% empty %}
+        <div class="text-center py-5 bg-white rounded-4 shadow-sm">
+            <i class="fas fa-user-slash fa-2x text-muted mb-2"></i>
+            <p class="text-muted small">No hay supervisores registrados aún.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

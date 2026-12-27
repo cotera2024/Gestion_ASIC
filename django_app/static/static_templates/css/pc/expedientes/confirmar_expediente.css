@@ -1,0 +1,154 @@
+.ultra-container {
+    min-height: 80vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 50% 50%, rgba(52, 152, 219, 0.1) 0%, transparent 50%);
+    overflow: hidden;
+    position: relative;
+}
+.glass-card {
+    background: rgba(255, 255, 255, 0.7);
+border-radius: 30px;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    box-shadow: var(--shadow-sm);
+    padding: 4rem 3rem;
+    max-width: 650px;
+    width: 90%;
+    text-align: center;
+    position: relative;
+    z-index: 10;
+    animation: cardEntrance 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    transform: translateY(30px);
+    opacity: 0;
+}
+
+@keyframes cardEntrance {
+    to { transform: translateY(0); opacity: 1; }
+}
+.mega-icon-wrapper {
+    position: relative;
+    width: 220px;
+    height: 220px;
+    margin: 0 auto 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.floating-core {
+    animation: none;
+    z-index: 5;
+}
+
+@keyframes refinedFloating {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-15px) rotate(2deg); }
+}
+.orbital-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    pointer-events: none;
+}
+
+.ring-1 {
+    width: 100%; height: 100%;
+    border-top-color: #3498db;
+    border-left-color: rgba(52, 152, 219, 0.3);
+    animation: spin 6s linear infinite;
+    box-shadow: var(--shadow-sm);
+}
+
+.ring-2 {
+    width: 75%; height: 75%;
+    border-bottom-color: #2ecc71;
+    border-right-color: rgba(46, 204, 113, 0.3);
+    animation: none;
+    box-shadow: var(--shadow-sm);
+}
+
+@keyframes spin { 100% { transform: rotate(360deg); } }
+@keyframes spinReverse { 100% { transform: rotate(-360deg); } }
+.mega-svg {
+    width: 160px;
+    height: 160px;
+    filter: drop-shadow(0 10px 15px rgba(52, 152, 219, 0.4));
+}
+.paper-insert {
+    animation: none;
+}
+@keyframes insertPaper {
+    0% { transform: translateY(10px); opacity: 0.5; }
+    100% { transform: translateY(0px); opacity: 1; }
+}
+.success-pulse {
+    animation: none;
+    transform-origin: center;
+}
+@keyframes pulseGreen {
+    0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.7); }
+    70% { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+    100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(46, 204, 113, 0); }
+}
+.ultra-title {
+    font-size: 2.2rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+margin-bottom: 1rem;
+    letter-spacing: -0.5px;
+}
+
+.ultra-message {
+    font-size: 1.15rem;
+    color: #546e7a;
+    font-weight: 500;
+    margin-bottom: 3rem;
+    line-height: 1.6;
+}
+.btn-ultra {
+    padding: 14px 30px;
+    border-radius: var(--radius, 8px);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 0.85rem;
+    transition: all 0.4s cubic-bezier(0.4, 0.0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    border: none;
+}
+
+.btn-ultra-primary {
+    background: linear-gradient(135deg, #2ecc71, #27ae60);
+    color: white;
+    box-shadow: 0 10px 20px -10px rgba(46, 204, 113, 0.5);
+}
+.btn-ultra-primary::after {
+    content: '';
+    position: absolute;
+    top: -50%; right: -50%; bottom: -50%; left: -50%;
+    background: linear-gradient(to bottom, rgba(255,255,255,0) 20%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0) 80%);
+    transform: rotateZ(60deg) translate(-5em, 7.5em);
+    opacity: 0;
+    transition: all 0.5s;
+}
+.btn-ultra-primary:hover::after {
+    opacity: 1;
+    transform: rotateZ(60deg) translate(1em, -9em);
+}
+.btn-ultra-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 30px -10px rgba(46, 204, 113, 0.7);
+}
+
+.btn-ultra-secondary {
+    background: rgba(255, 255, 255, 0.5);
+    color: #546e7a;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.btn-ultra-secondary:hover {
+    background: rgba(255, 255, 255, 0.8);
+    color: #2c3e50;
+    transform: translateY(-3px);
+    box-shadow: 0 10px 20px -10px rgba(0,0,0,0.1);
+}

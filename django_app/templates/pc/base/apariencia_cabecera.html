@@ -1,0 +1,5 @@
+{% load static %}{% if apariencia.automatico or pantalla_personalizacion %}<script src="{% static 'static_templates/js/comun/apariencia_modo.js' %}"></script>
+{% endif %}{% if apariencia.personalizada or pantalla_personalizacion %}<link rel="stylesheet" href="{% static 'static_templates/css/comun/apariencia.css' %}">
+{% endif %}
+{% if not apariencia.sonido %}<script>window.ASIC_SIN_SONIDO = true;</script>
+{% endif %}

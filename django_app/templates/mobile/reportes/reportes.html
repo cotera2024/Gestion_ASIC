@@ -1,0 +1,518 @@
+{% extends 'mobile/base/base_admin.html' %}
+{% load static %}
+
+{% block extra_css %}
+{% if system_config.online != 'disabled' %}
+{% endif %}
+<link rel="stylesheet" href="{% static 'static_templates/css/mobile/reportes/reportes.css' %}">
+{% endblock %}
+
+{% block content %}
+{{ chart_labels|json_script:"chart-labels" }}
+{{ chart_data|json_script:"chart-data" }}
+{{ labels_anual|json_script:"labels-anual" }}
+{{ ingresos_anual|json_script:"ingresos-anual" }}
+{{ egresos_anual|json_script:"egresos-anual" }}
+{{ jubilados_anual|json_script:"jubilados-anual" }}
+{{ fallecidos_anual|json_script:"fallecidos-anual" }}
+{{ labels_mensual|json_script:"labels-mensual" }}
+{{ ingresos_mensual|json_script:"ingresos-mensual" }}
+{{ egresos_mensual|json_script:"egresos-mensual" }}
+{{ jubilados_mensual|json_script:"jubilados-mensual" }}
+{{ fallecidos_mensual|json_script:"fallecidos-mensual" }}
+
+<div class="rep-app-shell" id="reportesRoot">
+
+    <div class="rep-app-header">
+        <div class="rep-header-top">
+            <div class="rep-title-group">
+                <span class="rep-eyebrow">Estadísticas en Vivo</span>
+                <h1 class="rep-main-title">Centro de Reportes</h1>
+            </div>
+            <div class="rep-total-pill">
+                <i class="fas fa-users"></i>
+                <span>{{ total|default:0 }}</span>
+            </div>
+        </div>
+
+        <div class="rep-segmented-nav" role="tablist" aria-label="Secciones de reportes">
+            <button type="button" class="rep-seg-btn active" id="btnModoDetalladaMobile" onclick="setModoReporteMobile('detallada')">
+                <i class="fas fa-layer-group"></i>
+                <span>Todo</span>
+            </button>
+            <button type="button" class="rep-seg-btn" id="btnModoResumenMobile" onclick="setModoReporteMobile('resumen')">
+                <i class="fas fa-th-large"></i>
+                <span>KPIs</span>
+            </button>
+            <button type="button" class="rep-seg-btn" id="btnModoGraficosMobile" onclick="setModoReporteMobile('graficos')">
+                <i class="fas fa-chart-pie"></i>
+                <span>Gráficos</span>
+            </button>
+            <button type="button" class="rep-seg-btn" id="btnModoExploradorMobile" onclick="setModoReporteMobile('explorador')">
+                <i class="fas fa-compass"></i>
+                <span>Desglose</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="rep-app-body">
+
+        <section class="rep-section" id="repSecResumen" data-rep-section="resumen">
+
+            <div class="rep-hero-card">
+                <div class="rep-hero-left">
+                    <span class="rep-hero-label">Fuerza Laboral Registrada</span>
+                    <div class="rep-hero-value">{{ total|default:0 }}</div>
+                    <span class="rep-hero-sub">
+                        <i class="fas fa-check-circle mr-1"></i> {{ activos|default:0 }} activos ({{ p_activos.txt|default:"0.0" }}%)
+                    </span>
+                </div>
+                <div class="rep-hero-icon">
+                    <i class="fas fa-hospital-user"></i>
+                </div>
+            </div>
+
+            <div class="rep-section-header">
+                <h2 class="rep-section-title">Estatus de Personal</h2>
+                <span class="rep-section-hint">Distribución por género y condición</span>
+            </div>
+
+            <div class="rep-kpi-grid">
+
+                <div class="rep-kpi-card kpi-emerald">
+                    <div class="rep-kpi-top">
+                        <span class="rep-kpi-icon"><i class="fas fa-user-check"></i></span>
+                        <span class="rep-kpi-pct">{{ p_activos.txt|default:"0" }}%</span>
+                    </div>
+                    <div class="rep-kpi-num">{{ activos|default:0 }}</div>
+                    <div class="rep-kpi-name">Personal Activo</div>
+                    <div class="rep-kpi-bar"><div class="rep-kpi-fill" style="width: {{ p_activos.css|default:0 }}%;"></div></div>
+                    <div class="rep-kpi-meta">
+                        <span><i class="fas fa-mars text-primary"></i> {{ activos_m|default:0 }}</span>
+                        <span><i class="fas fa-venus text-danger"></i> {{ activos_f|default:0 }}</span>
+                    </div>
+                </div>
+
+                <div class="rep-kpi-card kpi-indigo">
+                    <div class="rep-kpi-top">
+                        <span class="rep-kpi-icon"><i class="fas fa-file-signature"></i></span>
+                        <span class="rep-kpi-pct">{{ p_fijos.txt|default:"0" }}% Fijos</span>
+                    </div>
+                    <div class="rep-kpi-dual">
+                        <div><strong>{{ total_fijos|default:0 }}</strong> <small>Fijos</small></div>
+                        <span class="rep-dual-sep">|</span>
+                        <div><strong>{{ total_contr|default:0 }}</strong> <small>Contr.</small></div>
+                    </div>
+                    <div class="rep-kpi-name">Vinculación Laboral</div>
+                    <div class="rep-kpi-bar">
+                        <div class="rep-kpi-fill" style="width: {{ p_fijos.css|default:0 }}%;"></div>
+                    </div>
+                    <div class="rep-kpi-meta">
+                        <span>Fijos: {{ p_fijos.txt|default:0 }}%</span>
+                        <span>Contr: {{ p_contr.txt|default:0 }}%</span>
+                    </div>
+                </div>
+
+                <div class="rep-kpi-card kpi-amber">
+                    <div class="rep-kpi-top">
+                        <span class="rep-kpi-icon"><i class="fas fa-procedures"></i></span>
+                        <span class="rep-kpi-pct">{{ p_reposo.txt|default:"0" }}%</span>
+                    </div>
+                    <div class="rep-kpi-num">{{ reposo|default:0 }}</div>
+                    <div class="rep-kpi-name">En Reposo</div>
+                    <div class="rep-kpi-bar"><div class="rep-kpi-fill" style="width: {{ p_reposo.css|default:0 }}%;"></div></div>
+                    <div class="rep-kpi-meta">
+                        <span><i class="fas fa-mars text-primary"></i> {{ reposo_m|default:0 }}</span>
+                        <span><i class="fas fa-venus text-danger"></i> {{ reposo_f|default:0 }}</span>
+                    </div>
+                </div>
+
+                <div class="rep-kpi-card kpi-cyan">
+                    <div class="rep-kpi-top">
+                        <span class="rep-kpi-icon"><i class="fas fa-wheelchair"></i></span>
+                        <span class="rep-kpi-pct">{{ p_incapacitados.txt|default:"0" }}%</span>
+                    </div>
+                    <div class="rep-kpi-num">{{ incapacitados|default:0 }}</div>
+                    <div class="rep-kpi-name">Incapacitados</div>
+                    <div class="rep-kpi-bar"><div class="rep-kpi-fill" style="width: {{ p_incapacitados.css|default:0 }}%;"></div></div>
+                    <div class="rep-kpi-meta">
+                        <span><i class="fas fa-mars text-primary"></i> {{ incap_m|default:0 }}</span>
+                        <span><i class="fas fa-venus text-danger"></i> {{ incap_f|default:0 }}</span>
+                    </div>
+                </div>
+
+                <div class="rep-kpi-card kpi-blue">
+                    <div class="rep-kpi-top">
+                        <span class="rep-kpi-icon"><i class="fas fa-award"></i></span>
+                        <span class="rep-kpi-pct">{{ p_jubilados.txt|default:"0" }}%</span>
+                    </div>
+                    <div class="rep-kpi-num">{{ jubilados|default:0 }}</div>
+                    <div class="rep-kpi-name">Jubilados</div>
+                    <div class="rep-kpi-bar"><div class="rep-kpi-fill" style="width: {{ p_jubilados.css|default:0 }}%;"></div></div>
+                    <div class="rep-kpi-meta">
+                        <span><i class="fas fa-mars text-primary"></i> {{ jubilados_m|default:0 }}</span>
+                        <span><i class="fas fa-venus text-danger"></i> {{ jubilados_f|default:0 }}</span>
+                    </div>
+                </div>
+
+                <div class="rep-kpi-card kpi-orange">
+                    <div class="rep-kpi-top">
+                        <span class="rep-kpi-icon"><i class="fas fa-user-lock"></i></span>
+                        <span class="rep-kpi-pct">{{ p_suspendidos.txt|default:"0" }}%</span>
+                    </div>
+                    <div class="rep-kpi-num">{{ suspendidos|default:0 }}</div>
+                    <div class="rep-kpi-name">Suspendidos</div>
+                    <div class="rep-kpi-bar"><div class="rep-kpi-fill" style="width: {{ p_suspendidos.css|default:0 }}%;"></div></div>
+                    <div class="rep-kpi-meta">
+                        <span><i class="fas fa-mars text-primary"></i> {{ susp_m|default:0 }}</span>
+                        <span><i class="fas fa-venus text-danger"></i> {{ susp_f|default:0 }}</span>
+                    </div>
+                </div>
+
+                <div class="rep-kpi-card kpi-rose">
+                    <div class="rep-kpi-top">
+                        <span class="rep-kpi-icon"><i class="fas fa-user-minus"></i></span>
+                        <span class="rep-kpi-pct">{{ p_egresados.txt|default:"0" }}%</span>
+                    </div>
+                    <div class="rep-kpi-num">{{ egresados|default:0 }}</div>
+                    <div class="rep-kpi-name">Egresados</div>
+                    <div class="rep-kpi-bar"><div class="rep-kpi-fill" style="width: {{ p_egresados.css|default:0 }}%;"></div></div>
+                    <div class="rep-kpi-meta">
+                        <span><i class="fas fa-mars text-primary"></i> {{ egresados_m|default:0 }}</span>
+                        <span><i class="fas fa-venus text-danger"></i> {{ egresados_f|default:0 }}</span>
+                    </div>
+                </div>
+
+                <div class="rep-kpi-card kpi-slate">
+                    <div class="rep-kpi-top">
+                        <span class="rep-kpi-icon"><i class="fas fa-cross"></i></span>
+                        <span class="rep-kpi-pct">{{ p_fallecidos.txt|default:"0" }}%</span>
+                    </div>
+                    <div class="rep-kpi-num">{{ fallecidos|default:0 }}</div>
+                    <div class="rep-kpi-name">Fallecidos</div>
+                    <div class="rep-kpi-bar"><div class="rep-kpi-fill" style="width: {{ p_fallecidos.css|default:0 }}%;"></div></div>
+                    <div class="rep-kpi-meta">
+                        <span><i class="fas fa-mars text-primary"></i> {{ fallecidos_m|default:0 }}</span>
+                        <span><i class="fas fa-venus text-danger"></i> {{ fallecidos_f|default:0 }}</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="rep-section" id="seccion-dependencias-mobile" data-rep-section="graficos">
+
+            <div class="rep-app-card mb-3">
+                <div class="rep-card-head">
+                    <div>
+                        <span class="rep-card-kicker">Estructura Nominal</span>
+                        <h3 class="rep-card-title">Clasificación RRHH</h3>
+                    </div>
+                    <span class="rep-badge-soft"><i class="fas fa-sitemap mr-1"></i>Activos</span>
+                </div>
+
+                <div class="rep-rrhh-list">
+                    <div class="rep-rrhh-item">
+                        <div class="rep-rrhh-row">
+                            <span class="rep-rrhh-label">
+                                <span class="rep-dot bg-danger"></span> Personal Obrero
+                            </span>
+                            <span class="rep-rrhh-val">{{ t_obreros|default:0 }} <small>({{ p_obreros.txt|default:"0" }}%)</small></span>
+                        </div>
+                        <div class="rep-rrhh-submeta">
+                            <span><i class="fas fa-mars text-primary"></i> {{ obr_stats.m|default:0 }} · <i class="fas fa-venus text-danger"></i> {{ obr_stats.f|default:0 }}</span>
+                            <span>Fijos: {{ obr_stats.fijos|default:0 }} · Contr: {{ obr_stats.contr|default:0 }}</span>
+                        </div>
+                        <div class="rep-progress-track">
+                            <div class="rep-progress-bar bg-danger" style="width: {{ p_obreros.css|default:0 }}%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="rep-rrhh-item">
+                        <div class="rep-rrhh-row">
+                            <span class="rep-rrhh-label">
+                                <span class="rep-dot bg-warning"></span> Personal Empleado
+                            </span>
+                            <span class="rep-rrhh-val">{{ t_empleados|default:0 }} <small>({{ p_empleados.txt|default:"0" }}%)</small></span>
+                        </div>
+                        <div class="rep-rrhh-submeta">
+                            <span><i class="fas fa-mars text-primary"></i> {{ emp_stats.m|default:0 }} · <i class="fas fa-venus text-danger"></i> {{ emp_stats.f|default:0 }}</span>
+                            <span>Fijos: {{ emp_stats.fijos|default:0 }} · Contr: {{ emp_stats.contr|default:0 }}</span>
+                        </div>
+                        <div class="rep-progress-track">
+                            <div class="rep-progress-bar bg-warning" style="width: {{ p_empleados.css|default:0 }}%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="rep-rrhh-item mb-0">
+                        <div class="rep-rrhh-row">
+                            <span class="rep-rrhh-label">
+                                <span class="rep-dot bg-info"></span> Alto Nivel / Dirección
+                            </span>
+                            <span class="rep-rrhh-val">{{ t_alto|default:0 }} <small>({{ p_alto.txt|default:"0" }}%)</small></span>
+                        </div>
+                        <div class="rep-rrhh-submeta">
+                            <span><i class="fas fa-mars text-primary"></i> {{ alto_stats.m|default:0 }} · <i class="fas fa-venus text-danger"></i> {{ alto_stats.f|default:0 }}</span>
+                            <span>Fijos: {{ alto_stats.fijos|default:0 }} · Contr: {{ alto_stats.contr|default:0 }}</span>
+                        </div>
+                        <div class="rep-progress-track">
+                            <div class="rep-progress-bar bg-info" style="width: {{ p_alto.css|default:0 }}%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="rep-app-card mb-3">
+                <div class="rep-card-head">
+                    <div>
+                        <span class="rep-card-kicker">Distribución Institucional</span>
+                        <h3 class="rep-card-title">Personal por Dependencia</h3>
+                    </div>
+                    <span class="rep-badge-soft"><i class="fas fa-chart-pie mr-1"></i>Interactivo</span>
+                </div>
+
+                <div class="rep-chart-box">
+                    <canvas id="myPieChart"></canvas>
+                </div>
+            </div>
+
+            <div class="rep-app-card">
+                <div class="rep-card-head card-header-modern bg-light d-flex justify-content-between align-items-center p-0 border-0 bg-transparent">
+                    <div>
+                        <span class="rep-card-kicker">Balance Temporal</span>
+                        <h3 class="rep-card-title">Evolución de Personal</h3>
+                    </div>
+                    <div class="btn-group btn-group-sm" role="group">
+                        <button type="button" class="btn btn-outline-primary active" id="btnAnual">Anual</button>
+                        <button type="button" class="btn btn-outline-primary" id="btnMensual">Mensual</button>
+                    </div>
+                </div>
+                <div id="historical-chart" style="min-height: 290px; width: 100%; overflow: hidden;"></div>
+            </div>
+        </section>
+
+        <section class="rep-section" id="repSecExplorador" data-rep-section="explorador">
+
+            <div class="rep-section-header">
+                <h2 class="rep-section-title">Explorador Institucional</h2>
+                <span class="rep-section-hint">Deslice para cambiar categoría</span>
+            </div>
+
+            <div class="rep-Variable-pills" role="tablist">
+                <button type="button" class="rep-pill-tab active" data-rep-target="pane-cargos" onclick="activarSubTabExplorador('pane-cargos', this)">
+                    <i class="fas fa-id-badge"></i>
+                    <span>Cargos</span>
+                </button>
+                <button type="button" class="rep-pill-tab" data-rep-target="pane-grados" onclick="activarSubTabExplorador('pane-grados', this)">
+                    <i class="fas fa-graduation-cap"></i>
+                    <span>Grados</span>
+                </button>
+                <button type="button" class="rep-pill-tab" data-rep-target="pane-funciones" onclick="activarSubTabExplorador('pane-funciones', this)">
+                    <i class="fas fa-stethoscope"></i>
+                    <span>Funciones</span>
+                </button>
+                <button type="button" class="rep-pill-tab" data-rep-target="pane-ubicaciones" onclick="activarSubTabExplorador('pane-ubicaciones', this)">
+                    <i class="fas fa-building"></i>
+                    <span>Ubicaciones</span>
+                </button>
+                <button type="button" class="rep-pill-tab" data-rep-target="pane-centros" onclick="activarSubTabExplorador('pane-centros', this)">
+                    <i class="fas fa-vote-yea"></i>
+                    <span>Electoral</span>
+                </button>
+                <button type="button" class="rep-pill-tab" data-rep-target="pane-direcciones" onclick="activarSubTabExplorador('pane-direcciones', this)">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>Domicilios</span>
+                </button>
+                <button type="button" class="rep-pill-tab" data-rep-target="pane-historico" onclick="activarSubTabExplorador('pane-historico', this)">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Histórico</span>
+                </button>
+            </div>
+
+            <div class="rep-app-card rep-explorer-card" id="card-detalles-uni">
+
+                <div class="rep-explorer-pane active" id="pane-cargos">
+                    <div class="rep-pane-toolbar">
+                        <div class="rep-pane-info">
+                            <h4 class="rep-pane-title">Distribución por Cargos</h4>
+                            <span class="rep-pane-sub">Nómina activa por denominación</span>
+                        </div>
+                    </div>
+                    <div class="rep-search-box">
+                        <i class="fas fa-search rep-search-icon"></i>
+                        <input type="text" class="rep-search-input rep-local-filter" data-container="container-cargos" placeholder="Filtrar cargo visible...">
+                    </div>
+                    <div id="container-cargos" class="infinite-scroll-container mobile-scroll-box"></div>
+                </div>
+
+                <div class="rep-explorer-pane" id="pane-grados">
+                    <div class="rep-pane-toolbar">
+                        <div class="rep-pane-info">
+                            <h4 class="rep-pane-title">Grados de Instrucción</h4>
+                            <span class="rep-pane-sub">Nivel académico del personal</span>
+                        </div>
+                    </div>
+                    <div class="rep-search-box">
+                        <i class="fas fa-search rep-search-icon"></i>
+                        <input type="text" class="rep-search-input rep-local-filter" data-container="container-grados" placeholder="Filtrar grado académico...">
+                    </div>
+                    <div id="container-grados" class="infinite-scroll-container mobile-scroll-box"></div>
+                </div>
+
+                <div class="rep-explorer-pane" id="pane-funciones">
+                    <div class="rep-pane-toolbar">
+                        <div class="rep-pane-info">
+                            <h4 class="rep-pane-title">Funciones Laborales</h4>
+                            <span class="rep-pane-sub">Roles operativos desempeñados</span>
+                        </div>
+                    </div>
+                    <div class="rep-search-box">
+                        <i class="fas fa-search rep-search-icon"></i>
+                        <input type="text" class="rep-search-input rep-local-filter" data-container="container-funciones" placeholder="Filtrar función operativa...">
+                    </div>
+                    <div id="container-funciones" class="infinite-scroll-container mobile-scroll-box"></div>
+                </div>
+
+                <div class="rep-explorer-pane" id="pane-ubicaciones">
+                    <div class="rep-pane-toolbar">
+                        <div class="rep-pane-info">
+                            <h4 class="rep-pane-title">Ubicaciones Físicas</h4>
+                            <span class="rep-pane-sub">Departamentos y áreas del ASIC</span>
+                        </div>
+                    </div>
+                    <div class="rep-search-box">
+                        <i class="fas fa-search rep-search-icon"></i>
+                        <input type="text" class="rep-search-input rep-local-filter" data-container="container-ubicaciones" placeholder="Filtrar departamento o área...">
+                    </div>
+                    <div id="container-ubicaciones" class="infinite-scroll-container mobile-scroll-box"></div>
+                </div>
+
+                <div class="rep-explorer-pane" id="pane-centros">
+                    <div class="rep-pane-toolbar">
+                        <div class="rep-pane-info">
+                            <h4 class="rep-pane-title">Centros Electorales</h4>
+                            <span class="rep-pane-sub">Agrupación por centro de votación</span>
+                        </div>
+                    </div>
+                    <div class="rep-search-box">
+                        <i class="fas fa-search rep-search-icon"></i>
+                        <input type="text" class="rep-search-input rep-local-filter" data-container="container-centros" placeholder="Filtrar centro electoral...">
+                    </div>
+                    <div id="container-centros" class="infinite-scroll-container mobile-scroll-box"></div>
+                </div>
+
+                <div class="rep-explorer-pane" id="pane-direcciones">
+                    <div class="rep-pane-toolbar">
+                        <div class="rep-pane-info">
+                            <h4 class="rep-pane-title">Direcciones de Domicilio</h4>
+                            <span class="rep-pane-sub">Zonas residenciales registradas</span>
+                        </div>
+                    </div>
+                    <div class="rep-search-box">
+                        <i class="fas fa-search rep-search-icon"></i>
+                        <input type="text" class="rep-search-input rep-local-filter" data-container="container-direcciones" placeholder="Filtrar dirección o sector...">
+                    </div>
+                    <div id="container-direcciones" class="infinite-scroll-container mobile-scroll-box"></div>
+                </div>
+
+                <div class="rep-explorer-pane" id="pane-historico">
+                    <div class="rep-pane-toolbar">
+                        <div class="rep-pane-info">
+                            <h4 class="rep-pane-title">Registro Histórico Anual</h4>
+                            <span class="rep-pane-sub">Movimientos de personal por año</span>
+                        </div>
+                    </div>
+
+                    <div class="rep-sub-segmented mb-3" id="pills-anios-tab" role="tablist">
+                        <button type="button" class="rep-sub-btn active" data-hist-pane="pills-ingresos" onclick="activarHistTab('pills-ingresos', this)">
+                            <i class="fas fa-user-plus text-primary"></i>
+                            <span>Ingresos</span>
+                        </button>
+                        <button type="button" class="rep-sub-btn" data-hist-pane="pills-egresos" onclick="activarHistTab('pills-egresos', this)">
+                            <i class="fas fa-user-slash text-danger"></i>
+                            <span>Egresos</span>
+                        </button>
+                        <button type="button" class="rep-sub-btn" data-hist-pane="pills-jubilaciones" onclick="activarHistTab('pills-jubilaciones', this)">
+                            <i class="fas fa-award text-info"></i>
+                            <span>Jubilados</span>
+                        </button>
+                    </div>
+
+                    <div id="pills-anios-tabContent">
+                        <div class="rep-hist-subpane active" id="pills-ingresos">
+                            <div id="container-anios-ing" class="infinite-scroll-container mobile-scroll-box"></div>
+                        </div>
+
+                        <div class="rep-hist-subpane" id="pills-egresos">
+                            <div id="container-anios-egr" class="infinite-scroll-container mobile-scroll-box"></div>
+                        </div>
+
+                        <div class="rep-hist-subpane" id="pills-jubilaciones">
+                            <div id="container-anios-jub" class="infinite-scroll-container mobile-scroll-box"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            {% if system_config.online != 'disabled' %}
+
+            <div class="rep-app-card mt-3" id="card-ubicaciones">
+                <div class="rep-card-head">
+                    <div>
+                        <span class="rep-card-kicker">Geolocalización</span>
+                        <h3 class="rep-card-title">Mapa de Ubicaciones</h3>
+                    </div>
+                    <span class="rep-badge-soft"><i class="fas fa-map-marked-alt mr-1"></i>Interactivo</span>
+                </div>
+                <div id="inlineMap" class="rep-mobile-map"></div>
+            </div>
+            {% endif %}
+
+        </section>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'vendor/chart.js/Chart.min.js' %}"></script>
+<script src="{% static 'vendor/apexcharts/apexcharts.min.js' %}"></script>
+{% if system_config.online != 'disabled' %}
+<script>
+window.ASIC_LIBRERIAS = Object.assign(window.ASIC_LIBRERIAS || {}, {
+    leaflet: "{% static 'vendor/leaflet/leaflet.js' %}",
+    leaflet_css: "{% static 'vendor/leaflet/leaflet.css' %}"
+});
+</script>
+<script src="{% static 'static_templates/js/comun/cargar_libreria.js' %}"></script>
+{% endif %}
+<script>
+    window.depData = {
+        0: {
+            obreros: {{ info_fmba.obreros|default:0 }},
+            empleados: {{ info_fmba.empleados|default:0 }},
+            alto_nivel: {{ info_fmba.alto_nivel|default:0 }},
+            fijos: {{ info_fmba.fijos|default:0 }},
+            contratados: {{ info_fmba.contratados|default:0 }}
+        },
+        1: {
+            obreros: {{ info_gob.obreros|default:0 }},
+            empleados: {{ info_gob.empleados|default:0 }},
+            alto_nivel: {{ info_gob.alto_nivel|default:0 }},
+            fijos: {{ info_gob.fijos|default:0 }},
+            contratados: {{ info_gob.contratados|default:0 }}
+        },
+        2: {
+            obreros: {{ info_drsg.obreros|default:0 }},
+            empleados: {{ info_drsg.empleados|default:0 }},
+            alto_nivel: {{ info_drsg.alto_nivel|default:0 }},
+            fijos: {{ info_drsg.fijos|default:0 }},
+            contratados: {{ info_drsg.contratados|default:0 }}
+        }
+    };
+    window.NOMINATIM_USER_AGENT = "{{ nominatim_user_agent|escapejs|default:'SistemaASIC/1.0 (soporte@localhost)' }}";
+    window.DEFAULT_COUNTRY = "{{ default_country|escapejs|default:'Venezuela' }}";
+    window.ONLINE_MODE_ENABLED = {% if system_config.online != 'disabled' %}true{% else %}false{% endif %};
+</script>
+<script src="{% static 'static_templates/js/mobile/reportes/reportes.js' %}"></script>
+{% endblock %}

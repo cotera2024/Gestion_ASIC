@@ -1,0 +1,5 @@
+.fade-up, .fade-up.delay-1, .fade-up.delay-2, .fade-up.delay-3 {
+        opacity: 1;
+        transform: none;
+        animation: none !important;
+    }

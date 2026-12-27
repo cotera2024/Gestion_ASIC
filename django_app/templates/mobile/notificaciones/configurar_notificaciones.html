@@ -1,0 +1,188 @@
+{% extends 'mobile/base/base_admin.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'static_templates/css/mobile/notificaciones/configurar_notificaciones.css' %}">
+
+<div class="settings-frame">
+    <div class="settings-header">
+        <a href="{% url 'notificaciones' %}" class="enlace-tactil" style="color:var(--accent-blue); font-size:22px;"><i class="fas fa-chevron-left"></i></a>
+        <h1>Configuración</h1>
+    </div>
+
+    {% if form.errors %}
+    <div class="error-summary-box">
+        <strong><i class="fas fa-exclamation-triangle"></i> Verifique los campos:</strong>
+        <ul>
+            {% for field in form %}
+                {% for error in field.errors %}
+                    <li><strong>{{ field.label|default:field.name }}:</strong> {{ error }}</li>
+                {% endfor %}
+            {% endfor %}
+            {% for error in form.non_field_errors %}
+                <li>{{ error }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="settings-section-title">Jubilación</div>
+        <div class="settings-group">
+            <div class="setting-row">
+                <div class="setting-label">
+                    <div class="row-icon icon-jub"><i class="fas fa-user-clock"></i></div>
+                    Notificaciones
+                </div>
+                <label class="ios-toggle">
+                    {{ form.jubilacion_activado }}
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <div class="setting-row">
+                <div class="setting-label">Verificar cada</div>
+                <div class="input-wrapper" style="width: 110px;">
+                    {{ form.jubilacion_cada_dias }}
+                    <span class="unit-label">días</span>
+                </div>
+            </div>
+            {% if form.jubilacion_cada_dias.errors %}
+                <div class="mobile-field-error"><i class="fas fa-times-circle"></i> {{ form.jubilacion_cada_dias.errors.0 }}</div>
+            {% endif %}
+            <div class="setting-row">
+                <div class="setting-label">
+                    <div class="row-icon" style="background:#00d2ff;"><i class="fas fa-hourglass-half"></i></div>
+                    Alerta Previa
+                </div>
+                <label class="ios-toggle">
+                    {{ form.jubilacion_previa_activada }}
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <div class="setting-row">
+                <div class="setting-label">Anticipación</div>
+                <div class="input-wrapper" style="width: auto; max-width: 180px;">
+                    {{ form.jubilacion_anticipacion_meses }}
+                </div>
+            </div>
+            {% if form.jubilacion_anticipacion_meses.errors %}
+                <div class="mobile-field-error"><i class="fas fa-times-circle"></i> {{ form.jubilacion_anticipacion_meses.errors.0 }}</div>
+            {% endif %}
+            <div class="setting-helper">
+                <i class="fas fa-info-circle"></i>
+                <span>Avisa con los meses elegidos para tramitar cotizaciones del IVSS antes de la edad de jubilación.</span>
+            </div>
+        </div>
+
+        <div class="settings-section-title">Reposos</div>
+        <div class="settings-group">
+            <div class="setting-row">
+                <div class="setting-label">
+                    <div class="row-icon icon-rep"><i class="fas fa-procedures"></i></div>
+                    Notificaciones
+                </div>
+                <label class="ios-toggle">
+                    {{ form.reposo_activado }}
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <div class="setting-row">
+                <div class="setting-label">Verificar cada</div>
+                <div class="input-wrapper" style="width: 110px;">
+                    {{ form.reposo_cada_dias }}
+                    <span class="unit-label">días</span>
+                </div>
+            </div>
+            {% if form.reposo_cada_dias.errors %}
+                <div class="mobile-field-error"><i class="fas fa-times-circle"></i> {{ form.reposo_cada_dias.errors.0 }}</div>
+            {% endif %}
+            <div class="setting-helper">
+                <i class="fas fa-info-circle"></i>
+                <span>Alerta automáticamente si un trabajador supera 30 días continuos en reposo.</span>
+            </div>
+        </div>
+
+        <div class="settings-section-title">Suspendidos</div>
+        <div class="settings-group">
+            <div class="setting-row">
+                <div class="setting-label">
+                    <div class="row-icon icon-sus"><i class="fas fa-user-slash"></i></div>
+                    Notificaciones
+                </div>
+                <label class="ios-toggle">
+                    {{ form.suspendidos_activado }}
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <div class="setting-row">
+                <div class="setting-label">Verificar cada</div>
+                <div class="input-wrapper" style="width: 110px;">
+                    {{ form.suspendidos_cada_dias }}
+                    <span class="unit-label">días</span>
+                </div>
+            </div>
+            {% if form.suspendidos_cada_dias.errors %}
+                <div class="mobile-field-error"><i class="fas fa-times-circle"></i> {{ form.suspendidos_cada_dias.errors.0 }}</div>
+            {% endif %}
+        </div>
+
+        <div class="settings-section-title">Cumpleaños</div>
+        <div class="settings-group">
+            <div class="setting-row">
+                <div class="setting-label">
+                    <div class="row-icon icon-bday"><i class="fas fa-birthday-cake"></i></div>
+                    Notificaciones
+                </div>
+                <label class="ios-toggle">
+                    {{ form.cumpleanos_activado }}
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+
+        <div class="settings-section-title">Respaldos del Sistema</div>
+        <div class="settings-group">
+            <div class="setting-row">
+                <div class="setting-label">
+                    <div class="row-icon icon-backup"><i class="fas fa-shield-alt"></i></div>
+                    Alertas de Respaldos
+                </div>
+                <label class="ios-toggle">
+                    {{ form.backup_notificaciones_activado }}
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <div class="setting-helper">
+                <i class="fas fa-info-circle"></i>
+                <span>Supervisa respaldos locales/remotos y avisa tras una semana sin copias registradas.</span>
+            </div>
+        </div>
+
+        <div class="settings-section-title">Seguridad e Incidentes</div>
+        <div class="settings-group">
+            <div class="setting-row">
+                <div class="setting-label">
+                    <div class="row-icon icon-seguridad" style="background: rgba(239, 68, 68, 0.2); color: #ef4444;"><i class="fas fa-user-shield"></i></div>
+                    Alertas de Seguridad
+                </div>
+                <label class="ios-toggle">
+                    {{ form.seguridad_notificaciones_activado }}
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <div class="setting-helper">
+                <i class="fas fa-info-circle"></i>
+                <span>Avisa sobre bloqueos por intentos fallidos, accesos no autorizados y fallas de correo.</span>
+            </div>
+        </div>
+
+        <div class="save-container">
+            <button type="submit" class="btn-save">
+                <i class="fas fa-save mr-1"></i> Aplicar Cambios
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

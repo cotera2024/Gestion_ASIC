@@ -1,0 +1,46 @@
+{% extends 'mobile/base/base_publica.html' %}
+{% load static %}
+
+{% block content %}
+
+<div class="success-wrapper">
+
+    <div class="particles">
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+    </div>
+
+    <div class="glass-card-success">
+
+        <div class="holo-container">
+            <div class="holo-ring"></div>
+            <div class="holo-ring inner"></div>
+            <i class="fas fa-check icon-check"></i>
+        </div>
+
+        <h1 class="success-title">Mensaje<br>enviado</h1>
+        <p class="success-subtitle">Gracias por tus comentarios.</p>
+
+        <div class="redirect-box">
+            <p class="redirect-text">Volviendo al inicio...</p>
+            <div class="cyber-progress-container">
+                <div class="cyber-progress-bar"></div>
+            </div>
+            <div class="counter-text"><span id="countdown">3</span>s</div>
+        </div>
+
+        <button onclick="window.location.href='{% url 'home' %}'" class="btn-return">
+            Volver
+        </button>
+    </div>
+
+</div>
+
+<script>
+    window.ASIC_DATOS = Object.assign(window.ASIC_DATOS || {}, { url_home: "{% url 'home' %}" });
+</script>
+<script src="{% static 'static_templates/js/mobile/publico/contacto_enviado.js' %}"></script>
+
+<link rel="stylesheet" href="{% static 'static_templates/css/mobile/publico/contacto_enviado.css' %}">
+
+{% endblock content %}

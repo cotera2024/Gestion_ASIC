@@ -1,0 +1,330 @@
+{% extends "mobile/base/base_admin.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'static_templates/css/mobile/personal/registrar_trabajador.css' %}">
+{% endblock extra_css %}
+
+{% block content %}
+<div class="reg-app-shell">
+
+  <div class="reg-app-header">
+    <div class="reg-header-left">
+      <span class="reg-eyebrow">Talento Humano</span>
+      <h1 class="reg-title">{% if trabajador %}Editar Personal{% else %}Nuevo Ingreso{% endif %}</h1>
+    </div>
+    <button type="button" class="reg-back-btn" onclick="if (document.referrer) { window.history.back(); } else { window.location.href='{% url 'listar_trabajadores' %}'; }">
+      <i class="fas fa-chevron-left"></i>
+      <span>Volver</span>
+    </button>
+  </div>
+
+  <form method="post" id="trabajadorForm" class="reg-form-body" novalidate>
+    {% csrf_token %}
+
+    <div class="reg-group-card">
+      <div class="reg-group-head">
+        <span class="reg-group-icon bg-blue-soft"><i class="fas fa-id-card"></i></span>
+        <div>
+          <h2 class="reg-group-title">Identificación Personal</h2>
+          <span class="reg-group-sub">Datos básicos y documento de identidad</span>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group col-6">
+          <label>Nombres *</label>
+          {{ form.nombres }}
+          <div id="error_nombres" class="text-danger small mt-1" style="display:none;"></div>
+          {% if form.nombres.errors %}<div class="text-danger small mt-1">{{ form.nombres.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="form-group col-6">
+          <label>Apellidos *</label>
+          {{ form.apellidos }}
+          <div id="error_apellidos" class="text-danger small mt-1" style="display:none;"></div>
+          {% if form.apellidos.errors %}<div class="text-danger small mt-1">{{ form.apellidos.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group col-6">
+          <label>Cédula *</label>
+          {{ form.cedula }}
+          <div id="error_cedula" class="text-danger small mt-1" style="display:none;"></div>
+          {% if form.cedula.errors %}<div class="text-danger small mt-1">{{ form.cedula.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="form-group col-6">
+          <label>Sexo *</label>
+          <div class="d-flex align-items-center">
+            {{ form.sexo }}
+            <span id="sexo_icon" class="icon-status ml-2"></span>
+          </div>
+          {% if form.sexo.errors %}<div class="text-danger small mt-1">{{ form.sexo.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group col-6 mb-0">
+          <label>Código Nómina</label>
+          {{ form.codigo }}
+          <div id="error_codigo" class="text-danger small mt-1" style="display:none;"></div>
+          {% if form.codigo.errors %}<div class="text-danger small mt-1">{{ form.codigo.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="form-group col-6 mb-0">
+          <label>Estatus *</label>
+          <div class="d-flex align-items-center">
+            {{ form.estatus }}
+            <span id="estatus_icon" class="icon-status ml-2"></span>
+          </div>
+          {% if form.estatus.errors %}<div class="text-danger small mt-1">{{ form.estatus.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+
+      <div class="form-group mt-3 mb-0" id="grupo_motivo_egreso" style="display: none;">
+        <label>Motivo de Cambio de Estatus</label>
+        {{ form.motivo_egreso }}
+        <div id="error_motivo_egreso" class="text-danger small mt-1" style="display:none;"></div>
+        {% if form.motivo_egreso.errors %}<div class="text-danger small mt-1">{{ form.motivo_egreso.errors.0 }}</div>{% endif %}
+      </div>
+    </div>
+
+    <div class="reg-group-card">
+      <div class="reg-group-head">
+        <span class="reg-group-icon bg-emerald-soft"><i class="fas fa-calendar-check"></i></span>
+        <div>
+          <h2 class="reg-group-title">Fechas y Antigüedad</h2>
+          <span class="reg-group-sub">Cálculo automático de edad y años de servicio</span>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group col-7">
+          <label>Fecha de Nacimiento *</label>
+          {{ form.fecha_nacimiento }}
+          <div id="error_fecha_nacimiento" class="text-danger small mt-1" style="display:none;"></div>
+          {% if form.fecha_nacimiento.errors %}<div class="text-danger small mt-1">{{ form.fecha_nacimiento.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="form-group col-5">
+          <label>Edad</label>
+          {{ form.edad }}
+          <input type="text" id="edad_mostrar" class="form-control readonly-calc" readonly placeholder="--" value="{{ form.edad.value|default:'' }}">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group col-7 mb-0">
+          <label>Fecha de Ingreso *</label>
+          {{ form.fecha_ingreso }}
+          <div id="error_fecha_ingreso" class="text-danger small mt-1" style="display:none;"></div>
+          {% if form.fecha_ingreso.errors %}<div class="text-danger small mt-1">{{ form.fecha_ingreso.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="form-group col-5 mb-0">
+          <label>Servicio (Años)</label>
+          {{ form.años_servicio }}
+          <input type="text" id="anos_mostrar" class="form-control readonly-calc" readonly placeholder="--" value="{{ form.años_servicio.value|default:'' }}">
+        </div>
+      </div>
+    </div>
+
+    <div class="reg-group-card">
+      <div class="reg-group-head">
+        <span class="reg-group-icon bg-purple-soft"><i class="fas fa-user-tie"></i></span>
+        <div>
+          <h2 class="reg-group-title">Perfil Profesional</h2>
+          <span class="reg-group-sub">Nivel académico, cargo nominal y dependencia</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Grado de Instrucción *</label>
+        {{ form.grado_instruccion }}
+        <div id="error_grado_instruccion" class="text-danger small mt-1" style="display:none;"></div>
+        {% if form.grado_instruccion.errors %}<div class="text-danger small mt-1">{{ form.grado_instruccion.errors.0 }}</div>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label>Cargo *</label>
+        <select name="cargo" id="id_cargo" class="form-control" disabled>
+          <option value="">---------</option>
+        </select>
+        <div id="error_cargo" class="text-danger small mt-1" style="display:none;"></div>
+        {% if form.cargo.errors %}<div class="text-danger small mt-1">{{ form.cargo.errors.0 }}</div>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label>Funciones *</label>
+        <select name="funciones" id="id_funciones" class="form-control" disabled>
+          <option value="">---------</option>
+        </select>
+        <div id="error_funciones" class="text-danger small mt-1" style="display:none;"></div>
+        {% if form.funciones.errors %}<div class="text-danger small mt-1">{{ form.funciones.errors.0 }}</div>{% endif %}
+      </div>
+
+      <div class="form-row">
+        <div class="form-group col-6 mb-0">
+          <label>Tipo de Personal *</label>
+          {{ form.tipo_personal }}
+          {% if form.tipo_personal.errors %}<div class="text-danger small mt-1">{{ form.tipo_personal.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="form-group col-6 mb-0">
+          <label>Dependencia *</label>
+          {{ form.dependencia }}
+          <div id="error_dependencia" class="text-danger small mt-1" style="display:none;"></div>
+          {% if form.dependencia.errors %}<div class="text-danger small mt-1">{{ form.dependencia.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="reg-group-card">
+      <div class="reg-group-head">
+        <span class="reg-group-icon bg-amber-soft"><i class="fas fa-map-marked-alt"></i></span>
+        <div>
+          <h2 class="reg-group-title">Contacto y Ubicación</h2>
+          <span class="reg-group-sub">Teléfono, correo, departamento y domicilio</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Teléfono Móvil</label>
+        <div class="form-row">
+          <div class="col-5">
+            <select id="codigo_telefono" class="form-control">
+              <option value="">Código</option>
+              <option value="0412">0412</option>
+              <option value="0422">0422</option>
+              <option value="0414">0414</option>
+              <option value="0424">0424</option>
+              <option value="0416">0416</option>
+              <option value="0426">0426</option>
+              <option value="0235">0235</option>
+              <option value="none">Sin Tlf</option>
+            </select>
+          </div>
+          <div class="col-7">
+            <input type="text" id="numero_telefono" class="form-control numeric-only" maxlength="7" placeholder="7 dígitos" inputmode="numeric" disabled>
+          </div>
+        </div>
+        <input type="hidden" name="telefono" id="telefono" value="{{ form.telefono.value|default_if_none:'' }}">
+        <div id="error_telefono" class="text-danger small mt-1" style="display:none;"></div>
+        {% if form.telefono.errors %}<div class="text-danger small mt-1">{{ form.telefono.errors.0 }}</div>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label>Correo Electrónico</label>
+        {{ form.correo }}
+        <div id="error_correo" class="text-danger small mt-1" style="display:none;"></div>
+        {% if form.correo.errors %}<div class="text-danger small mt-1">{{ form.correo.errors.0 }}</div>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label>Ubicación Física (Departamento / Área) *</label>
+        {{ form.ubicacion_fisica }}
+        <div id="error_ubicacion_fisica" class="text-danger small mt-1" style="display:none;"></div>
+        {% if form.ubicacion_fisica.errors %}<div class="text-danger small mt-1">{{ form.ubicacion_fisica.errors.0 }}</div>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label>Dirección de Habitación *</label>
+        {{ form.direccion }}
+        <div id="error_direccion" class="text-danger small mt-1" style="display:none;"></div>
+        {% if form.direccion.errors %}<div class="text-danger small mt-1">{{ form.direccion.errors.0 }}</div>{% endif %}
+      </div>
+
+      <div class="form-group mb-0">
+        <label>Centro de Votación</label>
+        {{ form.centro_votacion }}
+        <div id="error_centro_votacion" class="text-danger small mt-1" style="display:none;"></div>
+        {% if form.centro_votacion.errors %}<div class="text-danger small mt-1">{{ form.centro_votacion.errors.0 }}</div>{% endif %}
+      </div>
+    </div>
+
+    <div class="reg-group-card">
+      <div class="d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center" style="gap: 10px;">
+          <span class="reg-group-icon bg-rose-soft"><i class="fas fa-address-card"></i></span>
+          <div>
+            <h2 class="reg-group-title mb-0">Carnet de la Patria</h2>
+            <span class="reg-group-sub">Registro opcional de código y serial</span>
+          </div>
+        </div>
+        <label class="switch mb-0">
+          <input type="checkbox" id="posee_carnet_switch" {% if form.codigo_carnet.value %}checked{% endif %}>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div id="campos_carnet" class="carnet-box" style="display: none;">
+        <div class="form-row">
+          <div class="form-group col-6 mb-0">
+            <label>Código (10 díg)</label>
+            {{ form.codigo_carnet }}
+            <div id="error_codigo_carnet" class="text-danger small mt-1" style="display:none;"></div>
+            {% if form.codigo_carnet.errors %}<div class="text-danger small mt-1">{{ form.codigo_carnet.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="form-group col-6 mb-0">
+            <label>Serial (10 díg)</label>
+            {{ form.serial_carnet }}
+            <div id="error_serial_carnet" class="text-danger small mt-1" style="display:none;"></div>
+            {% if form.serial_carnet.errors %}<div class="text-danger small mt-1">{{ form.serial_carnet.errors.0 }}</div>{% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <datalist id="lista_ubicaciones">
+      {% for u in ubicaciones_sugeridas %}<option value="{{ u }}"></option>{% endfor %}
+    </datalist>
+    <datalist id="lista_centros_votacion">
+      {% for c in centros_sugeridos %}<option value="{{ c }}"></option>{% endfor %}
+    </datalist>
+
+    <div class="reg-submit-bar">
+      <button type="submit" class="reg-btn-save">
+        <i class="fas fa-save mr-2"></i>
+        <span>{% if trabajador %}Guardar Cambios{% else %}Registrar Trabajador{% endif %}</span>
+      </button>
+    </div>
+
+  </form>
+</div>
+
+<div class="modal fade" id="modalDatosFaltantes" tabindex="-1" role="dialog" aria-labelledby="modalDatosFaltantesLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered px-3" role="document">
+    <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+      <div class="modal-header bg-warning text-dark border-0" style="border-radius: 20px 20px 0 0;">
+        <h6 class="modal-title font-weight-bold" id="modalDatosFaltantesLabel">
+          <i class="fas fa-exclamation-triangle mr-1"></i> Configuración Requerida
+        </h6>
+        <button type="button" class="close text-dark" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body text-center p-4">
+        <p class="mb-2 font-weight-bold">Faltan catálogos base (Grado, Cargo o Funciones).</p>
+        <p class="text-muted small mb-0">Por favor, regístrelos primero en el módulo de Cargos antes de continuar.</p>
+      </div>
+      <div class="modal-footer border-0 pt-0 pb-3 px-3 justify-content-center">
+        <button type="button" class="btn btn-light rounded-pill px-4 font-weight-bold" data-dismiss="modal">Cerrar</button>
+        <a href="{% url 'admin_sistema' %}" class="btn btn-primary rounded-pill px-4 font-weight-bold">
+          <i class="fas fa-cogs mr-1"></i> Ir a Cargos
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock content %}
+
+{% block extra_js %}
+<script>
+  window.GRADOS_CARGOS = JSON.parse('{{ grados_cargos_json|default:"{}"|escapejs }}');
+  window.FUNCIONES_VALIDAS = JSON.parse('{{ funciones_validas_json|default:"{}"|escapejs }}');
+  window.SEL_GRADO = "{{ grado_seleccionado|default:'' }}";
+  window.SEL_CARGO = "{{ cargo_seleccionado|default:'' }}";
+  window.SEL_FUNC = "{{ funcion_seleccionada|default:'' }}";
+  window.TRABAJADOR_ID = "{{ trabajador.id|default:'' }}";
+  window.LIMPIAR_BORRADOR_REGISTRO = {% if limpiar_borrador %}true{% else %}false{% endif %};
+  window.FORM_TIENE_ERRORES = {% if form.errors %}true{% else %}false{% endif %};
+  window.URL_VERIFICAR_CAMPO = "{% url 'api_verificar_campo_trabajador' %}";
+</script>
+<script src="{% static 'static_templates/js/pc/personal/registrar_trabajador.js' %}"></script>
+{% endblock extra_js %}

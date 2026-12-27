@@ -1,0 +1,79 @@
+name: CI Backend y Seguridad (Sistema ASIC)
+
+on:
+  push:
+    paths:
+      - 'django_app/**'
+      - 'requirements*.txt'
+      - '.github/workflows/ci_backend.yml'
+    branches:
+      - main
+      - master
+      - 'asistente-**'
+  pull_request:
+    paths:
+      - 'django_app/**'
+      - 'requirements*.txt'
+      - '.github/workflows/ci_backend.yml'
+  workflow_dispatch:
+
+jobs:
+  calidad-y-pruebas:
+    name: Lint, Seguridad y Suite Django
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar Código Fuente
+        uses: actions/checkout@v4
+
+      - name: Verificar ausencia de secretos en el repositorio
+        run: |
+          if git ls-files | grep -E "(\.jks$|\.keystore$|keystore\.properties$|(^|/)\.env$|\.sqlite3$)"; then
+            echo "ERROR: Se detectaron archivos sensibles rastreados en Git." >&2
+            exit 1
+          fi
+          if grep -rn "pickle" django_app/hospital/ django_app/core_config/ | grep -v "__pycache__"; then
+            echo "ERROR: Uso de pickle prohibido en código propio (ver docs/arquitectura/CACHE_DISKCACHE_Y_VERSIONADO.md)." >&2
+            exit 1
+          fi
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Instalar dependencias del sistema y herramientas CI
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install --no-deps -r requirements-drive.txt
+          pip install ruff bandit
+
+      - name: Lint crítico con Ruff
+        run: |
+          ruff check django_app/hospital django_app/asic_core django_app/core_config/scripts --select E9,F63,F7,F82
+
+      - name: Auditoría estática de seguridad con Bandit (severidad alta)
+        run: |
+          bandit -r django_app/hospital django_app/asic_core -ll -ii --exclude django_app/hospital/tests,django_app/hospital/migrations
+
+      - name: Verificar arranque limpio y suite completa de pruebas Django
+        working-directory: django_app
+        env:
+          modo_db: sqlite
+          SECRET_KEY: ci-test-secret-key-asic-2026-no-prod
+          CRYPTO_KEY: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+        run: |
+          python -c "
+          import os, sys, django
+          os.environ['DJANGO_SETTINGS_MODULE'] = 'asic_core.settings'
+          django.setup()
+          import asic_core.urls
+          pesados = ['PIL', 'bleach', 'segno', 'pandas', 'numpy', 'openpyxl', 'xlsxwriter', 'fitz', 'docx', 'xhtml2pdf', 'PyQt5']
+          cargados = [m for m in pesados if m in sys.modules]
+          assert not cargados, f'Librerías pesadas cargadas al inicio: {cargados}'
+          print('Arranque diferido OK: 0 librerías pesadas.')
+          "
+          python manage.py check
+          python manage.py test hospital --verbosity=1

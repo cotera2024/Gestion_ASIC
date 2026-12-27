@@ -1,0 +1,32 @@
+html, body {
+    height: 100%; width: 100%; margin: 0; padding: 0;
+    overflow: hidden;
+    background-color: #f8f9fc;
+}
+.app-container { display: flex; flex-direction: column; height: 100vh; }
+.app-header {
+    flex: 0 0 auto; padding: 10px 20px; background-color: white;
+    border-bottom: 1px solid #e3e6f0; display: flex; justify-content: space-between;
+    align-items: center; z-index: 10; height: 60px;
+}
+.app-header h1 { margin: 0; font-size: 1.5rem; font-weight: 700; }
+.table-wrapper { flex: 1 1 auto; position: relative; padding: 0; width: 100%; overflow: hidden; }
+.dataTables_wrapper { padding: 0; }
+
+div.dataTables_wrapper div.dataTables_filter { padding: 5px 20px 0 0; text-align: right; }
+div.dataTables_wrapper div.dataTables_info { padding: 8px 20px; font-size: 0.85rem; color: #858796; background: #fff; border-top: 1px solid #e3e6f0; }
+
+table.dataTable { margin: 0 !important; border: none; }
+table.dataTable thead th {
+    position: sticky; top: 0; z-index: 100;
+    background-color: #343a40; color: white; border: 1px solid #454d55;
+    white-space: nowrap; padding: 10px 12px;
+}
+table.dataTable tbody td {
+    white-space: nowrap; padding: 8px 12px; font-size: 13px;
+    border: 1px solid #dee2e6; vertical-align: middle;
+}
+
+table.dataTable tbody tr:nth-of-type(odd) { background-color: #fff; }
+table.dataTable tbody tr:nth-of-type(even) { background-color: #f1f3f5; }
+table.dataTable tbody tr:hover { background-color: #e9ecef; cursor: default; }

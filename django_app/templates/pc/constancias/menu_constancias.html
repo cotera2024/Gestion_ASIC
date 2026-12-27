@@ -1,0 +1,63 @@
+{% extends 'pc/base/base_admin.html' %}
+{% load static %}
+
+{% block title %}Centro de Documentación{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'static_templates/css/pc/constancias/menu_constancias.css' %}">
+
+<div class="container mt-5">
+    <div class="row mb-5">
+        <div class="col-12 text-center">
+            <h2 class="section-title">Centro de Emisión de Documentos</h2>
+            <p class="section-subtitle">Seleccione el tipo de constancia o reporte que desea generar</p>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+
+        <div class="col-md-4 col-xl-3 mb-4 card-entrance" style="animation-delay: 0.1s;">
+            <a href="{% url 'buscar_planilla' %}" class="supreme-card card-purple">
+                <div class="card-content">
+                    <div class="icon-container">
+                        <i class="fas fa-file-contract"></i>
+                    </div>
+                    <h3>Constancia de Trabajo</h3>
+                    <p>Generar y exportar documento oficial de relación laboral.</p>
+                    <div class="go-icon"><i class="fas fa-arrow-right"></i></div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-4 col-xl-3 mb-4 card-entrance" style="animation-delay: 0.2s;">
+            <a href="{% url 'constancia_aceptacion_trabajador' %}" class="supreme-card card-blue">
+                <div class="card-content">
+                    <div class="icon-container">
+                        <i class="fas fa-check-double"></i>
+                    </div>
+                    <h3>Aceptación de Cargo</h3>
+                    <p>Emitir certificado de aceptación y toma de posesión.</p>
+                    <div class="go-icon"><i class="fas fa-arrow-right"></i></div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-4 col-xl-3 mb-4 card-entrance" style="animation-delay: 0.3s;">
+            <a href="{% url 'buscar_trabajador_articulo' %}" class="supreme-card card-orange">
+                <div class="card-content">
+                    <div class="icon-container">
+                        <i class="fas fa-map-marked-alt"></i>
+                    </div>
+                    <h3>Ubicación Física</h3>
+                    <p>Reporte detallado de la ubicación del personal.</p>
+                    <div class="go-icon"><i class="fas fa-arrow-right"></i></div>
+                </div>
+            </a>
+        </div>
+
+    </div>
+</div>
+<script src="{% static 'static_templates/js/pc/constancias/menu_constancias.js' %}"></script>
+
+{% endblock %}

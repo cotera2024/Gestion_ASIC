@@ -1,0 +1,20 @@
+.accesos-tarjetas { position: relative; z-index: 2; max-width: 1040px; margin: 0 auto; padding: 40px 24px 60px; }
+.accesos-saludo { display: table; margin: 0 auto 28px; padding: 8px 26px; border-radius: 50px; color: #fff; font-weight: 700; background: rgba(15, 12, 30, 0.84); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3); }
+.accesos-rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 20px; }
+.acceso-tarjeta {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 135px; width: 100%;
+    padding: 20px 14px; border: 1px solid rgba(255, 255, 255, 0.28); border-radius: var(--radius, 8px); cursor: pointer;
+    background: rgba(15, 12, 30, 0.84); color: #fff !important; text-decoration: none; font-weight: 600; font-size: 0.98rem; text-align: center;
+box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35); transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.acceso-tarjeta i { font-size: 1.9rem; color: var(--accent, var(--color-acento, #0b5d78)); }
+.acceso-tarjeta:hover { transform: translateY(-6px); box-shadow: 0 16px 34px rgba(0, 0, 0, 0.45); }
+.acceso-tarjeta .contador { background: #dc2626; border-radius: 50px; padding: 1px 9px; font-size: 0.78rem; }
+.acceso-formulario { margin: 0; display: flex; }
+.acceso-peligro i { color: #f87171; }
+@media (max-width: 575px) {
+    .accesos-tarjetas { padding: 20px 14px 30px; }
+    .accesos-rejilla { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .acceso-tarjeta { min-height: 105px; font-size: 0.86rem; padding: 14px 8px; }
+    .acceso-tarjeta i { font-size: 1.5rem; }
+}

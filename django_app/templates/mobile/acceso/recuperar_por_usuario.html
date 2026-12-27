@@ -1,0 +1,49 @@
+{% extends 'mobile/base/base_publica.html' %}
+{% load widget_tweaks static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'static_templates/css/mobile/acceso/recuperar_por_usuario.css' %}">
+{% endblock extra_css %}
+
+{% block content %}
+<div class="app-welcome-container">
+    <div class="animated-bg"></div>
+
+    <div class="content-card">
+
+        <div class="icon-wrapper glow-pulse">
+            <i class="fas fa-user-lock"></i>
+        </div>
+
+        <h2 class="app-title">Recuperar Acceso</h2>
+        <p class="app-subtitle">Ingresa tu nombre de usuario y recibirás un enlace a tu correo registrado.</p>
+
+        <form method="POST" autocomplete="off" id="recovery-form">
+            {% csrf_token %}
+
+            <div class="input-group-cyber">
+                <i class="fas fa-user input-icon"></i>
+                {% render_field form.username class="cyber-input" placeholder="Nombre de usuario" required="true" %}
+            </div>
+
+            {% if form.errors %}
+                <div class="text-danger small mb-3 animate__animated animate__shakeX font-weight-bold">
+                    <i class="fas fa-exclamation-triangle"></i> Revisa el usuario ingresado
+                </div>
+            {% endif %}
+
+            <button type="submit" class="btn-recovery" id="btn-submit">
+                ENVIAR ENLACE <i class="fas fa-paper-plane ml-2"></i>
+            </button>
+        </form>
+
+        <a href="{% url 'adminlogin' %}" class="btn-back">
+            <i class="fas fa-arrow-left mr-1"></i> Volver al inicio de sesión
+        </a>
+    </div>
+</div>
+{% endblock content %}
+
+{% block extra_js %}
+<script src="{% static 'static_templates/js/mobile/acceso/recuperar_por_usuario.js' %}"></script>
+{% endblock extra_js %}

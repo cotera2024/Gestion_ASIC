@@ -1,0 +1,193 @@
+.descarga-mobile-container {
+    padding: 1rem 0.85rem;
+    min-height: calc(100vh - 65px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: #f4f6fa;
+}
+
+.descarga-mobile-card {
+    background: #ffffff;
+    border-radius: var(--radius, 8px);
+    box-shadow: 0 8px 24px rgba(0, 31, 63, 0.08);
+    border: 1px solid rgba(26, 52, 138, 0.1);
+    padding: 1.5rem 1.15rem;
+    text-align: center;
+}
+
+.app-logo-badge {
+    width: 68px;
+    height: 68px;
+    border-radius: var(--radius, 8px);
+    box-shadow: 0 4px 14px rgba(26, 52, 138, 0.22);
+    object-fit: contain;
+}
+
+.descarga-mobile-card .app-titulo {
+    font-size: 1.65rem;
+    font-weight: 800;
+    color: #1a348a;
+    letter-spacing: -0.5px;
+}
+
+.descarga-mobile-card .app-subtitulo {
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.descarga-mobile-card .version-tag {
+    display: inline-block;
+    padding: 0.25rem 0.85rem;
+    background: rgba(26, 52, 138, 0.08);
+    color: #1a348a;
+    font-weight: 600;
+    font-size: 0.78rem;
+    border-radius: var(--radius, 8px);
+}
+
+.aviso-wifi-mobile {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    background: #eef4ff;
+    border: 1.5px solid #bdd6ff;
+    border-radius: var(--radius, 8px);
+    padding: 0.85rem 1rem;
+    color: #1a348a;
+}
+
+.aviso-wifi-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius, 8px);
+    background: #1a348a;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(26, 52, 138, 0.25);
+}
+
+.aviso-wifi-info strong {
+    display: block;
+    font-size: 0.88rem;
+    color: #0f2361;
+    margin-bottom: 0.1rem;
+}
+
+.aviso-wifi-info p {
+    font-size: 0.8rem;
+    line-height: 1.35;
+    color: #2b3a55;
+}
+
+.btn-descargar-mobile {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    background: linear-gradient(135deg, #107c41 0%, #28a745 100%);
+    color: #ffffff !important;
+    padding: 0.9rem 1.1rem;
+    border-radius: var(--radius, 8px);
+    text-decoration: none;
+    box-shadow: 0 6px 18px rgba(40, 167, 69, 0.3);
+    border: none;
+    transition: transform 0.15s ease;
+}
+
+.btn-descargar-mobile:active {
+    transform: scale(0.97);
+}
+
+.btn-icono-mobile {
+    font-size: 1.8rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+}
+
+.btn-texto-mobile {
+    flex: 1;
+}
+
+.btn-texto-principal {
+    display: block;
+    font-size: 1.1rem;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.btn-texto-secundario {
+    display: block;
+    font-size: 0.78rem;
+    opacity: 0.92;
+    margin-top: 1px;
+}
+
+.btn-flecha-mobile {
+    background: rgba(255, 255, 255, 0.2);
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+}
+
+.ventajas-mobile {
+    background: #f8fafd;
+    border: 1px solid #e3ebf5;
+    border-radius: var(--radius, 8px);
+    padding: 0.85rem 1rem;
+    text-align: left;
+}
+
+.ventaja-item {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-size: 0.82rem;
+    color: #333333;
+    padding: 0.3rem 0;
+}
+
+.ventaja-item i {
+    width: 22px;
+    text-align: center;
+    font-size: 0.95rem;
+}
+
+.guia-pasos-mobile {
+    background: #ffffff;
+    border: 1px solid #e2eaf5;
+    border-radius: var(--radius, 8px);
+    padding: 0.9rem 1rem;
+}
+
+.guia-pasos-mobile h6 {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #1a348a;
+    margin-bottom: 0.5rem;
+}
+
+.guia-pasos-mobile li {
+    font-size: 0.8rem;
+    line-height: 1.4;
+    margin-bottom: 0.35rem;
+    color: #495057;
+}
+
+.guia-pasos-mobile li:last-child {
+    margin-bottom: 0;
+}
+
+.descarga-pc-box .btn {
+    border-radius: var(--radius, 8px);
+    font-weight: 600;
+}

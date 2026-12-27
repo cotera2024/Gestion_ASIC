@@ -1,0 +1,377 @@
+{% extends 'mobile/biblioteca/organizador_documentos.html' %}
+{% block css_control_recursos %}{% include "mobile/base/librerias_control_recursos_css.html" %}{% endblock %}
+{% block js_control_recursos %}{% include "mobile/base/librerias_control_recursos_js.html" %}{% endblock %}
+{% load static %}
+{% load grupos_extras %}
+
+{% block extra_css %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'static_templates/css/mobile/biblioteca/biblioteca.css' %}">
+<link rel="stylesheet" href="{% static 'static_templates/css/comun/gestor_carpetas.css' %}">
+{% endblock %}
+
+{% block sub_content %}
+<div class="container-fluid px-2 px-md-4">
+    <div class="d-flex align-items-center justify-content-between mb-3 mt-2">
+        <div>
+            <h4 class="font-weight-bold mb-0">Biblioteca</h4>
+            <p class="text-muted small mb-0">Gestión de Documentos</p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            {% if user|has_group:"ADMIN" %}
+            <button class="btn btn-dark btn-sm shadow-sm" onclick="abrirGestorArchivos()" title="Organizador de carpetas">
+                <i class="fas fa-cubes text-warning"></i>
+            </button>
+            <button type="button" class="btn btn-outline-info btn-sm shadow-sm font-weight-bold" data-toggle="modal" data-target="#modalImportarDocumento" title="Importar archivo">
+                <i class="fas fa-file-import"></i>
+            </button>
+            <a href="{% url 'crear_documento' %}" class="btn btn-primary btn-sm shadow-sm font-weight-bold">
+                <i class="fas fa-plus"></i> Nuevo
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="files-header">
+        <div class="btn-general active" onclick="filtrarFondo('TODOS', this)">General</div>
+        <div class="folders-carousel" id="mainFolderCarousel">
+            {% for c in carpetas %}
+                {% if not c.en_papelera and not c.is_deleted %}
+                <div class="btn-folder" id="btn_folder_{{ c.id }}" data-id="{{ c.id }}" onclick="filtrarFondo('{{ c.id }}', this)">
+                    <i class="fas {{ c.icono }}"></i> {{ c.nombre }}
+                </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="scrolling-wrapper" id="carruselDocs">
+        {% for doc in documentos %}
+        <div class="doc-card {% if doc.en_papelera or doc.is_deleted %}d-none-force{% endif %}"
+             id="card_{{ doc.id }}"
+             data-folder="{% if doc.en_papelera or doc.is_deleted %}papelera{% else %}{{ doc.categoria.id|default:'0' }}{% endif %}"
+             data-es-editable="{% if doc.es_editable %}1{% else %}0{% endif %}"
+             onclick="abrirDocumentoPDF(this, '{{ doc.id }}')">
+            <div class="d-flex justify-content-between mb-2">
+                {% if doc.es_editable %}
+                <i class="fas fa-file-alt text-primary fa-2x"></i>
+                {% else %}
+                <i class="fas fa-file-pdf text-danger fa-2x"></i>
+                {% endif %}
+                <span class="badge badge-light border">{{ doc.fecha_creacion|date:"d/m" }}</span>
+            </div>
+            <h6 class="text-truncate font-weight-bold text-dark mb-0">{{ doc.titulo }}</h6>
+            <small class="text-muted">Clic para leer</small>
+        </div>
+        {% endfor %}
+        <div id="noDataAlert" class="alert alert-light w-100 text-center text-muted" style="display:none;">
+            No hay documentos en esta carpeta.
+        </div>
+    </div>
+
+    <div id="empty-state">
+        <i class="fas fa-book-reader fa-3x mb-3 text-muted opacity-25"></i>
+        <h5 class="text-muted">Selecciona un documento</h5>
+    </div>
+
+    <div id="reader-view">
+        <div class="reader-toolbar">
+            <button class="btn btn-outline-light btn-sm mr-2" onclick="cerrarVisor()">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <span class="font-weight-bold h6 mb-0 text-white text-truncate" id="readerTitle" style="max-width: 170px;">Cargando...</span>
+            <div class="d-flex align-items-center ml-auto">
+                <span id="page-count" class="text-white small font-weight-bold mr-2"></span>
+                {% if user|has_group:"ADMIN" %}
+                <a id="btnReaderEdit" href="#" class="btn btn-warning btn-sm text-dark font-weight-bold mr-2" style="display:none;" title="Editar">
+                    <i class="fas fa-pen"></i>
+                </a>
+                {% endif %}
+                <div class="dropdown">
+                    <button class="btn btn-light btn-sm font-weight-bold dropdown-toggle" type="button" id="dropdownCompartirMobile" data-toggle="dropdown" aria-expanded="false" title="Exportar Documento">
+                        <i class="fas fa-share-alt text-primary"></i>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-right shadow border-0" aria-labelledby="dropdownCompartirMobile" style="border-radius: 12px; min-width: 200px; z-index: 1050;">
+                        <h6 class="dropdown-header small font-weight-bold text-muted px-3 py-1">Descargar archivo</h6>
+                        <a class="dropdown-item py-2" href="#" onclick="descargarPDFReal(); return false;" id="m_btnPdfDl" title="Descargar como PDF"><i class="fas fa-file-pdf text-danger mr-2"></i> Documento PDF</a>
+                        <a class="dropdown-item py-2" href="#" onclick="exportarWord(); return false;" id="m_btnWordDl" title="Descargar como archivo de Word"><i class="fas fa-file-word text-primary mr-2"></i> Documento Word</a>
+                        <div class="dropdown-divider"></div>
+                        <h6 class="dropdown-header small font-weight-bold text-muted px-3 py-1">Compartir por correo</h6>
+                        <a class="dropdown-item py-2" href="#" onclick="compartirCorreoASIC(); return false;" id="m_btnEmailAsic" title="Enviar vía Correo Institucional ASIC"><i class="fas fa-envelope text-info mr-2"></i> Correo ASIC</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="scroll-container"></div>
+        <div id="loader">
+            <div class="spinner-border text-light mb-3" style="width: 3rem; height: 3rem;" role="status"></div>
+            <h5 class="text-white">Generando PDF...</h5>
+        </div>
+    </div>
+</div>
+
+<div id="raw-source" style="display:none;"></div>
+
+<div class="modal fade" id="modalGestor" tabindex="-1" data-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 18px; overflow: hidden; background: #ffffff;">
+            <div class="modal-header border-0 pb-0 pt-3 px-3">
+                <div class="d-flex align-items-center">
+                    <div class="icon-circle bg-primary-light text-primary mr-2" style="width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #e7f1ff;">
+                        <i class="fas fa-cubes"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title font-weight-bold text-dark mb-0" style="font-size: 1.1rem;">Organizador</h5>
+                        <small class="text-muted">Gestiona tus carpetas y archivos</small>
+                    </div>
+                </div>
+                <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+            </div>
+            <div class="modal-body p-3">
+                <div class="d-flex justify-content-between align-items-center mb-2 px-1">
+                    <div class="d-flex align-items-center">
+                        <span class="badge badge-primary px-2 py-1 mr-2" id="badgeTotalItems" style="font-size: 0.75rem; border-radius: 10px;">0</span>
+                        <h6 class="font-weight-bold text-primary mb-0 small text-uppercase" id="tituloVistaGestor">
+                            <i class="fas fa-folder-open mr-1"></i>Viendo: General
+                        </h6>
+                    </div>
+                    <div id="controlsPapelera" style="display:none;">
+                        <button class="btn btn-sm btn-danger font-weight-bold rounded-pill px-3 shadow-sm" onclick="vaciarPapelera()" style="font-size: 0.75rem;">
+                            <i class="fas fa-dumpster-fire mr-1"></i>Vaciar
+                        </button>
+                    </div>
+                </div>
+
+                <div class="manager-viewer-box mb-3">
+                    <div class="manager-area" id="poolVisualizador">
+                        {% for doc in documentos %}
+                        <div class="drag-item {% if doc.en_papelera or doc.is_deleted %}item-papelera is-deleted{% else %}item-activo{% endif %}"
+                             id="drag_doc_{{ doc.id }}"
+                             data-type="documento"
+                             data-id="{{ doc.id }}"
+                             data-nombre="{{ doc.titulo }}"
+                             data-prev-folder="{{ doc.categoria.id|default:'0' }}"
+                             data-folder="{% if doc.en_papelera or doc.is_deleted %}papelera{% else %}{{ doc.categoria.id|default:'0' }}{% endif %}">
+                            {% if doc.en_papelera or doc.is_deleted %}
+                            <button class="btn-delete-permanent" title="Eliminar definitivamente" onclick="eliminarDefinitivo(event,'documento','{{ doc.id }}')">
+                                <i class="fas fa-times"></i>
+                            </button>
+                            <button class="btn-quick-restore" title="Restaurar" onclick="restaurarItemDirecto(event,'documento','{{ doc.id }}')">
+                                <i class="fas fa-trash-restore-alt"></i>
+                            </button>
+                            {% endif %}
+                            <i class="fas fa-file-alt {% if doc.en_papelera or doc.is_deleted %}text-danger{% else %}text-primary{% endif %} fa-2x mb-1"></i>
+                            <span class="text-truncate w-100 font-weight-bold text-dark doc-title" style="font-size: 0.7rem;">{{ doc.titulo }}</span>
+                        </div>
+                        {% endfor %}
+
+                        {% for c in carpetas %}
+                        {% if c.en_papelera %}
+                        <div class="drag-item item-papelera is-deleted"
+                             id="drag_folder_trash_{{ c.id }}"
+                             data-type="carpeta"
+                             data-id="{{ c.id }}"
+                             data-folder="papelera"
+                             data-nombre="{{ c.nombre }}"
+                             data-icon="{{ c.icono }}">
+                            <button class="btn-delete-permanent" title="Eliminar definitivamente" onclick="eliminarDefinitivo(event,'carpeta','{{ c.id }}')">
+                                <i class="fas fa-times"></i>
+                            </button>
+                            <button class="btn-quick-restore" title="Restaurar" onclick="restaurarItemDirecto(event,'carpeta','{{ c.id }}')">
+                                <i class="fas fa-trash-restore-alt"></i>
+                            </button>
+                            <i class="fas {{ c.icono }} text-danger fa-2x mb-1"></i>
+                            <span class="text-truncate w-100 font-weight-bold text-dark doc-title" style="font-size: 0.7rem;">{{ c.nombre }}</span>
+                        </div>
+                        {% endif %}
+                        {% endfor %}
+
+                        <div id="emptyFolderMsg" class="w-100 text-center text-muted py-4" style="display:none;">
+                            <i class="fas fa-box-open fa-2x mb-2 text-secondary opacity-50"></i>
+                            <p class="small mb-0 font-weight-bold">Carpeta vacía</p>
+                            <small class="text-muted">Arrastra documentos hacia esta carpeta</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="organizador-destinations-panel">
+
+                    <div id="barRestore" style="display:none;" class="mb-3">
+                        <div class="drop-zone restore-big-zone shadow-sm" data-folder="restaurar">
+                            <i class="fas fa-trash-restore-alt fa-2x mb-1 text-primary"></i>
+                            <span class="font-weight-bold text-primary">SOLTAR AQUÍ PARA RESTAURAR</span>
+                            <small class="text-muted d-block" style="font-size: 0.7rem;">Restaura a su carpeta de origen</small>
+                        </div>
+                    </div>
+
+                    <div class="destinos-fijos-row mb-3">
+                        <div class="drop-zone-fixed btn-nueva-action" onclick="$('#modalGestor').modal('hide'); $('#modalNuevaCarpeta').modal('show');">
+                            <div class="icon-circle bg-success-light text-success">
+                                <i class="fas fa-folder-plus"></i>
+                            </div>
+                            <span class="action-label font-weight-bold">Nueva</span>
+                        </div>
+
+                        <div class="drop-zone-fixed drop-zone general-zone active-view" data-folder="0" onclick="verContenidoCarpeta('0', 'General')">
+                            <div class="icon-circle bg-primary-light text-primary">
+                                <i class="fas fa-layer-group"></i>
+                            </div>
+                            <span class="action-label font-weight-bold">General</span>
+                        </div>
+
+                        <div class="drop-zone-fixed drop-zone trash-zone" data-folder="papelera" onclick="verPapelera()">
+                            <div class="icon-circle bg-danger-light text-danger">
+                                <i class="fas fa-trash-alt"></i>
+                            </div>
+                            <span class="action-label font-weight-bold">Papelera</span>
+                        </div>
+                    </div>
+
+                    <div class="carpetas-section">
+                        <div class="d-flex justify-content-between align-items-center mb-2 px-1">
+                            <span class="small font-weight-bold text-muted text-uppercase" style="letter-spacing: 0.5px; font-size: 0.72rem;">
+                                <i class="fas fa-folder mr-1 text-warning"></i>Mis Carpetas
+                            </span>
+                            <small class="text-muted" style="font-size: 0.68rem;">Desliza horizontalmente</small>
+                        </div>
+
+                        <div class="carpetas-scroll-container" id="carpetasScrollWrapper">
+                            {% for c in carpetas %}
+                            {% if not c.en_papelera and not c.is_deleted %}
+                            <div class="drop-zone draggable-folder shadow-sm"
+                                 id="drop_folder_{{ c.id }}"
+                                 data-type="carpeta"
+                                 data-id="{{ c.id }}"
+                                 data-folder="{{ c.id }}"
+                                 data-nombre="{{ c.nombre }}"
+                                 data-icon="{{ c.icono }}"
+                                 onclick="verContenidoCarpeta('{{ c.id }}', '{{ c.nombre }}')">
+                                <button class="btn-delete-folder" title="Mover carpeta a papelera" onclick="eliminarCarpetaRapido(event, '{{ c.id }}')">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                                <i class="fas {{ c.icono }} fa-2x mb-1 text-warning folder-icon"></i>
+                                <span class="folder-name text-truncate w-100 font-weight-bold text-dark" style="font-size: 0.72rem;">{{ c.nombre }}</span>
+                            </div>
+                            {% endif %}
+                            {% endfor %}
+
+                            <div id="noUserFoldersMsg" class="text-muted small py-3 px-2 text-center w-100" style="display: {% if carpetas %}none{% else %}block{% endif %}; font-size: 0.75rem;">
+                                No hay carpetas personalizadas. Toca "Nueva" para crear una.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer border-0 pt-0 pb-3 px-3">
+                <button type="button" class="btn btn-secondary btn-block font-weight-bold rounded-pill py-2" data-dismiss="modal" style="font-size: 0.85rem;">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalNuevaCarpeta" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden;">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title font-weight-bold"><i class="fas fa-folder-plus mr-2"></i>Nueva Carpeta</h5>
+                <button type="button" class="close text-white" data-dismiss="modal"><span>&times;</span></button>
+            </div>
+            <div class="modal-body p-3">
+                <label class="font-weight-bold small text-muted mb-1"><i class="fas fa-tag mr-1 text-primary"></i> Nombre de la Carpeta:</label>
+                <input type="text" id="nombreCarpeta" maxlength="100" class="form-control mb-3 font-weight-bold" placeholder="Nombre..." autocomplete="off">
+
+                <label class="font-weight-bold small text-muted mb-1"><i class="fas fa-icons mr-1 text-primary"></i> Selecciona un icono:</label>
+                <div class="icon-grid" style="max-height: 220px; overflow-y: auto;">
+
+                    <div class="icon-option selected" data-val="fa-folder"><i class="fas fa-folder"></i></div>
+                    <div class="icon-option" data-val="fa-folder-open"><i class="fas fa-folder-open"></i></div>
+                    <div class="icon-option" data-val="fa-folder-plus"><i class="fas fa-folder-plus"></i></div>
+                    <div class="icon-option" data-val="fa-archive"><i class="fas fa-archive"></i></div>
+                    <div class="icon-option" data-val="fa-boxes"><i class="fas fa-boxes"></i></div>
+                    <div class="icon-option" data-val="fa-box"><i class="fas fa-box"></i></div>
+                    <div class="icon-option" data-val="fa-file-alt"><i class="fas fa-file-alt"></i></div>
+                    <div class="icon-option" data-val="fa-file-medical"><i class="fas fa-file-medical"></i></div>
+                    <div class="icon-option" data-val="fa-file-medical-alt"><i class="fas fa-file-medical-alt"></i></div>
+                    <div class="icon-option" data-val="fa-file-invoice"><i class="fas fa-file-invoice"></i></div>
+                    <div class="icon-option" data-val="fa-file-signature"><i class="fas fa-file-signature"></i></div>
+                    <div class="icon-option" data-val="fa-file-contract"><i class="fas fa-file-contract"></i></div>
+                    <div class="icon-option" data-val="fa-clipboard-list"><i class="fas fa-clipboard-list"></i></div>
+                    <div class="icon-option" data-val="fa-clipboard-check"><i class="fas fa-clipboard-check"></i></div>
+                    <div class="icon-option" data-val="fa-book"><i class="fas fa-book"></i></div>
+                    <div class="icon-option" data-val="fa-book-medical"><i class="fas fa-book-medical"></i></div>
+
+                    <div class="icon-option" data-val="fa-hospital"><i class="fas fa-hospital"></i></div>
+                    <div class="icon-option" data-val="fa-clinic-medical"><i class="fas fa-clinic-medical"></i></div>
+                    <div class="icon-option" data-val="fa-user-md"><i class="fas fa-user-md"></i></div>
+                    <div class="icon-option" data-val="fa-user-nurse"><i class="fas fa-user-nurse"></i></div>
+                    <div class="icon-option" data-val="fa-stethoscope"><i class="fas fa-stethoscope"></i></div>
+                    <div class="icon-option" data-val="fa-heartbeat"><i class="fas fa-heartbeat"></i></div>
+                    <div class="icon-option" data-val="fa-briefcase-medical"><i class="fas fa-briefcase-medical"></i></div>
+                    <div class="icon-option" data-val="fa-first-aid"><i class="fas fa-first-aid"></i></div>
+                    <div class="icon-option" data-val="fa-ambulance"><i class="fas fa-ambulance"></i></div>
+                    <div class="icon-option" data-val="fa-procedures"><i class="fas fa-procedures"></i></div>
+                    <div class="icon-option" data-val="fa-pills"><i class="fas fa-pills"></i></div>
+                    <div class="icon-option" data-val="fa-prescription"><i class="fas fa-prescription"></i></div>
+                    <div class="icon-option" data-val="fa-syringe"><i class="fas fa-syringe"></i></div>
+                    <div class="icon-option" data-val="fa-vial"><i class="fas fa-vial"></i></div>
+                    <div class="icon-option" data-val="fa-microscope"><i class="fas fa-microscope"></i></div>
+                    <div class="icon-option" data-val="fa-dna"><i class="fas fa-dna"></i></div>
+                    <div class="icon-option" data-val="fa-lungs"><i class="fas fa-lungs"></i></div>
+                    <div class="icon-option" data-val="fa-brain"><i class="fas fa-brain"></i></div>
+                    <div class="icon-option" data-val="fa-shield-virus"><i class="fas fa-shield-virus"></i></div>
+                    <div class="icon-option" data-val="fa-thermometer-half"><i class="fas fa-thermometer-half"></i></div>
+
+                    <div class="icon-option" data-val="fa-users"><i class="fas fa-users"></i></div>
+                    <div class="icon-option" data-val="fa-user-tie"><i class="fas fa-user-tie"></i></div>
+                    <div class="icon-option" data-val="fa-user-check"><i class="fas fa-user-check"></i></div>
+                    <div class="icon-option" data-val="fa-id-card"><i class="fas fa-id-card"></i></div>
+                    <div class="icon-option" data-val="fa-calendar-alt"><i class="fas fa-calendar-alt"></i></div>
+                    <div class="icon-option" data-val="fa-calendar-check"><i class="fas fa-calendar-check"></i></div>
+                    <div class="icon-option" data-val="fa-clock"><i class="fas fa-clock"></i></div>
+                    <div class="icon-option" data-val="fa-tasks"><i class="fas fa-tasks"></i></div>
+                    <div class="icon-option" data-val="fa-award"><i class="fas fa-award"></i></div>
+                    <div class="icon-option" data-val="fa-chart-line"><i class="fas fa-chart-line"></i></div>
+                    <div class="icon-option" data-val="fa-database"><i class="fas fa-database"></i></div>
+
+                    <div class="icon-option" data-val="fa-envelope"><i class="fas fa-envelope"></i></div>
+                    <div class="icon-option" data-val="fa-paper-plane"><i class="fas fa-paper-plane"></i></div>
+                    <div class="icon-option" data-val="fa-shield-alt"><i class="fas fa-shield-alt"></i></div>
+                    <div class="icon-option" data-val="fa-lock"><i class="fas fa-lock"></i></div>
+                    <div class="icon-option" data-val="fa-key"><i class="fas fa-key"></i></div>
+                    <div class="icon-option" data-val="fa-tag"><i class="fas fa-tag"></i></div>
+                    <div class="icon-option" data-val="fa-star"><i class="fas fa-star"></i></div>
+                    <div class="icon-option" data-val="fa-cog"><i class="fas fa-cog"></i></div>
+                </div>
+            </div>
+            <div class="modal-footer bg-light border-top-0 d-flex justify-content-between p-2">
+                <button type="button" class="btn btn-secondary btn-sm px-3 font-weight-bold rounded-pill" data-dismiss="modal">
+                    <i class="fas fa-times mr-1"></i> Cancelar
+                </button>
+                <button type="button" class="btn btn-primary btn-sm px-3 font-weight-bold rounded-pill shadow-sm" onclick="crearCarpetaAjax()">
+                    <i class="fas fa-check mr-1"></i> Crear Carpeta
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% if user|has_group:"ADMIN" %}
+{% include "comun/biblioteca/_modal_importar_documento.html" %}
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+{{ block.super }}
+<script>window.ASIC_LIBRERIAS = { pdf: "{% static 'vendor/pdf/pdf.min.mjs' %}", pdfWorker: "{% static 'vendor/pdf/pdf.worker.min.mjs' %}", pdfWasm: "{% static 'vendor/pdf/wasm/' %}" };</script>
+{{ gestor_estado_inicial|json_script:"gestor-estado-inicial" }}
+<script>window.CSRF_TOKEN = '{{ csrf_token }}';</script>
+<script src="{% static 'static_templates/js/comun/gestor_carpetas.js' %}"></script>
+{% if user|has_group:"ADMIN" %}
+<script src="{% static 'static_templates/js/comun/importador_documentos.js' %}"></script>
+{% endif %}
+<script src="{% static 'static_templates/js/mobile/biblioteca/biblioteca.js' %}"></script>
+{% endblock %}
+
+{% block js_jquery_ui %}{% include "mobile/base/librerias_jquery_ui.html" %}{% endblock %}

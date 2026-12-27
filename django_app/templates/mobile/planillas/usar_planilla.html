@@ -1,0 +1,66 @@
+{% extends 'mobile/base/base_admin.html' %}
+{% load static %}
+{% block content %}
+
+<div class="container py-3" style="max-width: 560px;">
+  <div class="card border-0 shadow-sm mb-3 p-3" style="border-radius: 18px;">
+    <div class="d-flex align-items-center justify-content-between mb-2">
+      <div>
+        <small class="text-uppercase font-weight-bold" style="color: #9d4edd; font-size: 0.7rem; letter-spacing: 0.8px;">Formularios Dinámicos</small>
+        <h5 class="font-weight-bold mb-0" style="font-size: 1.15rem;">Llenar Planilla</h5>
+      </div>
+      <a href="{% url 'planillas_completas' %}" class="btn btn-light btn-sm rounded-pill border px-3 font-weight-bold">
+        <i class="fas fa-arrow-left mr-1"></i> Volver
+      </a>
+    </div>
+
+    <form method="POST" id="selector-form" class="mt-2 mb-0">
+      {% csrf_token %}
+      <label class="small font-weight-bold text-muted mb-1" for="select-planilla-movil">Plantilla Activa</label>
+      <select name="planilla" id="select-planilla-movil" class="form-select" data-label="Seleccionar Planilla" onchange="this.form.submit()">
+          <option value="">-- Selecciona una Planilla --</option>
+          {% for p in planillas %}
+            <option value="{{ p.id }}" {% if seleccionada.id == p.id %}selected{% endif %}>
+              {{ p.nombre }}
+            </option>
+          {% endfor %}
+      </select>
+    </form>
+  </div>
+
+  {% if seleccionada %}
+    <div class="card border-0 p-3 shadow-sm mb-4" style="border-radius: 18px;">
+      <h5 class="text-primary font-weight-bold mb-2"><i class="fas fa-file-signature mr-1"></i> {{ seleccionada.nombre }}</h5>
+      <hr class="mt-1 mb-3">
+
+      <form id="render-wrap"></form>
+
+      <button id="btn-enviar-datos" class="btn btn-success btn-block rounded-pill font-weight-bold py-2 mt-3 shadow-sm">
+         <i class="fas fa-check-circle mr-1"></i> Guardar Registro
+      </button>
+    </div>
+  {% endif %}
+
+</div>
+
+{% if seleccionada %}
+{{ seleccionada.campos|json_script:"estructura-campos-data" }}
+{% endif %}
+
+{% endblock %}
+
+{% block js_form_render %}<script src="{% static 'vendor/formbuilder/form-render.min.js' %}"></script>{% endblock %}
+
+{% block extra_js %}
+{% if seleccionada %}
+<script>
+    window.ASIC_DATOS = Object.assign(window.ASIC_DATOS || {}, {
+        seleccionada_id: "{{ seleccionada.id }}",
+        csrf_token: "{{ csrf_token }}",
+        formbuilder_url: "{% static 'vendor/formbuilder/' %}"
+    });
+</script>
+<script src="{% static 'static_templates/js/comun/motor_calculos_planilla.js' %}"></script>
+<script src="{% static 'static_templates/js/mobile/planillas/usar_planilla.js' %}"></script>
+{% endif %}
+{% endblock %}

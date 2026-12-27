@@ -1,0 +1,107 @@
+.section-title {
+    font-weight: 700;
+    color: var(--color-texto, #16202a);
+    letter-spacing: 0.5px;
+    background: none;
+    margin-bottom: 8px;
+}
+
+.section-subtitle {
+    color: var(--color-texto-suave, #526270);
+    font-size: 1rem;
+}
+.supreme-card {
+    display: block;
+    position: relative;
+    background: var(--color-superficie, #ffffff);
+    border-radius: var(--radius, 8px);
+    text-decoration: none;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    border: 1px solid var(--color-borde, #d5dde4);
+    height: 100%;
+}
+.supreme-card:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--color-acento, #0b5d78);
+    text-decoration: none;
+}
+
+.card-content {
+    padding: 32px 24px;
+    text-align: center;
+    z-index: 2;
+    position: relative;
+}
+.icon-container {
+    width: 68px;
+    height: 68px;
+    margin: 0 auto 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.9rem;
+    color: var(--color-acento, #0b5d78);
+    background: var(--color-acento-suave, #e6f2f6);
+}
+
+.supreme-card h3 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--color-texto, #16202a);
+    margin-bottom: 10px;
+    transition: color 0.2s;
+}
+
+.supreme-card p {
+    font-size: 0.9rem;
+    color: var(--color-texto-suave, #526270);
+    line-height: 1.5;
+    margin-bottom: 16px;
+}
+.go-icon {
+    opacity: 0.6;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    font-size: 1.1rem;
+    margin-top: 8px;
+    color: var(--color-acento, #0b5d78);
+}
+
+.supreme-card:hover .go-icon {
+    opacity: 1;
+    transform: translateX(3px);
+}
+.card-purple .icon-container,
+.card-blue .icon-container,
+.card-orange .icon-container {
+    background: var(--color-acento-suave, #e6f2f6);
+    color: var(--color-acento, #0b5d78);
+}
+.card-purple:hover,
+.card-blue:hover,
+.card-orange:hover {
+    border-bottom: 3px solid var(--color-acento, #0b5d78);
+}
+.card-purple:hover h3,
+.card-blue:hover h3,
+.card-orange:hover h3 {
+    color: var(--color-acento, #0b5d78);
+}
+.card-entrance {
+    opacity: 0;
+    animation: cardFadeInUp 0.8s forwards;
+}
+
+@keyframes cardFadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(40px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

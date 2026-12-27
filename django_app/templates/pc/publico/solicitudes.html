@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="es">
+<head>
+    <meta name="author" content="Isaac Daniel Cotera (Cotera)">
+    <link rel="author" href="https://github.com/cotera2024">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Solicitudes del Trabajador</title>
+  <link rel="icon" type="image/png" href="{% static 'assets/favicon/favicon-32x32.png' %}" sizes="96x96" />
+  <link rel="icon" type="image/svg+xml" href="{% static 'assets/favicon/favicon-96x96.png' %}" />
+  <link rel="shortcut icon" href="{% static 'assets/favicon/favicon.ico' %}" />
+  <link rel="apple-touch-icon" sizes="180x180" href="{% static 'assets/favicon/apple-touch-icon.png' %}" />
+  <link rel="manifest" href="{% static 'assets/favicon/manifest.json' %}" />
+
+  <link href="{% static 'vendor/bootstrap/bootstrap.min.css' %}" rel="stylesheet" />
+  <link href="{% static 'vendor/fontawesome/css/all.min.css' %}" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'static_templates/css/pc/publico/solicitudes.css' %}">
+
+</head>
+<body>
+
+  <div id="tsparticles"></div>
+
+  <nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+      <a class="navbar-brand" href="#">Gestión ASIC</a>
+      <div class="collapse navbar-collapse">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'doctorclick' %}" title="Regresar a la página principal">
+              <i class="fas fa-arrow-left me-2"></i>Volver al inicio
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container mt-5">
+    <h2 class="text-center mb-5">Portal de Solicitudes del Trabajador</h2>
+    <div class="row justify-content-center">
+
+      <div class="col-md-4 col-lg-3 mb-4">
+        <div class="export-card text-center">
+          <a href="{% url 'publico_trabajo' %}" class="export-link" title="Generar y descargar Constancia de Trabajo oficial">
+            <div class="export-icon"><i class="fas fa-file-contract"></i></div>
+            <h6>Constancia de Trabajo</h6>
+            <p>Descarga inmediata</p>
+          </a>
+        </div>
+      </div>
+
+      <div class="col-md-4 col-lg-3 mb-4">
+        <div class="export-card text-center">
+          <a href="{% url 'publico_aceptacion' %}" class="export-link" title="Generar y descargar Constancia de Aceptación oficial">
+            <div class="export-icon"><i class="fas fa-check-circle"></i></div>
+            <h6>Constancia de Aceptación</h6>
+            <p>Verifica y descarga</p>
+          </a>
+        </div>
+      </div>
+
+      <div class="col-md-4 col-lg-3 mb-4">
+        <div class="export-card text-center">
+          <a href="{% url 'publico_ubicacion' %}" class="export-link" title="Generar y descargar Constancia de Ubicación Física">
+            <div class="export-icon"><i class="fas fa-map-marker-alt"></i></div>
+            <h6>Ubicación Física</h6>
+            <p>Documento oficial</p>
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <footer>
+      &copy; {% now "Y" %} {{ configuracion.nombre_plantel|default:"ASIC" }}
+  </footer>
+
+<script src="{% static 'vendor/jquery/jquery-3.7.1.min.js' %}"></script>
+
+<script src="{% static 'static_templates/js/comun/particulas.js' %}"></script>
+<script src="{% static 'static_templates/js/pc/publico/solicitudes.js' %}"></script>
+
+</body>
+</html>

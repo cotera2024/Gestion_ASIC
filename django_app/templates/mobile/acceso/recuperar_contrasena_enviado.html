@@ -1,0 +1,37 @@
+{% extends 'mobile/base/base_publica.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'static_templates/css/mobile/acceso/recuperar_contrasena_enviado.css' %}">
+{% endblock extra_css %}
+
+{% block content %}
+<div class="app-welcome-container">
+    <div class="animated-bg"></div>
+
+    <div class="content-card">
+
+        <div class="mail-badge">
+            <i class="fas fa-satellite-dish mr-1"></i> ENLACE ENVIADO
+        </div>
+
+        <div class="icon-wrapper">
+            <i class="fas fa-envelope-open-text"></i>
+        </div>
+
+        <h2 class="app-title">Revisa tu bandeja</h2>
+        <p class="app-subtitle">
+            Hemos enviado las instrucciones a tu correo.<br>
+            <span style="font-size: 12px; opacity: 0.7;">(No olvides revisar la carpeta de <span class="highlight-text">SPAM</span> por si acaso).</span>
+        </p>
+
+        <a href="{% url 'adminlogin' %}" class="btn-return-cyber" id="btn-return">
+            VOLVER AL INICIO <i class="fas fa-home ml-2"></i>
+        </a>
+    </div>
+</div>
+{% endblock content %}
+
+{% block extra_js %}
+<script src="{% static 'static_templates/js/mobile/acceso/recuperar_contrasena_enviado.js' %}"></script>
+{% endblock extra_js %}

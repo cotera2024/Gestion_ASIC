@@ -1,0 +1,101 @@
+{% extends 'mobile/base/base_publica.html' %}
+{% load widget_tweaks static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'static_templates/css/mobile/acceso/inicio_sesion.css' %}">
+<link rel="stylesheet" href="{% static 'static_templates/css/mobile/acceso/recuperar_con_preguntas.css' %}">
+{% endblock extra_css %}
+
+{% block content %}
+<div class="login-wrapper">
+    <div class="recovery-card-mob animate__animated animate__fadeIn">
+        <div class="text-center mb-3">
+            <div style="width: 52px; height: 52px; border-radius: 50%; background: rgba(59, 130, 246, 0.15); border: 2px solid #3b82f6; display: inline-flex; align-items: center; justify-content: center; font-size: 1.5rem; color: #60a5fa; margin-bottom: 10px;">
+                <i class="fas fa-user-shield"></i>
+            </div>
+            <h4 class="font-weight-bold text-white mb-1">Preguntas de seguridad</h4>
+            <p class="text-white-50 small mb-0">No requiere conexión a internet</p>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-danger small mb-3 py-2 px-3" style="border-radius: 8px; font-size: 0.8rem; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5;">
+                    <i class="fas fa-exclamation-triangle mr-1"></i> {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% if fase == 'identificar' %}
+            <p class="text-white-50 small mb-3 text-center" style="font-size: 0.78rem;">
+                Ingrese su usuario para cargar sus preguntas de seguridad.
+            </p>
+
+            <form method="POST" autocomplete="off">
+                {% csrf_token %}
+                <input type="hidden" name="identificar" value="1">
+
+                <div class="form-group mb-3 text-left">
+                    <label class="small text-white-50 mb-1">Nombre de Usuario</label>
+                    {% render_field form_identificar.username class="ultra-input" style="padding-left: 14px;" %}
+                    {% if form_identificar.username.errors %}
+                        <small class="text-danger">{{ form_identificar.username.errors.0 }}</small>
+                    {% endif %}
+                </div>
+
+                <button type="submit" class="btn-ultra-submit" style="background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); color: #fff; font-weight: 700;">
+                    CONTINUAR <i class="fas fa-arrow-right ml-1"></i>
+                </button>
+            </form>
+
+        {% else %}
+            <div class="text-center mb-2">
+                <span class="badge badge-info px-2 py-1" style="font-size: 0.75rem;">
+                    Usuario: {{ username }}
+                </span>
+            </div>
+
+            <form method="POST" autocomplete="off">
+                {% csrf_token %}
+                <input type="hidden" name="responder" value="1">
+                <input type="hidden" name="username" value="{{ username }}">
+
+                <div class="form-group mb-3 text-left">
+                    <div class="question-badge-mob">
+                        {{ pregunta_1 }}
+                    </div>
+                    {% render_field form_respuestas.respuesta_1 class="ultra-input" placeholder="Respuesta 1" style="padding-left: 14px;" %}
+                    {% if form_respuestas.respuesta_1.errors %}
+                        <small class="text-danger">{{ form_respuestas.respuesta_1.errors.0 }}</small>
+                    {% endif %}
+                </div>
+
+                <div class="form-group mb-3 text-left">
+                    <div class="question-badge-mob">
+                        {{ pregunta_2 }}
+                    </div>
+                    {% render_field form_respuestas.respuesta_2 class="ultra-input" placeholder="Respuesta 2" style="padding-left: 14px;" %}
+                    {% if form_respuestas.respuesta_2.errors %}
+                        <small class="text-danger">{{ form_respuestas.respuesta_2.errors.0 }}</small>
+                    {% endif %}
+                </div>
+
+                <button type="submit" class="btn-ultra-submit" style="background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); color: #fff; font-weight: 700;">
+                    VALIDAR RESPUESTAS <i class="fas fa-check ml-1"></i>
+                </button>
+            </form>
+
+            <div class="text-center mt-2">
+                <a href="{% url 'recuperar_por_preguntas' %}" class="small enlace-tactil" style="color: #60a5fa; text-decoration: none; font-size: 0.78rem;">
+                    <i class="fas fa-redo mr-1"></i> Otro usuario
+                </a>
+            </div>
+        {% endif %}
+
+        <div class="text-center mt-3 pt-2 border-top border-secondary">
+            <a href="{% url 'adminlogin' %}" class="enlace-tactil" style="color: #94a3b8; text-decoration: none; font-size: 0.82rem;">
+                <i class="fas fa-arrow-left mr-1"></i> Volver al inicio de sesión
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock content %}

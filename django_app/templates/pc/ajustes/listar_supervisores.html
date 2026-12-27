@@ -1,0 +1,37 @@
+{% extends 'pc/base/base_admin.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Supervisores</h2>
+    <hr>
+
+    <a href="{% url 'crear_supervisor' %}" title="Crear Supervisor">
+        <i class="fas fa-people-group fa-2x"></i>
+    </a>
+
+    <table class="table mt-3">
+        <thead>
+            <tr>
+                <th>Usuario</th>
+                <th>Nombre</th>
+                <th>Apellido</th>
+                <th>Email</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for sup in supervisores %}
+            <tr>
+                <td>{{ sup.username }}</td>
+                <td>{{ sup.first_name }}</td>
+                <td>{{ sup.last_name }}</td>
+                <td>{{ sup.email }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4">No hay supervisores registrados.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

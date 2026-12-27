@@ -1,0 +1,37 @@
+{% extends 'mobile/base/base_publica.html' %}
+{% load static %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'static_templates/css/mobile/publico/bienvenida_publico.css' %}">
+{% endblock extra_css %}
+
+{% block content %}
+
+<div class="app-welcome-container">
+    <div class="animated-bg"></div>
+
+    <div class="content-card animate__animated animate__zoomIn">
+        <div class="icon-wrapper glow-pulse-blue">
+            <i class="fas fa-user-md fa-3x"></i>
+        </div>
+
+        <h1 class="app-title">Portal Público</h1>
+        <p class="app-subtitle">Gestión y Servicios al Personal</p>
+        <div class="separator-line"></div>
+        <p class="instruction-text">¿Qué deseas gestionar hoy?</p>
+
+        <div class="action-buttons">
+            <a class="btn-app btn-news" href="{% url 'ver_noticias' %}">
+                <i class="fas fa-bullhorn"></i> Ver Anuncios
+            </a>
+            <a class="btn-app btn-requests" href="{% url 'solicitudes_trabajador' %}">
+                <i class="fas fa-file-signature"></i> Generar Solicitudes
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock content %}
+
+{% block extra_js %}
+<script src="{% static 'static_templates/js/mobile/publico/bienvenida_publico.js' %}"></script>
+{% endblock extra_js %}

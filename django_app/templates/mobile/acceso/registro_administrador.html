@@ -1,0 +1,168 @@
+{% extends 'mobile/base/base_publica.html' %}
+{% load static %}
+{% load widget_tweaks %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'static_templates/css/mobile/acceso/registro_administrador.css' %}">
+{% endblock extra_css %}
+
+{% block content %}
+<div class="signup-wrapper">
+    <div class="signup-card animate__animated animate__fadeIn">
+
+        <div class="signup-icon-top glow-pulse-purple">
+            <i class="fas fa-user-shield"></i>
+        </div>
+
+        <h3 class="signup-title">Nuevo administrador</h3>
+        <p class="signup-subtitle">Crear cuenta de administrador</p>
+
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger py-2 mb-3 small text-left" style="background: rgba(239, 68, 68, 0.2); border: 1px solid #ef4444; color: #fca5a5; border-radius: 12px;">
+                {% for error in form.non_field_errors %}
+                    <div><i class="fas fa-exclamation-circle mr-1"></i> {{ error }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form method="POST" id="mobileSignupForm" autocomplete="off">
+            {% csrf_token %}
+
+            <div class="form-group-custom">
+                <i class="fas fa-id-card input-icon"></i>
+                {% render_field form.first_name id="mob_first_name" class="custom-input" placeholder="Nombre *" %}
+                {% if form.first_name.errors %}
+                    <div class="error-feedback-mobile"><i class="fas fa-times-circle"></i> {{ form.first_name.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group-custom">
+                <i class="fas fa-id-card-alt input-icon"></i>
+                {% render_field form.last_name id="mob_last_name" class="custom-input" placeholder="Apellido *" %}
+                {% if form.last_name.errors %}
+                    <div class="error-feedback-mobile"><i class="fas fa-times-circle"></i> {{ form.last_name.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group-custom">
+                <i class="fas fa-user-tag input-icon"></i>
+                {% render_field form.username id="mob_username" class="custom-input" placeholder="Nombre de Usuario *" %}
+                {% if form.username.errors %}
+                    <div class="error-feedback-mobile"><i class="fas fa-times-circle"></i> {{ form.username.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group-custom">
+                <i class="fas fa-envelope input-icon"></i>
+                {% render_field form.email id="mob_email" class="custom-input" placeholder="Correo Electrónico *" %}
+                {% if form.email.errors %}
+                    <div class="error-feedback-mobile"><i class="fas fa-times-circle"></i> {{ form.email.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group-custom">
+                <i class="fas fa-lock input-icon"></i>
+                {% render_field form.password id="mob_password" class="custom-input" placeholder="Contraseña *" type="password" %}
+                <button type="button" class="mobile-eye-toggle" onclick="toggleMobilePass('mob_password', this)" tabindex="-1">
+                    <i class="fas fa-eye"></i>
+                </button>
+                {% if form.password.errors %}
+                    <div class="error-feedback-mobile"><i class="fas fa-times-circle"></i> {{ form.password.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group-custom">
+                <i class="fas fa-shield-alt input-icon"></i>
+                {% render_field form.confirm_password id="mob_confirm_password" class="custom-input" placeholder="Confirmar Contraseña *" type="password" %}
+                <button type="button" class="mobile-eye-toggle" onclick="toggleMobilePass('mob_confirm_password', this)" tabindex="-1">
+                    <i class="fas fa-eye"></i>
+                </button>
+                {% if form.confirm_password.errors %}
+                    <div class="error-feedback-mobile"><i class="fas fa-times-circle"></i> {{ form.confirm_password.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <div class="mobile-vault-check">
+                <div class="mobile-req-item" id="m-req-len">
+                    <i class="far fa-circle"></i> <span>Más de 8 caracteres</span>
+                </div>
+                <div class="mobile-req-item" id="m-req-upper">
+                    <i class="far fa-circle"></i> <span>Al menos 1 Mayúscula</span>
+                </div>
+                <div class="mobile-req-item" id="m-req-sym">
+                    <i class="far fa-circle"></i> <span>Símbolo (# @ % &)</span>
+                </div>
+                <div class="mobile-req-item" id="m-req-match">
+                    <i class="far fa-circle"></i> <span>Contraseñas coinciden</span>
+                </div>
+            </div>
+
+            <button type="button" class="btn-mobile-gen mb-3" onclick="generateMobilePassword()">
+                <i class="fas fa-magic mr-1"></i> Generar Contraseña Segura
+            </button>
+
+            <div class="mt-3 pt-3 border-top border-secondary text-left">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <span class="font-weight-bold text-info" style="font-size: 0.85rem;">
+                        <i class="fas fa-user-shield mr-1"></i> Preguntas de seguridad
+                    </span>
+                    <span class="badge badge-primary" style="font-size: 0.65rem;">Sin internet</span>
+                </div>
+                <p class="text-white-50 small mb-3" style="font-size: 0.75rem; line-height: 1.3;">
+                    Configure sus preguntas de seguridad. Al finalizar podrá descargar su archivo de recuperación (.key).
+                </p>
+
+                <div class="form-group-custom">
+                    <i class="fas fa-question-circle input-icon"></i>
+                    {% render_field form.pregunta_1 id="mob_pregunta_1" class="custom-input form-select" style="padding-left: 42px; font-size: 0.82rem; height: 48px; background: rgba(30, 41, 59, 0.85); color: #fff;" %}
+                    {% if form.pregunta_1.errors %}
+                        <div class="error-feedback-mobile"><i class="fas fa-times-circle"></i> {{ form.pregunta_1.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group-custom">
+                    <i class="fas fa-comment-dots input-icon"></i>
+                    {% render_field form.respuesta_1 id="mob_respuesta_1" class="custom-input" placeholder="Respuesta 1 *" %}
+                    {% if form.respuesta_1.errors %}
+                        <div class="error-feedback-mobile"><i class="fas fa-times-circle"></i> {{ form.respuesta_1.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group-custom">
+                    <i class="fas fa-question-circle input-icon"></i>
+                    {% render_field form.pregunta_2 id="mob_pregunta_2" class="custom-input form-select" style="padding-left: 42px; font-size: 0.82rem; height: 48px; background: rgba(30, 41, 59, 0.85); color: #fff;" %}
+                    {% if form.pregunta_2.errors %}
+                        <div class="error-feedback-mobile"><i class="fas fa-times-circle"></i> {{ form.pregunta_2.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group-custom">
+                    <i class="fas fa-comment-dots input-icon"></i>
+                    {% render_field form.respuesta_2 id="mob_respuesta_2" class="custom-input" placeholder="Respuesta 2 *" %}
+                    {% if form.respuesta_2.errors %}
+                        <div class="error-feedback-mobile"><i class="fas fa-times-circle"></i> {{ form.respuesta_2.errors.0 }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <button type="submit" class="btn-neon-purple mt-2" id="mobBtnSubmit" disabled>
+                Registrar administrador <i class="fas fa-check-circle ml-2"></i>
+            </button>
+
+        </form>
+
+        {% if admin_exists %}
+        <div class="mt-4 pt-3 border-top border-secondary">
+            <p class="text-muted small mb-1">¿Ya tienes una cuenta de administrador?</p>
+             <a href="{% url 'adminlogin' %}" class="login-link">
+                <i class="fas fa-sign-in-alt"></i> Volver al inicio de sesión
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock content %}
+
+{% block extra_js %}
+<script src="{% static 'static_templates/js/mobile/acceso/registro_administrador.js' %}"></script>
+{% endblock extra_js %}

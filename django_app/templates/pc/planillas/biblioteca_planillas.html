@@ -1,0 +1,385 @@
+{% extends 'pc/biblioteca/organizador_documentos.html' %}
+{% load static %}
+
+{% block extra_css %}
+{% if system_config.graficos != 'disabled' and system_config.optimizacion != 'enabled' %}<link href="{% static 'vendor/animate/animate.min.css' %}" rel="stylesheet" />{% endif %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'static_templates/css/pc/planillas/biblioteca_planillas.css' %}">
+<link rel="stylesheet" href="{% static 'static_templates/css/comun/gestor_carpetas.css' %}">
+{% if system_config.graficos == 'disabled' %}
+<link rel="stylesheet" href="{% static 'static_templates/tools/optimizador/optimizador.css' %}">
+{% endif %}
+{% endblock %}
+
+{% block sub_content %}
+<div class="container-fluid px-4 mt-4">
+
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h4 class="font-weight-bold mb-0">Biblioteca Digital</h4>
+            <p class="text-muted small mb-0">Organiza Tus Planillas</p>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+            <a href="{% url 'listar_planillas' %}" class="btn-gestor-sm mr-2" style="background-color: #343a40; color: white; padding: 8px 16px; border-radius: 8px; text-decoration: none; font-weight: 600;" title="Gestor de Planillas y Formularios">
+                <i class="fas fa-folder-open mr-2" style="color: #ffc107;"></i>Gestor
+            </a>
+            <button class="btn-edit-main" onclick="abrirGestorArchivos()" title="Gestionar Archivos y Carpetas">
+                <i class="fas fa-pen"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="files-header">
+        <div class="btn-general active" onclick="filtrarPorCarpeta('TODOS', this)" title="Ver todas las planillas">
+            <i class="fas fa-layer-group"></i> General
+        </div>
+        <div class="folders-carousel" id="mainFolderCarousel">
+            {% for carpeta in carpetas %}
+            <div class="btn-folder" data-id="{{ carpeta.id }}" onclick="filtrarPorCarpeta('{{ carpeta.id }}', this)" title="Carpeta: {{ carpeta.nombre }}">
+                <i class="fas {{ carpeta.icono }}"></i> {{ carpeta.nombre }}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="scrolling-wrapper" id="carruselPlanillas">
+        {% for planilla in planillas %}
+        <div class="planilla-card" id="card_planilla_{{ planilla.id }}" data-id="{{ planilla.id }}" data-folder="{{ planilla.carpeta_id|default:'0' }}" onclick="seleccionarPlanilla(this, '{{ planilla.id }}')" title="Seleccionar planilla: {{ planilla.nombre }}">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <i class="fas fa-file-alt text-primary" style="font-size: 1.2rem;"></i>
+                <span class="badge badge-light border" style="font-size: 0.7rem;">{{ planilla.fecha_creacion|date:"d/m" }}</span>
+            </div>
+            <h6 class="font-weight-bold mb-0 text-truncate text-dark" title="{{ planilla.nombre }}" style="font-size: 0.85rem;">{{ planilla.nombre }}</h6>
+        </div>
+        {% endfor %}
+        <div id="noDataAlert" class="alert alert-light w-100 text-center text-muted" style="display: {% if planillas %}none{% else %}block{% endif %};">No hay planillas visibles.</div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-5 table-card">
+        <div class="card-header bg-white border-bottom py-3 card-header-actions">
+            <div class="row align-items-center w-100 m-0">
+                <div class="col-md-4 pl-0 d-flex align-items-center">
+                    <div id="toolsSelectionMode" class="btn-group btn-group-sm animate__animated animate__fadeInLeft">
+                        <button type="button" class="btn btn-outline-primary font-weight-bold" onclick="seleccionarTodo()" title="Seleccionar todas las filas">
+                            <i class="fas fa-check-double mr-1"></i> Todo
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary font-weight-bold" onclick="deseleccionarTodo()" title="Deseleccionar todas las filas">
+                            <i class="fas fa-times mr-1"></i> Nada
+                        </button>
+                    </div>
+                    <h6 class="font-weight-bold text-muted mb-0" id="lblVistaDatos"><i class="fas fa-table mr-2"></i>Vista de Datos</h6>
+                </div>
+                <div class="col-md-4 text-center">
+                    <div class="btn-group w-100" role="group">
+                        <button type="button" class="btn btn-light mode-btn btn-mode-select active" onclick="setTableMode('select')" title="Modo Selección para exportar registros">
+                            <i class="fas fa-check-square mr-2"></i>Selección
+                        </button>
+                        <button type="button" class="btn btn-light mode-btn btn-mode-edit" onclick="setTableMode('edit')" title="Modo Edición de respuestas">
+                            <i class="fas fa-pen mr-2"></i>Editar
+                        </button>
+                        <button type="button" class="btn btn-light mode-btn btn-mode-delete" onclick="setTableMode('delete')" title="Modo Eliminación de respuestas">
+                            <i class="fas fa-trash mr-2"></i>Eliminar
+                        </button>
+                    </div>
+                </div>
+                <div class="col-md-4 text-right pr-0">
+                    <button id="btnLlenarPlanilla" class="btn btn-primary btn-sm font-weight-bold shadow-sm" disabled title="Llenar nueva respuesta para esta planilla">
+                        <i class="fas fa-plus mr-1"></i> Nuevo
+                    </button>
+                    <button id="btnAbrirExportar" class="btn btn-success btn-sm font-weight-bold shadow-sm" disabled onclick="abrirModalExportar()" title="Exportar seleccionados a Microsoft Excel">
+                        <i class="fas fa-file-excel mr-1"></i> Exportar (<span id="countGlobal">0</span>)
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-body p-0">
+            <div id="panelSeleccionados" class="selection-panel mx-3 mt-3">
+                <div class="selection-header bg-success text-white p-2 d-flex justify-content-between align-items-center" style="border-radius: 8px 8px 0 0;">
+                    <span class="font-weight-bold"><i class="fas fa-clipboard-list mr-2"></i>REGISTROS SELECCIONADOS</span>
+                    <div>
+                        <span class="badge badge-light text-success mr-2 font-weight-bold" id="badgeTotalSel">0</span>
+                        <button class="btn btn-sm btn-light text-danger py-0 font-weight-bold" onclick="limpiarSeleccion()" style="font-size: 0.8rem;" title="Limpiar registros seleccionados"><i class="fas fa-trash mr-1"></i>Limpiar</button>
+                    </div>
+                </div>
+                <div id="listaSeleccionados" class="selection-list p-0 border border-success border-top-0"></div>
+            </div>
+
+            <div class="search-bar-container">
+                <div class="input-group">
+                    <div class="input-group-prepend">
+                        <span class="input-group-text bg-white border-right-0"><i class="fas fa-search text-muted"></i></span>
+                    </div>
+                    <input type="text" id="searchInput" class="form-control border-left-0" placeholder="Buscar trabajador..." disabled>
+                </div>
+            </div>
+
+            <div id="respuestasContainer" class="table-container table-mode-select p-0">
+                <div class="d-flex flex-column align-items-center justify-content-center py-5 text-muted opacity-50">
+                    <i class="fas fa-mouse-pointer fa-3x mb-3"></i>
+                    <p>Selecciona una planilla arriba.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalNuevaCarpeta" tabindex="-1" role="dialog" style="z-index: 1060;">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden;">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title font-weight-bold"><i class="fas fa-folder-plus mr-2"></i>Nueva Carpeta</h5>
+                <button type="button" class="close text-white" data-dismiss="modal" title="Cerrar ventana"><span>&times;</span></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="form-group mb-3">
+                    <label class="font-weight-bold small text-muted mb-1"><i class="fas fa-tag mr-1 text-primary"></i> Nombre de la Carpeta:</label>
+                    <input type="text" id="nombreCarpeta" maxlength="100" class="form-control font-weight-bold" placeholder="Ej: Médicos 2026..." autocomplete="off">
+                </div>
+                <label class="font-weight-bold small text-muted mb-1"><i class="fas fa-icons mr-1 text-primary"></i> Selecciona un Icono:</label>
+                <div class="icon-grid" style="max-height: 240px; overflow-y: auto;">
+                    <i class="fas fa-folder icon-option selected" data-val="fa-folder" title="Carpeta general"></i>
+                    <i class="fas fa-folder-open icon-option" data-val="fa-folder-open" title="Carpeta abierta"></i>
+                    <i class="fas fa-folder-plus icon-option" data-val="fa-folder-plus" title="Añadir"></i>
+                    <i class="fas fa-archive icon-option" data-val="fa-archive" title="Archivo"></i>
+                    <i class="fas fa-boxes icon-option" data-val="fa-boxes" title="Cajas de archivo"></i>
+                    <i class="fas fa-box icon-option" data-val="fa-box" title="Caja"></i>
+                    <i class="fas fa-file-alt icon-option" data-val="fa-file-alt" title="Documento general"></i>
+                    <i class="fas fa-file-medical icon-option" data-val="fa-file-medical" title="Expediente médico"></i>
+                    <i class="fas fa-file-medical-alt icon-option" data-val="fa-file-medical-alt" title="Informe médico"></i>
+                    <i class="fas fa-file-invoice icon-option" data-val="fa-file-invoice" title="Factura o planilla"></i>
+                    <i class="fas fa-file-signature icon-option" data-val="fa-file-signature" title="Documento firmado"></i>
+                    <i class="fas fa-clipboard-list icon-option" data-val="fa-clipboard-list" title="Lista de verificación"></i>
+                    <i class="fas fa-clipboard-check icon-option" data-val="fa-clipboard-check" title="Control completado"></i>
+                    <i class="fas fa-paste icon-option" data-val="fa-paste" title="Portapapeles"></i>
+                    <i class="fas fa-book icon-option" data-val="fa-book" title="Libro / Registro"></i>
+                    <i class="fas fa-book-medical icon-option" data-val="fa-book-medical" title="Manual médico"></i>
+
+                    <i class="fas fa-hospital icon-option" data-val="fa-hospital" title="Hospital / CDI"></i>
+                    <i class="fas fa-clinic-medical icon-option" data-val="fa-clinic-medical" title="Clínica / Consulta"></i>
+                    <i class="fas fa-user-md icon-option" data-val="fa-user-md" title="Médico"></i>
+                    <i class="fas fa-user-nurse icon-option" data-val="fa-user-nurse" title="Enfermería"></i>
+                    <i class="fas fa-stethoscope icon-option" data-val="fa-stethoscope" title="Estetoscopio"></i>
+                    <i class="fas fa-heartbeat icon-option" data-val="fa-heartbeat" title="Cardiología"></i>
+                    <i class="fas fa-briefcase-medical icon-option" data-val="fa-briefcase-medical" title="Maletín médico"></i>
+                    <i class="fas fa-first-aid icon-option" data-val="fa-first-aid" title="Primeros auxilios"></i>
+                    <i class="fas fa-ambulance icon-option" data-val="fa-ambulance" title="Ambulancia"></i>
+                    <i class="fas fa-procedures icon-option" data-val="fa-procedures" title="Hospitalización"></i>
+                    <i class="fas fa-pills icon-option" data-val="fa-pills" title="Farmacia"></i>
+                    <i class="fas fa-prescription icon-option" data-val="fa-prescription" title="Recetas"></i>
+                    <i class="fas fa-syringe icon-option" data-val="fa-syringe" title="Inyectables"></i>
+                    <i class="fas fa-vial icon-option" data-val="fa-vial" title="Muestras"></i>
+                    <i class="fas fa-microscope icon-option" data-val="fa-microscope" title="Microscopio"></i>
+                    <i class="fas fa-dna icon-option" data-val="fa-dna" title="Genética"></i>
+                    <i class="fas fa-shield-virus icon-option" data-val="fa-shield-virus" title="Epidemiología"></i>
+                    <i class="fas fa-thermometer-half icon-option" data-val="fa-thermometer-half" title="Temperatura"></i>
+
+                    <i class="fas fa-users icon-option" data-val="fa-users" title="Personal"></i>
+                    <i class="fas fa-user-tie icon-option" data-val="fa-user-tie" title="Dirección"></i>
+                    <i class="fas fa-user-check icon-option" data-val="fa-user-check" title="Personal Activo"></i>
+                    <i class="fas fa-id-card icon-option" data-val="fa-id-card" title="Identificación"></i>
+                    <i class="fas fa-calendar-alt icon-option" data-val="fa-calendar-alt" title="Cronogramas"></i>
+                    <i class="fas fa-clock icon-option" data-val="fa-clock" title="Horarios"></i>
+                    <i class="fas fa-tasks icon-option" data-val="fa-tasks" title="Tareas"></i>
+                    <i class="fas fa-chart-line icon-option" data-val="fa-chart-line" title="Estadísticas"></i>
+                    <i class="fas fa-chart-pie icon-option" data-val="fa-chart-pie" title="Indicadores"></i>
+                    <i class="fas fa-database icon-option" data-val="fa-database" title="Base de datos"></i>
+                    <i class="fas fa-envelope icon-option" data-val="fa-envelope" title="Correspondencia"></i>
+                    <i class="fas fa-shield-alt icon-option" data-val="fa-shield-alt" title="Seguridad"></i>
+                    <i class="fas fa-lock icon-option" data-val="fa-lock" title="Confidencial"></i>
+                    <i class="fas fa-tag icon-option" data-val="fa-tag" title="Etiqueta"></i>
+                    <i class="fas fa-star icon-option" data-val="fa-star" title="Destacados"></i>
+                    <i class="fas fa-cog icon-option" data-val="fa-cog" title="Ajustes"></i>
+                </div>
+            </div>
+            <div class="modal-footer bg-light border-top-0 d-flex justify-content-between p-3">
+                <button type="button" class="btn btn-secondary px-4 font-weight-bold rounded-pill" data-dismiss="modal" title="Cancelar">
+                    <i class="fas fa-times mr-1"></i> Cancelar
+                </button>
+                <button type="button" class="btn btn-primary px-4 font-weight-bold rounded-pill shadow-sm" onclick="crearCarpeta()" title="Crear Carpeta">
+                    <i class="fas fa-check mr-1"></i> Crear Carpeta
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalGestor" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+        <div class="modal-content border-0 shadow-lg" style="background: #f8f9fa;">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title font-weight-bold text-dark"><i class="fas fa-cubes mr-2"></i>Organizador</h5>
+                <button type="button" class="close" data-dismiss="modal" title="Cerrar ventana"><span>&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="font-weight-bold text-primary mb-0" id="tituloVistaGestor">
+                        <i class="fas fa-eye mr-2"></i>Viendo: General
+                    </h6>
+                    <div id="controlsPapelera" style="display:none;">
+                        <button class="btn btn-sm btn-outline-danger font-weight-bold" onclick="vaciarPapelera()" title="Vaciar Papelera">
+                            <i class="fas fa-dumpster-fire mr-1"></i>Vaciar Papelera
+                        </button>
+                    </div>
+                </div>
+
+                <div class="manager-area bg-white" id="poolVisualizador">
+                    {% for p in planillas %}
+                    <div class="drag-item item-activo" draggable="true" id="modal_item_p_{{ p.id }}" data-type="planilla" data-id="{{ p.id }}" data-nombre="{{ p.nombre }}" data-fecha="{{ p.fecha_creacion|date:'d/m' }}" data-prev-folder="{{ p.carpeta_id|default:'0' }}" data-folder="{{ p.carpeta_id|default:'0' }}">
+                        <i class="fas fa-file-alt"></i>
+                        <span class="text-truncate w-100 mt-1" title="{{ p.nombre }}">{{ p.nombre }}</span>
+                    </div>
+                    {% endfor %}
+
+                    {% for p in papelera_planillas %}
+                    <div class="drag-item item-papelera is-deleted" draggable="true" id="modal_item_p_{{ p.id }}" data-type="planilla" data-id="{{ p.id }}" data-nombre="{{ p.nombre }}" data-fecha="{{ p.fecha_creacion|date:'d/m' }}" data-prev-folder="{{ p.carpeta_id|default:'0' }}" data-folder="papelera" style="display:none;">
+                        <button class="btn-quick-restore" onclick="restaurarItemDirecto(event, 'planilla', '{{ p.id }}')" title="Restaurar al sistema"><i class="fas fa-undo"></i></button>
+                        <button class="btn-delete-permanent" onclick="eliminarDefinitivo(event, 'planilla', '{{ p.id }}')" title="Eliminar definitivamente"><i class="fas fa-times"></i></button>
+                        <i class="fas fa-file-excel text-danger"></i>
+                        <span class="text-truncate w-100 mt-1">{{ p.nombre }}</span>
+                    </div>
+                    {% endfor %}
+
+                    {% for c in papelera_carpetas %}
+                    <div class="drag-item item-papelera is-deleted" draggable="true" id="drag_folder_trash_{{ c.id }}" data-type="carpeta" data-id="{{ c.id }}" data-nombre="{{ c.nombre }}" data-icon="{{ c.icono }}" data-folder="papelera" style="display:none;">
+                        <button class="btn-quick-restore" onclick="restaurarItemDirecto(event, 'carpeta', '{{ c.id }}')" title="Restaurar al sistema"><i class="fas fa-undo"></i></button>
+                        <button class="btn-delete-permanent" onclick="eliminarDefinitivo(event, 'carpeta', '{{ c.id }}')" title="Eliminar definitivamente"><i class="fas fa-times"></i></button>
+                        <i class="fas {{ c.icono }} text-danger"></i>
+                        <span class="text-truncate w-100 mt-1">{{ c.nombre }}</span>
+                    </div>
+                    {% endfor %}
+
+                    <div id="emptyMsg" class="w-100 text-center text-muted py-4" style="display:none;">
+                        <i class="fas fa-inbox fa-2x mb-2 opacity-50"></i><br>Carpeta vacía
+                    </div>
+                </div>
+
+                <h6 class="font-weight-bold text-muted ml-1 mt-3 small text-uppercase">Destinos & Carpetas</h6>
+                <div class="unified-destinations">
+                    <div class="dest-fixed">
+                        <div class="drop-zone trash-zone" data-folder="papelera" onclick="verPapelera()">
+                            <i class="fas fa-trash-alt"></i> Papelera
+                        </div>
+                        <div class="drop-zone general-zone" data-folder="0" onclick="verContenidoCarpeta('0', 'General')">
+                            <i class="fas fa-layer-group"></i> Sin Organizar
+                        </div>
+                        <div class="btn-new-folder-modal" onclick="$('#modalNuevaCarpeta').modal('show')">
+                            <i class="fas fa-plus mb-2"></i> Nueva<br>Carpeta
+                        </div>
+                    </div>
+                    <div class="dest-scroll" id="zonaRestauracion">
+                        <div id="cardRestaurarMasiva" class="drop-zone special-restore-card" style="display:none;" data-folder="restaurar">
+                            <i class="fas fa-trash-restore-alt fa-2x mb-2"></i>
+                            <span>SOLTAR PARA RESTAURAR</span>
+                        </div>
+                        {% for c in carpetas %}
+                        <div class="drop-zone draggable-folder" draggable="true" data-type="carpeta" data-id="{{ c.id }}" data-folder="{{ c.id }}" data-nombre="{{ c.nombre }}" data-icon="{{ c.icono }}" onclick="verContenidoCarpeta('{{ c.id }}', '{{ c.nombre }}')">
+                            <i class="fas {{ c.icono }}"></i> {{ c.nombre }}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-0 bg-light">
+                <button type="button" class="btn btn-secondary font-weight-bold px-4" data-dismiss="modal" title="Cerrar ventana">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalPlanilla" tabindex="-1" role="dialog" aria-hidden="true" data-backdrop="static">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable" role="document">
+        <div class="modal-content border-0 shadow-lg position-relative">
+            <div id="modalLoadingOverlay" class="loading-overlay" style="display:none;">
+                <div class="text-center">
+                    <div class="spinner-border text-primary" role="status"></div>
+                    <p class="mt-2 font-weight-bold text-muted small">Guardando cambios...</p>
+                </div>
+            </div>
+            <div class="modal-header bg-light border-bottom-0 pb-0">
+                <h5 class="modal-title font-weight-bold text-dark" id="modalTitulo">Registro</h5>
+                <button type="button" class="close" data-dismiss="modal" title="Cerrar ventana"><span>&times;</span></button>
+            </div>
+            <div class="modal-body"><div id="form-render-wrap" class="px-2"></div></div>
+            <div class="modal-footer border-top-0 pt-0">
+                <input type="hidden" id="editId" value="">
+                <button type="button" class="btn btn-light text-secondary font-weight-bold btn-sm" data-dismiss="modal" id="btnCancelarModal" title="Cancelar y cerrar ventana">Cancelar</button>
+                <button type="button" class="btn btn-primary font-weight-bold btn-sm px-4" id="btnGuardarPlanilla" title="Guardar">
+                    <span class="normal-text">Guardar</span>
+                    <span class="loading-text d-none"><i class="fas fa-spinner fa-spin mr-1"></i></span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalExportar" tabindex="-1" role="dialog" data-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 15px; overflow: hidden;">
+
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title font-weight-bold"><i class="fas fa-file-excel mr-2"></i> Exportar Registros</h5>
+                <button type="button" class="close text-white" data-dismiss="modal" title="Cerrar ventana"><span>&times;</span></button>
+            </div>
+
+            <div class="modal-body bg-white p-4" style="overflow-y: auto; max-height: 60vh;">
+                <form id="formExportar" method="POST" action="">
+                    {% csrf_token %}
+                    <div id="containerIdsOcultos"></div>
+
+                    <p id="msgExportMode" class="text-center font-weight-bold text-muted mb-4"></p>
+
+                    <div class="custom-control custom-checkbox mb-4 p-3 bg-light border rounded sticky-top shadow-sm" style="z-index: 5;">
+                        <input type="checkbox" class="custom-control-input" id="checkAllExport" checked>
+                        <label class="custom-control-label font-weight-bold text-success" for="checkAllExport" style="font-size: 1.1rem; cursor: pointer;">Marcar / Desmarcar Todas las Columnas</label>
+                    </div>
+
+                    <div class="export-grid row px-2" id="containerCheckboxes"></div>
+                </form>
+            </div>
+
+            <div class="modal-footer bg-light" style="border-top: 1px solid #dee2e6;">
+                <button type="button" class="btn btn-secondary font-weight-bold px-4" data-dismiss="modal" title="Cancelar y cerrar ventana">Cancelar</button>
+                <button type="submit" form="formExportar" class="btn btn-success font-weight-bold px-5 shadow" title="Descargar Archivo Excel">
+                    <i class="fas fa-download mr-2"></i> Descargar Archivo Excel
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div id="excel-reactor-overlay" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(15,23,42,0.98); z-index:9999999; flex-direction:column; align-items:center; justify-content:center;">
+    <div class="reactor-container" style="position:relative; width:160px; height:160px; display:flex; align-items:center; justify-content:center; margin-bottom:30px;">
+        <div class="reactor-ring-outer" style="position:absolute; width:100%; height:100%; border:5px dashed rgba(16,185,129,0.5); border-radius:50%; animation:spin-outer 15s linear infinite;"></div>
+        <div class="reactor-ring-inner" style="position:absolute; width:70%; height:70%; border:5px solid transparent; border-top-color:#10b981; border-bottom-color:#34d399; border-radius:50%; animation:spin-inner 2s cubic-bezier(0.4,0,0.2,1) infinite;"></div>
+        <div class="reactor-core" style="position:absolute; width:45%; height:45%; background:radial-gradient(circle, #059669 0%, #064e3b 100%); border-radius:50%; display:flex; align-items:center; justify-content:center; box-shadow:0 0 40px rgba(16,185,129,0.8); animation:pulse-core 1.5s ease-in-out infinite alternate;">
+            <i class="fas fa-file-excel fa-3x text-white"></i>
+        </div>
+    </div>
+    <h2 class="reactor-title" style="color:#10b981; font-family:'Courier New', monospace; font-weight:900; font-size:2.5rem; letter-spacing:6px; margin:0; text-shadow:0 0 15px rgba(16,185,129,0.6); animation:glitch 3s infinite;">Generando Excel</h2>
+    <p class="reactor-subtitle" style="color:#94a3b8; font-family:monospace; font-size:1.1rem; margin-top:15px;">Preparando el archivo. Por favor espere...</p>
+    <div class="reactor-progress-bar" style="width:300px; height:6px; background:rgba(255,255,255,0.1); border-radius:3px; margin-top:25px; overflow:hidden; position:relative;">
+        <div class="reactor-progress-fill" style="position:absolute; top:0; left:0; height:100%; background:#10b981; box-shadow:0 0 15px #10b981; animation:progress-load 2s ease-in-out infinite;"></div>
+    </div>
+</div>
+
+{% endblock %}
+{% block extra_js %}
+{{ block.super }}
+<script src="{% static 'vendor/formbuilder/form-render.min.js' %}"></script>
+{{ gestor_estado_inicial|json_script:"gestor-estado-inicial" }}
+<script>
+    window.CSRF_TOKEN = '{{ csrf_token }}';
+    window.FORMBUILDER_URL = "{% static 'vendor/formbuilder/' %}";
+</script>
+<script src="{% static 'static_templates/js/comun/gestor_carpetas.js' %}"></script>
+<script src="{% static 'static_templates/js/comun/motor_calculos_planilla.js' %}"></script>
+<script src="{% static 'static_templates/js/pc/planillas/biblioteca_planillas.js' %}"></script>
+
+{% endblock %}
+
+{% block css_tablas %}{% include "pc/base/librerias/tablas_css.html" %}{% endblock %}
+{% block js_tablas %}{% include "pc/base/librerias/tablas_js.html" %}{% endblock %}
+
+{% block js_jquery_ui %}{% include "pc/base/librerias/jquery_ui.html" %}{% endblock %}

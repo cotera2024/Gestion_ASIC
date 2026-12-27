@@ -1,0 +1,64 @@
+.login-wrapper {
+    flex-grow: 1;
+    width: 100%;
+    position: relative;
+    background: #102a38;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 96px 16px 40px;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+.glass-card {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    max-width: 420px;
+    margin-top: 24px;
+    background: #16202a;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: var(--radius, 8px);
+    padding: 60px 36px 36px;
+    text-align: center;
+    box-shadow: var(--shadow-md);
+}
+
+.security-avatar {
+    width: 84px; height: 84px;
+    background: var(--color-acento, #0b5d78);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px; color: #ffffff;
+    position: absolute; top: -42px; left: 50%;
+    transform: translateX(-50%);
+    box-shadow: var(--shadow-md);
+    border: 4px solid #102a38;
+}
+
+.welcome-text { color: #ffffff; font-weight: 700; letter-spacing: 0.5px; margin-top: 10px; }
+.input-container { position: relative; margin-bottom: 18px; }
+.input-icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: #a3b0bd; font-size: 16px; z-index: 2; transition: color 0.2s; }
+
+.ultra-input {
+    width: 100%; background: #1f2a36;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    padding: 13px 16px 13px 46px; border-radius: var(--radius, 8px);
+    color: #ffffff; font-size: 0.95rem; outline: none; transition: border-color 0.2s;
+}
+
+.ultra-input:focus { border-color: var(--color-acento, #0b5d78); box-shadow: 0 0 0 3px rgba(11, 93, 120, 0.28); }
+
+.btn-ultra-submit {
+    width: 100%; padding: 13px 16px;
+    background: var(--color-acento, #0b5d78);
+    border: none; border-radius: var(--radius, 8px);
+    color: #ffffff; font-weight: 600; font-size: 1rem;
+    cursor: pointer; transition: background-color 0.2s, transform 0.2s;
+    box-shadow: var(--shadow-sm);
+}
+
+.btn-ultra-submit:hover { background: var(--color-acento-hover, #08485e); transform: translateY(-1px); }
+@keyframes cardEntrance { from { opacity: 0; transform: translateY(50px) scale(0.9); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes glowPulse { 0% { box-shadow: var(--shadow-sm); } 100% { box-shadow: var(--shadow-sm); } }

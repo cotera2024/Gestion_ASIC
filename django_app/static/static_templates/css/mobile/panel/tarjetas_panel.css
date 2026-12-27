@@ -1,0 +1,88 @@
+html,
+body,
+body.mobile-layout {
+    overflow: hidden !important;
+    height: 100% !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overscroll-behavior: none !important;
+    touch-action: none;
+}
+
+#main-content {
+    height: 100% !important;
+    height: 100dvh !important;
+    overflow: hidden !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.dashboard-background-fixed {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    background-size: cover;
+    background-position: center calc(50% - clamp(36px, 5.5vh, 48px));
+    background-repeat: no-repeat;
+    z-index: 0;
+}
+
+.dashboard-greeting-wrapper {
+    position: fixed;
+    top: calc(56px + env(safe-area-inset-top, 0px) + 6px);
+    left: 14px;
+    right: 14px;
+    z-index: 10;
+    pointer-events: none;
+}
+
+.dashboard-compact-card {
+    pointer-events: auto;
+    display: flex;
+    align-items: stretch;
+    background: rgba(16, 42, 56, 0.92);
+    border-radius: var(--radius, 8px);
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: var(--shadow-md);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.greeting-accent-bar {
+    width: 5px;
+    background: var(--color-acento, #0b5d78);
+    flex-shrink: 0;
+}
+
+.greeting-content {
+    padding: 9px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.greeting-user-title {
+    color: #ffffff !important;
+    font-size: clamp(1.15rem, 3.8vw, 1.35rem);
+    font-weight: 700;
+    line-height: 1.2;
+    margin: 0 0 1px 0;
+    letter-spacing: -0.2px;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+
+.greeting-user-subtitle {
+    color: #cbd5e1 !important;
+    font-size: clamp(0.75rem, 2.6vw, 0.84rem);
+    font-weight: 500;
+    margin: 0;
+    letter-spacing: 0.1px;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}

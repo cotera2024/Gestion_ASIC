@@ -1,0 +1,90 @@
+.vault-wrapper {
+        min-height: calc(85vh - 70px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2.5rem 1.5rem;
+        background: radial-gradient(circle at center, #16202a 0%, #090d16 100%);
+    }
+    .vault-download-card {
+        background: rgba(15, 23, 42, 0.96);
+        border: 1px solid rgba(245, 158, 11, 0.4);
+        border-radius: var(--radius, 8px);
+box-shadow: var(--shadow-sm);
+        color: #f8fafc;
+        max-width: 680px;
+        width: 100%;
+        margin: 0 auto;
+        padding: 42px 36px;
+        text-align: center;
+    }
+    .vault-shield-icon {
+        width: 76px;
+        height: 76px;
+        border-radius: 50%;
+        background: rgba(16, 185, 129, 0.15);
+        border: 2px solid #10b981;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.2rem;
+        color: #34d399;
+        margin-bottom: 18px;
+        box-shadow: var(--shadow-sm);
+    }
+    .vault-info-banner {
+        background: rgba(245, 158, 11, 0.12);
+        border: 1px solid rgba(245, 158, 11, 0.45);
+        border-radius: var(--radius, 8px);
+        padding: 16px 20px;
+        color: #fef08a;
+        text-align: left;
+        margin: 24px 0;
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+    }
+    .key-security-box {
+        background: rgba(30, 41, 59, 0.7);
+        border: 2px dashed rgba(245, 158, 11, 0.6);
+        border-radius: var(--radius, 8px);
+        padding: 26px;
+        text-align: center;
+        margin: 24px 0;
+    }
+    .btn-vault-download {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        color: #102a38 !important;
+        font-weight: 800;
+        padding: 15px 34px;
+        border-radius: var(--radius, 8px);
+        border: none;
+        box-shadow: 0 6px 25px rgba(245, 158, 11, 0.45);
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 1.1rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    .btn-vault-download:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(245, 158, 11, 0.65);
+        color: #000 !important;
+    }
+    .btn-vault-continue {
+        background: rgba(30, 41, 59, 0.85);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #6c7b88;
+        font-weight: 600;
+        padding: 12px 28px;
+        border-radius: var(--radius, 8px);
+        transition: all 0.25s ease;
+        font-size: 0.95rem;
+    }
+    .btn-vault-continue:hover {
+        background: rgba(59, 130, 246, 0.2);
+        color: #60a5fa;
+        border-color: #3b82f6;
+    }

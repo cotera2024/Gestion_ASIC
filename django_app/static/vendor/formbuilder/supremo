@@ -1,0 +1,65 @@
+// Traducción avanzada para FormBuilder al español
+document.addEventListener("DOMContentLoaded", function () {
+
+  function traducirFormBuilder() {
+    const traducciones = {
+      "Label": "Etiqueta",
+      "Required": "Requerido",
+      "Text Field": "Campo de texto",
+      "Number": "Número",
+      "Date Field": "Campo de fecha",
+      "File Upload": "Subir archivo",
+      "Select": "Lista desplegable",
+      "Checkbox Group": "Casillas de verificación",
+      "Radio Group": "Grupo de opciones",
+      "Button": "Botón",
+      "Help Text": "Texto de ayuda",
+      "Placeholder": "Marcador de posición",
+      "Class": "Clase CSS",
+      "Name": "Nombre del campo",
+      "Access": "Acceso",
+      "Limit access to one or more of the following roles:": "Limita el acceso a uno o más de los siguientes roles:",
+      "Value": "Valor",
+      "Type": "Tipo",
+      "Options": "Opciones",
+      "Add Option +": "Agregar opción +",
+      "Option 1": "Opción 1",
+      "Option 2": "Opción 2",
+      "Option 3": "Opción 3",
+      "Enable Other": "Habilitar 'Otro'",
+      "Allow users to enter an unlisted option": "Permitir que los usuarios ingresen una opción no listada",
+      "Inline": "En línea",
+      "Show radio inline": "Mostrar opciones en línea",
+      "Multiple Files": "Múltiples archivos",
+      "Allow users to upload multiple files": "Permitir subir múltiples archivos",
+      "Max Length": "Longitud máxima",
+      "Min": "Mínimo",
+      "Max": "Máximo",
+      "Step": "Paso",
+      "Close": "Cerrar"
+    };
+
+    const reemplazarTexto = (elemento) => {
+      const nodos = elemento.querySelectorAll("*:not(script):not(style)");
+      nodos.forEach((nodo) => {
+        if (nodo.childNodes.length === 1 && nodo.childNodes[0].nodeType === 3) {
+          const texto = nodo.textContent.trim();
+          if (traducciones[texto]) nodo.textContent = traducciones[texto];
+        }
+      });
+    };
+
+    reemplazarTexto(document.body);
+  }
+
+  // Espera a que FormBuilder termine de cargar y luego traduce
+  const observador = new MutationObserver(() => {
+    traducirFormBuilder();
+  });
+
+  observador.observe(document.body, { childList: true, subtree: true });
+
+  // Traduce también después de unos segundos por seguridad
+  setTimeout(traducirFormBuilder, 1500);
+});
+

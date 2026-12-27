@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta name="author" content="Isaac Daniel Cotera (Cotera)">
+    <link rel="author" href="https://github.com/cotera2024">
+  <meta charset="UTF-8">
+  <title>Dossier Integral - {{ trabajador.nombres }} {{ trabajador.apellidos }}</title>
+  <style>
+    @page {
+      size: letter portrait;
+      margin: 1.2cm 1.4cm 2cm 1.4cm;
+      @frame footer_frame {
+        -pdf-frame-content: footer_content;
+        left: 1.4cm; width: 18.7cm; top: 25.5cm; height: 1.5cm;
+      }
+    }
+    body {
+      font-family: Helvetica, Arial, sans-serif;
+      font-size: 8.8pt;
+      color: #1e293b;
+      line-height: 1.35;
+      margin: 0;
+      padding: 0;
+    }
+
+    .cover-container {
+      text-align: center;
+      padding-top: 20px;
+      page-break-after: always;
+    }
+    .logos-table {
+      width: 100%;
+      margin-bottom: 12px;
+      border-collapse: collapse;
+    }
+    .logos-table td {
+      vertical-align: middle;
+      text-align: center;
+      border: none;
+      padding: 0;
+    }
+    .logo-img {
+      max-height: 52px;
+      max-width: 130px;
+    }
+
+    .cover-inst-header {
+      text-align: center;
+      margin-bottom: 25px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #1e40af;
+    }
+    .cover-inst-title {
+      font-size: 10pt;
+      font-weight: bold;
+      color: #0f172a;
+      text-transform: uppercase;
+      margin: 0;
+    }
+    .cover-inst-sub {
+      font-size: 8.5pt;
+      color: #1e40af;
+      font-weight: bold;
+      margin-top: 2px;
+    }
+    .cover-inst-plantel {
+      font-size: 11pt;
+      font-weight: bold;
+      color: #0f172a;
+      margin-top: 3px;
+      text-transform: uppercase;
+    }
+    .cover-inst-meta {
+      font-size: 8pt;
+      color: #475569;
+      margin-top: 2px;
+    }
+
+    .cover-title-badge {
+      display: inline-block;
+      background: #1e3a8a;
+      color: #ffffff;
+      padding: 8px 26px;
+      border-radius: 4px;
+      font-size: 13.5pt;
+      font-weight: bold;
+      letter-spacing: 0.8px;
+      margin-top: 15px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+    .cover-title-sub {
+      font-size: 9.5pt;
+      font-weight: bold;
+      color: #3b82f6;
+      letter-spacing: 0.5px;
+      margin-bottom: 25px;
+      text-transform: uppercase;
+    }
+
+    .cover-worker-card {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      width: 90%;
+      margin: 0 auto;
+      padding: 14px 18px;
+      text-align: left;
+    }
+    .cover-worker-name {
+      font-size: 13.5pt;
+      font-weight: bold;
+      color: #0f172a;
+      border-bottom: 2px solid #2563eb;
+      padding-bottom: 5px;
+      margin-bottom: 10px;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .cover-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .cover-table td {
+      padding: 4px 6px;
+      font-size: 8.5pt;
+      border: none;
+    }
+    .cover-table td strong {
+      color: #334155;
+    }
+
+    .cover-footer-note {
+      margin-top: 40px;
+      font-size: 7.8pt;
+      color: #64748b;
+      line-height: 1.4;
+      text-align: center;
+      width: 85%;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .header-bar {
+      width: 100%;
+      border-bottom: 1.5px solid #1e40af;
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+      border-collapse: collapse;
+    }
+    .header-bar td {
+      border: none;
+      padding: 0;
+    }
+
+    .section-title {
+      font-size: 9pt;
+      font-weight: bold;
+      color: #1e40af;
+      background: #eff6ff;
+      border-left: 3px solid #1d4ed8;
+      padding: 3px 8px;
+      margin-top: 10px;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.2px;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 8px;
+    }
+    .data-table th {
+      background-color: #f8fafc;
+      color: #334155;
+      font-size: 7.5pt;
+      text-transform: uppercase;
+      padding: 4px 6px;
+      border: 1px solid #cbd5e1;
+      text-align: left;
+      width: 30%;
+    }
+    .data-table td {
+      font-size: 8pt;
+      color: #0f172a;
+      padding: 4px 6px;
+      border: 1px solid #cbd5e1;
+    }
+
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 6px;
+      margin-bottom: 12px;
+    }
+    .matrix-table th {
+      background-color: #1e3a8a;
+      color: #ffffff;
+      font-size: 7.5pt;
+      text-transform: uppercase;
+      padding: 5px 6px;
+      border: 1px solid #1e3a8a;
+      text-align: left;
+    }
+    .matrix-table td {
+      font-size: 7.5pt;
+      padding: 4px 6px;
+      border: 1px solid #cbd5e1;
+    }
+    .matrix-table tr:nth-child(even) {
+      background-color: #f8fafc;
+    }
+
+    .doc-page {
+      page-break-before: always;
+    }
+    .doc-header-box {
+      background-color: #f8fafc;
+      border-left: 4px solid #1d4ed8;
+      border-top: 1px solid #e2e8f0;
+      border-right: 1px solid #e2e8f0;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      border-radius: 0 4px 4px 0;
+    }
+    .doc-title-main {
+      font-size: 12.5pt;
+      font-weight: bold;
+      color: #1e3a8a;
+      margin: 0 0 2px 0;
+      text-transform: uppercase;
+    }
+    .doc-title-sub {
+      font-size: 8pt;
+      color: #475569;
+      margin: 0;
+    }
+
+    .img-grid-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 6px;
+      margin-bottom: 8px;
+      page-break-inside: avoid;
+    }
+    .img-grid-table td {
+      border: none;
+      text-align: center;
+      vertical-align: middle;
+      padding: 4px;
+    }
+    .img-frame {
+      display: block;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .img-preview {
+      border: 1px solid #cbd5e1;
+      padding: 2px;
+      background: #ffffff;
+      display: block;
+      margin: 0 auto;
+    }
+    .img-caption {
+      font-size: 7.5pt;
+      font-weight: bold;
+      color: #475569;
+      margin-top: 3px;
+      text-align: center;
+    }
+
+    .legal-diligence-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #1e3a8a;
+      border-radius: 4px;
+      padding: 10px 14px;
+      font-size: 7.8pt;
+      color: #334155;
+      line-height: 1.45;
+      margin-top: 20px;
+      margin-bottom: 15px;
+      text-align: justify;
+    }
+    .signatures-table {
+      width: 100%;
+      margin-top: 20px;
+      border-collapse: collapse;
+      page-break-inside: avoid;
+    }
+    .signatures-table td {
+      width: 50%;
+      text-align: center;
+      vertical-align: top;
+      padding: 6px 15px;
+      border: none;
+    }
+    .signature-line {
+      border-top: 1px solid #0f172a;
+      margin-top: 35px;
+      padding-top: 4px;
+      font-size: 8pt;
+      font-weight: bold;
+      color: #0f172a;
+    }
+    .signature-sub {
+      font-size: 7.2pt;
+      color: #475569;
+    }
+</style>
+</head>
+<body>
+
+  <div class="cover-container">
+    {% if logo_izq_b64 or logo_centro_b64 or logo_der_b64 %}
+    <table class="logos-table">
+      <tr>
+        <td style="width: 33%; text-align: left;">
+          {% if logo_izq_b64 %}<img src="{{ logo_izq_b64 }}" class="logo-img">{% endif %}
+        </td>
+        <td style="width: 34%; text-align: center;">
+          {% if logo_centro_b64 %}<img src="{{ logo_centro_b64 }}" class="logo-img">{% endif %}
+        </td>
+        <td style="width: 33%; text-align: right;">
+          {% if logo_der_b64 %}<img src="{{ logo_der_b64 }}" class="logo-img">{% endif %}
+        </td>
+      </tr>
+    </table>
+    {% endif %}
+
+    <div class="cover-inst-header">
+      <div class="cover-inst-title">República Bolivariana de Venezuela</div>
+      <div class="cover-inst-sub">Ministerio del Poder Popular para la Salud</div>
+      <div class="cover-inst-plantel">{{ config.nombre_plantel|default:"Área de Salud Integral Comunitaria (ASIC)" }}</div>
+      <div class="cover-inst-meta">
+        {% if config.municipio %}Municipio {{ config.municipio }}{% endif %}
+        {% if config.parroquia %}, Parroquia {{ config.parroquia }}{% endif %}
+        {% if config.estado %}, Estado {{ config.estado }}{% endif %}
+        {% if config.rif %} &bull; RIF: {{ config.rif }}{% endif %}
+      </div>
+      {% if config.direccion %}
+      <div class="cover-inst-meta" style="font-size: 7.5pt;">{{ config.direccion }}</div>
+      {% endif %}
+    </div>
+
+    <div class="cover-title-badge">
+      Expediente Único de Personal
+    </div>
+    <div class="cover-title-sub">
+      Dossier Laboral Integral &bull; Recaudos Digitalizados
+    </div>
+
+    <div class="cover-worker-card">
+      <div class="cover-worker-name">{{ trabajador.nombres }} {{ trabajador.apellidos }}</div>
+      <table class="cover-table">
+        <tr>
+          <td style="width: 50%;"><strong>Cédula de Identidad:</strong> {{ trabajador.cedula }}</td>
+          <td style="width: 50%;"><strong>Código Personal:</strong> {{ trabajador.codigo|default:"N/A" }}</td>
+        </tr>
+        <tr>
+          <td><strong>Cargo Institucional:</strong> {{ trabajador.cargo|default:"No especificado" }}</td>
+          <td><strong>Estatus Laboral:</strong> {{ trabajador.estatus|title }}</td>
+        </tr>
+        <tr>
+          <td><strong>Dependencia / Servicio:</strong> {{ trabajador.dependencia|default:"No especificada" }}</td>
+          <td><strong>Antigüedad:</strong> {{ trabajador.años_servicio|default:"0" }} año(s)</td>
+        </tr>
+        <tr>
+          <td><strong>Ubicación Física:</strong> {{ trabajador.ubicacion_fisica|default:"Sede Principal" }}</td>
+          <td><strong>Tipo de Personal:</strong> {{ trabajador.tipo_personal|title|default:"N/A" }}</td>
+        </tr>
+        <tr>
+          <td><strong>Total Folios Registrados:</strong> {{ total_expedientes }} documento(s)</td>
+          <td><strong>Total Soportes Digitales:</strong> {{ total_archivos }} archivo(s)</td>
+        </tr>
+        <tr>
+          <td colspan="2" style="border-top: 1px solid #e2e8f0; padding-top: 6px; margin-top: 4px;">
+            <strong>Fecha y Hora de Emisión:</strong> {{ fecha_emision|date:"d/m/Y h:i A" }} &bull;
+            <strong>Folio principal:</strong> ASIC-EXP-{{ trabajador.cedula }}
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="cover-footer-note">
+      Documento digital oficial foliado emitido a través del Sistema ASIC / CDI.<br>
+      Este expediente reúne los antecedentes administrativos, laborales y recaudos del personal con plena validez para el archivo institucional, procesos de acreditación y auditorías de Recursos Humanos según la legislación laboral vigente.
+    </div>
+  </div>
+
+  <div style="page-break-before: always;">
+
+    <table class="header-bar">
+      <tr>
+        <td style="font-weight: bold; color: #1e40af; font-size: 8.8pt;">
+          FICHA TÉCNICA INTEGRAL DEL TRABAJADOR &bull; SISTEMA ASIC
+        </td>
+        <td style="text-align: right; font-size: 7.5pt; color: #64748b;">
+          C.I. {{ trabajador.cedula }} &bull; {{ trabajador.nombres }} {{ trabajador.apellidos }}
+        </td>
+      </tr>
+    </table>
+
+    <div class="section-title">1. Identificación y Datos Personales</div>
+    <table class="data-table">
+      <tr>
+        <th>Nombres y Apellidos</th>
+        <td><strong>{{ trabajador.nombres }} {{ trabajador.apellidos }}</strong></td>
+      </tr>
+      <tr>
+        <th>Cédula de Identidad</th>
+        <td><strong>{{ trabajador.cedula }}</strong></td>
+      </tr>
+      <tr>
+        <th>Código de Trabajador</th>
+        <td>{{ trabajador.codigo|default:"N/A" }}</td>
+      </tr>
+      <tr>
+        <th>Fecha de Nacimiento / Edad</th>
+        <td>{{ trabajador.fecha_nacimiento|date:"d/m/Y"|default:"No registrada" }} ({{ trabajador.edad }} años)</td>
+      </tr>
+      <tr>
+        <th>Sexo</th>
+        <td>{% if trabajador.sexo == "M" %}Masculino{% else %}Femenino{% endif %}</td>
+      </tr>
+    </table>
+
+    <div class="section-title">2. Contacto, Domicilio y Localización</div>
+    <table class="data-table">
+      <tr>
+        <th>Teléfono de Contacto</th>
+        <td>{{ trabajador.telefono|default:"No registrado" }}</td>
+      </tr>
+      <tr>
+        <th>Correo Electrónico</th>
+        <td>{{ trabajador.correo|default:"No registrado" }}</td>
+      </tr>
+      <tr>
+        <th>Dirección de Habitación</th>
+        <td>{{ trabajador.direccion|default:"No registrada" }}</td>
+      </tr>
+      <tr>
+        <th>Centro de Votación Asignado</th>
+        <td>{{ trabajador.centro_votacion|default:"Sin asignar" }}</td>
+      </tr>
+    </table>
+
+    <div class="section-title">3. Carrera Administrativa y Datos Laborales</div>
+    <table class="data-table">
+      <tr>
+        <th>Cargo Institucional</th>
+        <td><strong>{{ trabajador.cargo|default:"No especificado" }}</strong></td>
+      </tr>
+      <tr>
+        <th>Funciones Desempeñadas</th>
+        <td>{{ trabajador.funciones|default:"No especificadas" }}</td>
+      </tr>
+      <tr>
+        <th>Grado de Instrucción</th>
+        <td>{{ trabajador.grado_instruccion|default:"No especificado" }}</td>
+      </tr>
+      <tr>
+        <th>Dependencia / Servicio</th>
+        <td>{{ trabajador.dependencia|default:"No especificada" }}</td>
+      </tr>
+      <tr>
+        <th>Ubicación Física de Trabajo</th>
+        <td>{{ trabajador.ubicacion_fisica|default:"Sede Principal" }}</td>
+      </tr>
+      <tr>
+        <th>Tipo de Personal</th>
+        <td>{{ trabajador.tipo_personal|title|default:"N/A" }}</td>
+      </tr>
+      <tr>
+        <th>Estatus Laboral Actual</th>
+        <td><strong>{{ trabajador.estatus|title }}</strong></td>
+      </tr>
+      <tr>
+        <th>Fecha de Ingreso Oficial</th>
+        <td>{{ trabajador.fecha_ingreso|date:"d/m/Y"|default:"No registrada" }}</td>
+      </tr>
+      <tr>
+        <th>Años de Servicio (Antigüedad)</th>
+        <td>{{ trabajador.años_servicio|default:"0" }} año(s)</td>
+      </tr>
+      {% if trabajador.fecha_egreso %}
+      <tr>
+        <th>Fecha de Egreso</th>
+        <td>{{ trabajador.fecha_egreso|date:"d/m/Y" }}</td>
+      </tr>
+      {% endif %}
+    </table>
+
+    <div class="section-title">4. Sede de Salud de Adscripción (Plantel ASIC)</div>
+    <table class="data-table">
+      <tr>
+        <th>Centro de Salud / Plantel</th>
+        <td><strong>{{ config.nombre_plantel|default:"Área de Salud Integral Comunitaria (ASIC)" }}</strong></td>
+      </tr>
+      <tr>
+        <th>RIF Institucional</th>
+        <td>{{ config.rif|default:"N/A" }}</td>
+      </tr>
+      <tr>
+        <th>Dirección del Centro</th>
+        <td>{{ config.direccion|default:"No registrada" }}{% if config.parroquia %}, Parr. {{ config.parroquia }}{% endif %}{% if config.municipio %}, Mun. {{ config.municipio }}{% endif %}{% if config.estado %} - Edo. {{ config.estado }}{% endif %}</td>
+      </tr>
+      <tr>
+        <th>Dirección General de ASIC</th>
+        <td>{{ config.director_nombre|default:"Sin Datos" }}{% if config.director_cargo %} &bull; {{ config.director_cargo }}{% endif %}{% if config.director_cedula %} (C.I. {{ config.director_cedula }}){% endif %}</td>
+      </tr>
+      <tr>
+        <th>Coordinación de Talento Humano</th>
+        <td>{{ config.talento_nombre|default:"Sin Datos" }}{% if config.talento_cargo %} &bull; {{ config.talento_cargo }}{% endif %}{% if config.talento_cedula %} (C.I. {{ config.talento_cedula }}){% endif %}</td>
+      </tr>
+    </table>
+
+  </div>
+
+  <div style="page-break-before: always;">
+    <table class="header-bar">
+      <tr>
+        <td style="font-size: 8.8pt; font-weight: bold; color: #1e40af;">
+          ÍNDICE DE RECAUDOS Y CONTROL DIGITAL DE FOLIOS
+        </td>
+        <td style="text-align: right; font-size: 7.5pt; color: #64748b;">
+          Trabajador: {{ trabajador.nombres }} {{ trabajador.apellidos }} (C.I. {{ trabajador.cedula }})
+        </td>
+      </tr>
+    </table>
+
+    <p style="font-size: 8pt; color: #475569; margin-top: 4px; margin-bottom: 8px;">
+      El siguiente inventario resume los documentos y recaudos digitalizados en el expediente del trabajador, clasificados cronológicamente y por categoría administrativa:
+    </p>
+
+    <table class="matrix-table">
+      <thead>
+        <tr>
+          <th style="width: 10%; text-align: center;">Folio</th>
+          <th style="width: 25%;">Categoría</th>
+          <th style="width: 32%;">Documento / Recaudo</th>
+          <th style="width: 18%;">Identificador / Nº</th>
+          <th style="width: 15%; text-align: center;">Soportes</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+        <tr>
+          <td style="text-align: center; font-weight: bold; color: #1e40af;">Folio {{ forloop.counter|stringformat:"02d" }}</td>
+          <td><strong>{{ item.categoria_secundaria }}</strong></td>
+          <td>{{ item.titulo_principal }}</td>
+          <td>{{ item.identificador_clave|default:"Sin código" }}</td>
+          <td style="text-align: center;">{{ item.total_archivos }} archivo(s)</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="5" style="text-align: center; color: #64748b; padding: 10px;">No hay expedientes digitalizados registrados.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div style="font-size: 7.5pt; color: #64748b; margin-top: 15px;">
+      Nota: Los detalles específicos de cada documento y sus respectivos soportes visuales digitalizados se detallan en los folios continuos a continuación.
+    </div>
+  </div>
+
+  {% for item in items %}
+  <div class="doc-page">
+    <table class="header-bar">
+      <tr>
+        <td>
+          <span style="font-weight: bold; color: #1e40af; font-size: 8pt;">FOLIO Nº {{ forloop.counter|stringformat:"02d" }} DE {{ total_expedientes|stringformat:"02d" }}</span> &bull;
+          <span style="font-size: 8pt; color: #334155;">{{ trabajador.nombres }} {{ trabajador.apellidos }} (C.I. {{ trabajador.cedula }})</span>
+        </td>
+        <td style="text-align: right; font-size: 7.5pt; color: #64748b;">
+          ID Registro: EXP-{{ item.expediente.id }}
+        </td>
+      </tr>
+    </table>
+
+    <div class="doc-header-box">
+      <div class="doc-title-main">{{ item.titulo_principal }}</div>
+      <div class="doc-title-sub">
+        <strong>Categoría Administrativa:</strong> {{ item.categoria_secundaria }}
+        {% if item.identificador_clave %} &bull; <strong>Identificador / Código:</strong> {{ item.identificador_clave }}{% endif %}
+        &bull; <strong>Fecha de Registro:</strong> {{ item.expediente.fecha_subida|date:"d/m/Y h:i A" }}
+      </div>
+    </div>
+
+    {% if item.metadatos_limpios %}
+    <div class="section-title">Datos Específicos del Registro</div>
+    <table class="data-table">
+      {% for dato in item.metadatos_limpios %}
+      <tr>
+        <th style="width: 32%;">{{ dato.label }}</th>
+        <td><strong>{{ dato.valor }}</strong></td>
+      </tr>
+      {% endfor %}
+      {% if item.expediente.anotacion %}
+      <tr>
+        <th>Observación / Anotación</th>
+        <td>{{ item.expediente.anotacion }}</td>
+      </tr>
+      {% endif %}
+    </table>
+    {% endif %}
+
+    {% if item.filas_imagenes %}
+    <div class="section-title">Imágenes Digitalizadas y Escaneos Oficiales</div>
+      {% for fila in item.filas_imagenes %}
+      <table class="img-grid-table">
+        <tr>
+          {% for img in fila %}
+          <td style="width: {% if fila|length == 1 %}100%{% else %}50%{% endif %};">
+            <div class="img-frame">
+              <img src="{{ img.b64 }}" class="img-preview" style="{% if fila|length == 1 %}max-width: 440px; max-height: 380px;{% else %}max-width: 255px; max-height: 195px;{% endif %}">
+              <div class="img-caption">{{ img.label }}</div>
+            </div>
+          </td>
+          {% endfor %}
+        </tr>
+      </table>
+      {% endfor %}
+    {% endif %}
+
+    {% if item.archivos_documentos %}
+    <div class="section-title">Documentos Anexos Adicionales ({{ item.archivos_documentos|length }})</div>
+    <table class="data-table">
+      <thead>
+        <tr style="background: #f1f5f9;">
+          <th style="width: 50%;">Nombre del Archivo</th>
+          <th style="width: 25%;">Clasificación</th>
+          <th style="width: 25%;">Extensión</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for doc in item.archivos_documentos %}
+        <tr>
+          <td>{{ doc.label }}</td>
+          <td>{% if doc.es_oficial %}Oficial{% else %}Soporte Complementario{% endif %}</td>
+          <td>{{ doc.ext|default:"PDF"|upper }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+
+  </div>
+  {% endfor %}
+
+  <div style="page-break-inside: avoid; margin-top: 30px;">
+
+    <div class="legal-diligence-box">
+      <strong>DILIGENCIA DE CONVALIDACIÓN INSTITUCIONAL:</strong> Se certifica que los documentos, recaudos y registros contenidos en el presente <strong>Expediente Único de Personal (Dossier Laboral)</strong> han sido digitalizados y cotejados fielmente conforme a los antecedentes que reposan en los archivos físicos y digitales del Área de Salud Integral Comunitaria (ASIC), bajo los estándares de control y confidencialidad administrativa vigentes.
+    </div>
+
+    {% if sello_b64 %}
+    <div style="text-align: center; margin-bottom: 15px;">
+      <img src="{{ sello_b64 }}" style="max-height: 75px; max-width: 150px;">
+    </div>
+    {% endif %}
+
+    <table class="signatures-table">
+      <tr>
+        <td style="width: 50%; text-align: left; vertical-align: top; padding: 0 10px;">
+          <div class="signature-line">
+            <strong>{{ config.director_nombre|default:"Sin Datos" }}</strong><br>
+            <span class="signature-sub">{{ config.director_cargo|default:"Sin Datos" }}{% if config.director_cedula %} &bull; C.I. {{ config.director_cedula }}{% endif %}</span>
+          </div>
+        </td>
+        <td style="width: 50%; text-align: right; vertical-align: top; padding: 0 10px;">
+          <div class="signature-line">
+            <strong>{{ config.talento_nombre|default:"Sin Datos" }}</strong><br>
+            <span class="signature-sub">{{ config.talento_cargo|default:"Sin Datos" }}{% if config.talento_cedula %} &bull; C.I. {{ config.talento_cedula }}{% endif %}</span>
+          </div>
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <div id="footer_content">
+    <table style="width: 100%; border-collapse: collapse; border-top: 1px solid #cbd5e1; padding-top: 4px;">
+      <tr>
+        <td style="text-align: left; font-size: 7.5pt; color: #64748b; border: none; padding: 0;">
+          {{ config.nombre_plantel|default:"Área de Salud Integral Comunitaria (ASIC)" }} &bull; Expediente Único de Personal
+        </td>
+        <td style="text-align: right; font-size: 7.5pt; color: #64748b; border: none; padding: 0;">
+          Página <pdf:pagenumber> de <pdf:pagecount>
+        </td>
+      </tr>
+    </table>
+  </div>
+
+</body>
+</html>

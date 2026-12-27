@@ -1,0 +1,89 @@
+{% extends 'pc/base/base_admin.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'static_templates/css/pc/acceso/cambiar_contrasena.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="security-wrapper fade-in-up">
+    <div class="card-techno-horizon">
+        <div class="techno-side-panel">
+            <div class="shield-icon-container" id="mainShield">
+                <i class="fas fa-user-shield"></i>
+            </div>
+            <h4 class="mb-2 font-weight-bold">Requisitos de Seguridad</h4>
+            <div class="validation-list">
+                <div class="req-item" id="req-length">
+                    <i class="far fa-circle"></i> <span>Entre 9 y 64 caracteres</span>
+                </div>
+                <div class="req-item" id="req-upper">
+                    <i class="far fa-circle"></i> <span>Al menos 1 Mayúscula</span>
+                </div>
+                <div class="req-item" id="req-symbol">
+                    <i class="far fa-circle"></i> <span>Símbolo (# @ % &)</span>
+                </div>
+                <div class="req-item" id="req-match">
+                    <i class="far fa-circle"></i> <span>Las contraseñas coinciden</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="techno-form-panel">
+            <div class="form-header">
+                <h2>Cambiar Contraseña</h2>
+                <p class="text-muted small">Su nueva contraseña debe cumplir con los requisitos de la izquierda.</p>
+            </div>
+
+            <form method="POST" class="django-form-grid" id="passForm">
+                {% csrf_token %}
+                {{ form.as_p }}
+            </form>
+
+            <div class="form-actions">
+                {% if system_config.optimizacion != 'enabled' %}
+                <button type="button" class="btn-tech-gen" onclick="toggleGenerator()" title="Generar">
+                    <i class="fas fa-key mr-2"></i> Generar
+                </button>
+                {% endif %}
+
+                <div class="d-flex align-items-center">
+                    <a href="javascript:history.back()" class="text-muted mr-4 small font-weight-bold" style="text-decoration: none;">Cancelar</a>
+                    <button type="submit" form="passForm" class="btn-tech-save" id="btnSubmit" disabled title="Confirmar Cambio">
+                        Confirmar Cambio <i class="fas fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if system_config.optimizacion != 'enabled' %}
+<div id="draggable-gen">
+    <div class="drag-header" id="drag-header">
+        <span class="text-white"><i class="fas fa-terminal mr-2"></i>GENERADOR</span>
+        <i class="fas fa-times text-muted" onclick="toggleGenerator()" style="cursor: pointer;"></i>
+    </div>
+    <div class="gen-body">
+        <div class="password-display" id="pass-output">...</div>
+        <div class="d-flex justify-content-between text-white-50 small mb-1">
+            <span>Longitud</span> <span id="char-count" style="color:white">12</span>
+        </div>
+        <input type="range" class="custom-range" id="pass-length" min="9" max="32" value="12" oninput="updateLen(this.value)">
+
+        <div class="options-grid">
+            <label class="text-white-50 small"><input type="checkbox" id="inc-upper" checked> A-Z Mayús</label>
+            <label class="text-white-50 small"><input type="checkbox" id="inc-sym" checked> #@%& Símb</label>
+        </div>
+
+        <button type="button" class="btn-hacker btn-hacker-gen" onclick="generatePassword()" title="Generar otra">Generar otra</button>
+        <button type="button" class="btn-hacker btn-hacker-copy" id="btn-copy" onclick="copyPassword()" title="Copiar">Copiar</button>
+        <button type="button" class="btn-hacker btn-hacker-gen mt-1" id="btn-apply-gen" onclick="applyGeneratedPassword()" title="Usar esta contraseña en el formulario">Usar en formulario</button>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'static_templates/js/pc/acceso/cambiar_contrasena.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,4 @@
+html[data-distribucion-movil="tarjetas"] .mobile-navbar,
+html[data-distribucion-movil="tarjetas"] .bottom-nav { display: none !important; }
+html[data-distribucion-movil="tarjetas"] #main-content { padding-top: 0 !important; padding-bottom: 12px !important; margin-top: 0 !important; margin-bottom: 0 !important; }
+html[data-distribucion-movil="tarjetas"] .dashboard-background-fixed { top: 0 !important; bottom: 0 !important; height: 100% !important; background-position: center !important; }

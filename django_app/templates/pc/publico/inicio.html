@@ -1,0 +1,39 @@
+{% extends 'pc/base/base_publica.html' %}
+{% load static %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'static_templates/css/pc/publico/inicio.css' %}">
+{% if system_config.graficos == 'disabled' %}
+<link rel="stylesheet" href="{% static 'static_templates/tools/optimizador/optimizador.css' %}">
+{% endif %}
+<style>
+    .jumbotron {
+        background-image:
+        {% if configuracion.foto_plantel %}
+            url('{{ configuracion.foto_plantel.url }}')
+        {% elif system_config.graficos == 'disabled' %}
+            url('{% static "assets/images/backgrounds/home/desktop/home_background_desktop.avif" %}')
+        {% else %}
+            url('{% static "assets/images/backgrounds/admin/desktop/admin_background_desktop.avif" %}')
+        {% endif %} !important;
+        background-size: cover !important;
+        background-repeat: no-repeat !important;
+        background-position: center !important;
+    }
+</style>
+{% endblock %}
+{% block content %}
+<div class="jumbotron position-relative overflow-hidden p-0 m-0" style="flex-grow: 1; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+    {% if system_config.optimizacion != 'enabled' %}
+    <canvas id="stars"></canvas>
+    {% endif %}
+    {% if system_config.graficos != 'disabled' %}
+    <h5 class="display-3 glow position-relative">Tu equipo, organizado y al día</h5>
+    {% endif %}
+</div>
+{% endblock content %}
+{% block extra_js %}
+{% if system_config.optimizacion != 'enabled' %}
+<script src="{% static 'static_templates/js/pc/publico/inicio.js' %}"></script>
+
+{% endif %}
+{% endblock %}

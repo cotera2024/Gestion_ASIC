@@ -1,0 +1,196 @@
+{% extends 'pc/base/base_admin.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'static_templates/css/pc/notificaciones/bandeja_notificaciones.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="d-none">{% csrf_token %}</div>
+<div class="cosmic-wrap">
+  <div class="cosmic-bg" aria-hidden="true"></div>
+  <div class="cosmic-card" role="region" aria-label="Notificaciones">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; margin-bottom:12px;">
+      <div class="title"><i class="fas fa-bell"></i> Notificaciones
+        <span id="counter-badge" style="margin-left:.6rem; background:transparent; border:1px solid rgba(255,255,255,0.04); color:#eee; padding:.18rem .5rem; border-radius:8px; font-weight:600;">
+          {{ cantidad_notificaciones|default:0 }} nuevas
+        </span>
+      </div>
+
+      <div style="display:flex; gap:.6rem; align-items:center;">
+        <div class="controls">
+          <button type="button" class="btn-ghost"
+                  data-url="{% url 'marcar_leida_todas' %}"
+                  onclick="accionGlobal(this, 'marcar')"
+                  title="Marcar todo como leído">
+              <i class="fas fa-check-double"></i>&nbsp;Marcar todo
+          </button>
+          <button type="button" class="btn-ghost"
+                  data-url="{% url 'borrar_todas_notificaciones' %}"
+                  onclick="accionGlobal(this, 'borrar')"
+                  title="Borrar todas">
+              <i class="fas fa-trash-alt"></i>&nbsp;Borrar todas
+          </button>
+          <a class="btn-ghost" href="{% url 'notificaciones' %}" title="Refrescar" onclick="if(window.ASIC_Audio) ASIC_Audio.play('notification');"><i class="fas fa-sync-alt"></i></a>
+        </div>
+        <a href="{% url 'configurar_notificaciones' %}" class="btn btn-sm btn-light ml-2 d-flex align-items-center" title="Configuración"><i class="fas fa-cogs mr-2"></i> Configuración</a>
+      </div>
+    </div>
+
+    <div class="notifications-list" id="notiList">
+      {% if notifications %}
+        {% for n in notifications %}
+        <article class="notification-item {% if n.unread %}unread{% endif %}" id="noti-{{ n.id }}" data-tipo="{{ n.tipo }}">
+          <div class="icon-wrap {% if n.level == 'error' %}icon-error{% elif n.level == 'warn' %}icon-warn{% elif n.level == 'success' %}icon-success{% else %}icon-info{% endif %}">
+            <i class="{{ n.icon }}"></i>
+          </div>
+
+          <div class="body">
+            <header class="titulo">
+              <span>{{ n.title }}</span>
+              {% if n.unread %}<span class="unread-dot" title="Sin leer"></span>{% endif %}
+
+              {% if n.count|default:0 > 0 %}
+                <button type="button" class="btn btn-sm btn-light toggle-details-btn ml-auto" onclick="verDetalles('{{ n.id }}')" title="Ver Detalles">
+                  <i class="fas fa-list-ul mr-1"></i> Detalles ({{ n.count }})
+                </button>
+              {% elif n.has_backup_details %}
+                <button type="button" class="btn btn-sm btn-light toggle-details-btn ml-auto" onclick="verDetalles('{{ n.id }}')" title="Ver Detalles">
+                  <i class="fas fa-info-circle mr-1"></i> Ver Detalles
+                </button>
+              {% endif %}
+            </header>
+
+            <div class="mensaje">{{ n.message|default:'' }}</div>
+
+            {% if n.items_detalle and n.count|default:0 > 0 %}
+            <div class="detalles" id="detalles-{{ n.id }}">
+              <ul style="list-style:none; margin:0; padding:0;">
+                {% for t in n.items_detalle %}
+                <li class="detalle-item">
+                  <div class="detalle-left">
+                    <strong style="display:block; color:#fff;">{{ t.nombres }} {{ t.apellidos }}</strong>
+                    <div class="small-meta">
+                      C.I: {{ t.cedula }}
+                      {% if t.mensaje_jubilacion %}
+                        <span style="color: #ff9f43; margin-left: 6px; font-weight: 500;"><i class="fas fa-hourglass-half"></i> {{ t.mensaje_jubilacion }}</span>
+                      {% endif %}
+                      {% if t.dias_en_estado is not None %}
+                        <span style="margin-left: 6px; font-weight: 600;"><i class="far fa-calendar-alt"></i> {{ t.dias_en_estado }} días en estado</span>
+                      {% endif %}
+                      {% if t.motivo_egreso %}
+                        <span style="display:block; margin-top: 2px;">Motivo: {{ t.motivo_egreso }}</span>
+                      {% endif %}
+                    </div>
+                  </div>
+                  <button class="btn-ghost" onclick="copiar('{{ t.cedula }}')" title="Copiar C.I."><i class="fas fa-copy"></i></button>
+                </li>
+                {% endfor %}
+              </ul>
+            </div>
+            {% elif n.has_backup_details and n.detalle_backup %}
+            <div class="detalles" id="detalles-{{ n.id }}">
+              <div class="backup-details-grid">
+                {% if n.detalle_backup.personal_total is not None %}
+                <div class="backup-stat-chip">
+                  <i class="fas fa-users-cog" style="color:#00d2ff;"></i>
+                  <div>
+                    <span class="stat-label">Personal Registrado</span>
+                    <strong class="stat-val">{{ n.detalle_backup.personal_total }}
+                      {% if n.detalle_backup.personal_activos %}
+                        <small class="stat-activos">({{ n.detalle_backup.personal_activos }} activos)</small>
+                      {% endif %}
+                    </strong>
+                  </div>
+                </div>
+                {% endif %}
+
+                {% if n.detalle_backup.noticias is not None %}
+                <div class="backup-stat-chip">
+                  <i class="fas fa-newspaper" style="color:#ffa502;"></i>
+                  <div>
+                    <span class="stat-label">Noticias y Publicaciones</span>
+                    <strong class="stat-val">{{ n.detalle_backup.noticias }}</strong>
+                  </div>
+                </div>
+                {% endif %}
+
+                {% if n.detalle_backup.planillas is not None %}
+                <div class="backup-stat-chip">
+                  <i class="fas fa-file-invoice" style="color:#a29bfe;"></i>
+                  <div>
+                    <span class="stat-label">Planillas Dinámicas</span>
+                    <strong class="stat-val">{{ n.detalle_backup.planillas }}</strong>
+                  </div>
+                </div>
+                {% endif %}
+
+                {% if n.detalle_backup.expedientes is not None %}
+                <div class="backup-stat-chip">
+                  <i class="fas fa-folder-open" style="color:#00b894;"></i>
+                  <div>
+                    <span class="stat-label">Expedientes Digitales</span>
+                    <strong class="stat-val">{{ n.detalle_backup.expedientes }}</strong>
+                  </div>
+                </div>
+                {% endif %}
+
+                {% if n.detalle_backup.tamano_mb %}
+                <div class="backup-stat-chip">
+                  <i class="fas fa-weight-hanging" style="color:#ff7675;"></i>
+                  <div>
+                    <span class="stat-label">Tamaño del Paquete</span>
+                    <strong class="stat-val">{{ n.detalle_backup.tamano_mb }} MB</strong>
+                  </div>
+                </div>
+                {% endif %}
+
+                {% if n.detalle_backup.destino %}
+                <div class="backup-stat-chip" style="grid-column: 1 / -1;">
+                  <i class="fas fa-hdd" style="color:#74b9ff;"></i>
+                  <div>
+                    <span class="stat-label">Destino de Almacenamiento</span>
+                    <strong class="stat-val">{{ n.detalle_backup.destino }}</strong>
+                  </div>
+                </div>
+                {% endif %}
+              </div>
+            </div>
+            {% endif %}
+
+            <div class="meta">
+              <small>{{ n.time_ago }}</small>
+              {% if n.priority %}<span class="badge-prio">{{ n.priority }}</span>{% endif %}
+
+              <div style="margin-left:auto; display:flex; gap:.25rem; align-items:center;">
+                <button type="button" class="btn btn-sm btn-link text-light"
+                        data-url="{% url 'marcar_leida' n.id %}"
+                        onclick="marcarUna(this)"
+                        title="Marcar leído">
+                  <i class="fas fa-check"></i>
+                </button>
+                <button type="button" class="btn btn-sm btn-link text-light"
+                        data-url="{% url 'borrar_notificacion' n.id %}"
+                        onclick="borrarUna(this)"
+                        title="Borrar">
+                  <i class="fas fa-trash-alt"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state">
+          <div style="font-size:2rem;"><i class="fas fa-bell-slash"></i></div>
+          No hay notificaciones nuevas
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'static_templates/js/pc/notificaciones/bandeja_notificaciones.js' %}"></script>
+{% endblock %}

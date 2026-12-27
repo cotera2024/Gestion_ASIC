@@ -1,0 +1,198 @@
+{% load static %}
+{% load grupos_extras %}
+<!DOCTYPE html>
+<html lang="es" {% include "pc/base/apariencia_atributos.html" %}>
+<head>
+    <meta name="author" content="Isaac Daniel Cotera (Cotera)">
+    <link rel="author" href="https://github.com/cotera2024">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>{% block title %}ASIC Móvil{% endblock %}</title>
+    <script src="{% static 'static_templates/js/mobile/base/base_admin_deteccion_movil.js' %}"></script>
+
+    <link rel="icon" type="image/x-icon" href="{% static 'assets/favicon/favicon.ico' %}" />
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'assets/favicon/apple-touch-icon.png' %}" />
+    <link rel="manifest" href="{% static 'assets/favicon/manifest.json' %}" />
+    {% block css_control_recursos %}{% endblock %}
+
+    <link href="{% static 'vendor/bootstrap/bootstrap.min.css' %}" rel="stylesheet" />
+    <link rel="stylesheet" href="{% static 'static_templates/css/comun/tokens.css' %}">
+    <link rel="preload" href="{% static 'vendor/fontawesome/webfonts/fa-solid-900.woff2' %}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="{% static 'vendor/fontawesome/css/all.min.css' %}">
+
+{% block css_tablas %}{% endblock %}
+
+    <link rel="stylesheet" href="{% static 'static_templates/css/mobile/base/base_admin.css' %}">
+
+    {% block extra_css %}{% endblock extra_css %}
+
+<link rel="stylesheet" href="{% static 'static_templates/css/mobile/base/comun.css' %}">
+<link rel="stylesheet" href="{% static 'static_templates/tools/notificaciones/notificaciones.css' %}">
+{% if apariencia.distribucion_movil != 'clasica' %}<link rel="stylesheet" href="{% static 'static_templates/css/mobile/base/distribuciones.css' %}">{% endif %}
+{% include "pc/base/apariencia_cabecera.html" %}
+    <link rel="stylesheet" href="{% static 'static_templates/css/comun/modal_avisos.css' %}">
+    <script src="{% static 'static_templates/js/comun/modal_avisos.js' %}" defer></script>
+</head>
+
+<body>
+    <div id="page-loader"></div>
+
+    <nav class="navbar navbar-dark fixed-top mobile-navbar">
+        <a class="navbar-brand" href="{% url 'admin-dashboard' %}">
+            {% if user|has_group:"ADMIN" %}
+                <i class="fas fa-hospital-symbol"></i> Gestión ASIC
+            {% else %}
+                <i class="fas fa-user-shield"></i> Supervisor
+            {% endif %}
+        </a>
+
+        <div class="d-flex align-items-center">
+            {% if user|has_group:"ADMIN" %}
+            <a href="{% url 'notificaciones' %}" class="nav-link text-white position-relative mr-3 {% if cantidad_notificaciones > 0 %}notif-bell-pulse{% endif %}" aria-label="Notificaciones">
+                <i class="fas fa-bell {% if cantidad_notificaciones > 0 %}campana-vibrante{% endif %}"></i>
+                {% if cantidad_notificaciones > 0 %}
+                <span class="badge badge-danger badge-counter-mobile">{{ cantidad_notificaciones }}</span>
+                {% endif %}
+            </a>
+            {% endif %}
+
+            <div class="position-relative" id="contenedor-perfil">
+                <img src="{% static 'assets/images/logos/asic/admin_profile.png' %}" alt="Avatar" class="user-avatar" id="btn-perfil-img" style="cursor: pointer;" onclick="toggleCajaPerfil(event)" />
+
+                <div id="caja-perfil-custom" class="shadow-lg" style="display: none; position: absolute; top: 55px; right: 0; background: white; border-radius: 12px; padding: 15px; width: 200px; border: 2px solid var(--accent); z-index: 1050;">
+                    <div class="text-center font-weight-bold text-dark mb-3" style="font-size: 0.9rem; border-bottom: 1px solid #eee; padding-bottom: 10px;">
+                        <i class="fas fa-user-circle text-muted mr-1"></i> {{ request.user.username }}
+                    </div>
+
+                    <form action="{% url 'logout' %}" method="post" class="m-0 mb-2">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger btn-block rounded-pill shadow-sm" style="font-size: 0.85rem; font-weight: bold;">
+                            <i class="fas fa-sign-out-alt mr-1"></i> Salir
+                        </button>
+                    </form>
+
+                    <button type="button" class="btn btn-light btn-block rounded-pill text-muted shadow-sm" onclick="toggleCajaPerfil(event, true)" style="font-size: 0.85rem; border: 1px solid #ccc;">
+                        Cancelar
+                    </button>
+                </div>
+            </div>
+            </div>
+    </nav>
+
+    {% include "pc/base/salir_panel.html" %}
+    <main id="main-content">
+        {% block messages %}{% include "pc/base/mensajes.html" %}{% endblock messages %}
+        {% block content %}{% endblock content %}
+    </main>
+
+    <div class="bottom-nav">
+        <a href="{% url 'dashboard_reportes' %}" class="nav-item-mobile {% if request.resolver_match.url_name == 'dashboard_reportes' %}active{% endif %}">
+            <i class="fas fa-chart-line"></i>
+            <span>Reportes</span>
+        </a>
+        <a href="{% url 'listar_trabajadores' %}" class="nav-item-mobile {% if request.resolver_match.url_name == 'listar_trabajadores' %}active{% endif %}">
+            <i class="fas fa-users"></i>
+            <span>Personal</span>
+        </a>
+
+        <div class="nav-item-mobile center-fab-wrapper">
+             <button class="center-fab shadow-lg" type="button" id="btnFabCenterToggle" data-toggle="modal" data-target="#menuAccionesModal" aria-label="Acciones rápidas">
+                <i class="fas fa-plus"></i>
+            </button>
+        </div>
+
+        <a href="{% url 'planillas_completas' %}" class="nav-item-mobile {% if request.resolver_match.url_name == 'planillas_completas' %}active{% endif %}">
+            <i class="fas fa-file-signature"></i>
+            <span>Planillas</span>
+        </a>
+        <a href="{% url 'biblioteca' %}" class="nav-item-mobile {% if 'biblioteca' in request.path %}active{% endif %}">
+            <i class="fas fa-folder-open"></i>
+            <span>Biblioteca</span>
+        </a>
+    </div>
+
+    <div class="modal fade modal-bottom-sheet" id="menuAccionesModal" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-bottom-dialog" role="document">
+            <div class="modal-content bg-transparent border-0">
+                <div class="fab-menu-container">
+                    <div class="sheet-drag-handle"></div>
+                    <div class="sheet-header-row">
+                        <span class="sheet-title">Centro de Acciones Rápidas</span>
+                        <button type="button" class="sheet-close-btn" data-dismiss="modal" aria-label="Cerrar">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+
+                    <div class="fab-sheet-grid">
+                        <a href="javascript:void(0);" data-url="{% url 'vista_submenu' %}" class="fab-item btn-validar-export text-decoration-none">
+                            <div class="icon-circle" style="background: linear-gradient(135deg, #f59e0b, #d97706);"><i class="fas fa-file-export"></i></div>
+                            <span class="fab-item-label">Constancias</span>
+                        </a>
+
+                        {% if system_config.online == 'enabled' %}
+                        <a href="{% url 'verificar_configuracion' 'gmail_trabajador' %}" class="fab-item text-decoration-none btn-validar-servicio">
+                            <div class="icon-circle" style="background: linear-gradient(135deg, #0b5d78, #08485e);"><i class="fas fa-envelope-open-text"></i></div>
+                            <span class="fab-item-label">Correo</span>
+                        </a>
+                        {% endif %}
+
+                        {% if user|has_group:"ADMIN" %}
+                        {% if system_config.online == 'enabled' %}
+                        <a href="{% url 'crear_noticia' %}" class="fab-item text-decoration-none">
+                            <div class="icon-circle" style="background: linear-gradient(135deg, #3b82f6, #2563eb);"><i class="fas fa-newspaper"></i></div>
+                            <span class="fab-item-label">Noticia</span>
+                        </a>
+                        {% endif %}
+
+                        <a href="{% url 'libreta_contactos_mobile' %}" class="fab-item text-decoration-none">
+                            <div class="icon-circle" style="background: linear-gradient(135deg, #14b8a6, #0d9488);"><i class="fas fa-address-book"></i></div>
+                            <span class="fab-item-label">Contactos</span>
+                        </a>
+
+                        {% if system_config.online == 'enabled' and user|has_group:"ADMIN" %}
+                        <a href="{% url 'verificar_configuracion' 'ia_preguntas' %}" class="fab-item text-decoration-none btn-validar-servicio">
+                            <div class="icon-circle" style="background: linear-gradient(135deg, #06b6d4, #0284c7);"><i class="fas fa-robot"></i></div>
+                            <span class="fab-item-label">Asistente IA</span>
+                        </a>
+                        {% endif %}
+
+                        <a href="{% url 'supremo' %}" class="fab-item text-decoration-none">
+                            <div class="icon-circle" style="background: linear-gradient(135deg, #475569, #1e293b);"><i class="fas fa-sliders-h"></i></div>
+                            <span class="fab-item-label">Ajustes</span>
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <meta name="csrf-token" content="{{ csrf_token }}">
+
+    <script>
+        window.ADMIN_URLS = { verificar_plantel: "{% url 'verificar_plantel' %}" };
+        window.CSRF_TOKEN = '{{ csrf_token }}';
+    </script>
+    <script src="{% static 'static_templates/js/mobile/base/base_admin_acciones.js' %}"></script>
+
+    <script src="{% static 'vendor/jquery/jquery-3.7.1.min.js' %}"></script>
+    {% block js_jquery_ui %}{% endblock %}
+
+    <script src="{% static 'vendor/popper/popper.min.js' %}"></script>
+    <script src="{% static 'vendor/bootstrap/bootstrap.min.js' %}"></script>
+    {% block js_sweetalert %}{% endblock %}
+    <script src="{% static 'static_templates/tools/notificaciones/notificaciones.js' %}" defer></script>
+    <script src="{% static 'static_templates/js/mobile/base/comun.js' %}"></script>
+    {% block js_form_render %}{% endblock %}
+
+{% block js_tablas %}{% endblock %}
+
+    <script src="{% static 'static_templates/js/mobile/base/base_admin.js' %}"></script>
+    {% block js_control_recursos %}{% endblock %}
+
+    {% block extra_js %}{% endblock extra_js %}
+
+    <script src="{% static 'static_templates/js/mobile/base/base_admin_perfil.js' %}" defer></script>
+
+</body>
+</html>

@@ -1,0 +1,321 @@
+{% extends 'pc/base/base_admin.html' %}
+{% load static %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'static_templates/css/pc/ajustes/catalogos.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid bg-light py-4" style="min-height: 100vh;">
+
+  <div class="container">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-dark fw-bold"><i class="fas fa-sitemap text-primary me-2"></i> Gestión de Estructura Organizacional</h2>
+    </div>
+
+    {% if system_config.optimizacion != 'enabled' %}
+    <div class="card shadow-sm border-0 mb-4 bg-white overflow-hidden">
+        <div class="card-body p-4 d-flex align-items-center justify-content-between flex-wrap gap-3">
+            <div>
+                <h5 class="card-title fw-bold text-primary mb-1">Mapa General del Hospital</h5>
+                <p class="text-muted small mb-0">Visualiza la jerarquía completa de Grados, Cargos y Funciones en un solo plano.</p>
+            </div>
+            <button class="btn btn-dark px-4 py-2 rounded-pill fw-bold shadow-sm transition-hover" id="btn-diagrama-general" title="Ver Mapa Completo">
+                <i class="fas fa-sitemap me-2"></i>Ver Mapa Completo
+            </button>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="row g-4 mb-5">
+
+      <div class="col-lg-4">
+        <div class="card shadow border-0 h-100" id="card-grado">
+          <div class="card-header bg-white py-3 border-bottom border-light d-flex justify-content-between align-items-center">
+              <div>
+                <span class="badge bg-primary rounded-pill me-2">1</span>
+                <span class="fw-bold text-dark">Grados de Instrucción</span>
+              </div>
+              <small class="text-muted"><span class="text-danger font-weight-bold">*</span> Obligatorio</small>
+          </div>
+          <div class="card-body bg-light-subtle">
+            <form method="post" id="grado-form">
+              {% csrf_token %}
+              <div class="form-group mb-3">
+                  <label class="form-label small text-muted text-uppercase fw-bold">Nombre del Grado <span class="text-danger font-weight-bold" title="Obligatorio">*</span></label>
+                  {{ grado_form.nombre }}
+                  {% if grado_form.nombre.errors %}
+                    <div class="text-danger small mt-1">{{ grado_form.nombre.errors }}</div>
+                  {% endif %}
+              </div>
+              <div class="d-flex gap-2">
+                {% if grado_form.instance.pk %}
+                <a href="{% url 'admin_sistema' %}" class="btn btn-outline-secondary rounded-3" title="Cancelar edición">Cancelar</a>
+                {% endif %}
+                <button type="submit" name="grado-submit" class="btn btn-primary flex-grow-1 rounded-3 shadow-sm" title="Guardar y procesar formulario">
+                  {% if grado_form.instance.pk %}Actualizar Grado{% else %}Guardar Nuevo Grado{% endif %}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="card shadow border-0 h-100" id="card-cargo">
+          <div class="card-header bg-white py-3 border-bottom border-light d-flex justify-content-between align-items-center">
+              <div>
+                <span class="badge bg-primary rounded-pill me-2">2</span>
+                <span class="fw-bold text-dark">Cargos</span>
+              </div>
+              <small class="text-muted"><span class="text-danger font-weight-bold">*</span> Obligatorio</small>
+          </div>
+          <div class="card-body bg-light-subtle">
+            <form method="post" id="cargo-form">
+              {% csrf_token %}
+              <div class="mb-3">
+                <label class="form-label small text-muted text-uppercase fw-bold">Nombre del Cargo <span class="text-danger font-weight-bold" title="Obligatorio">*</span></label>
+                {{ cargo_form.nombre }}
+                {% if cargo_form.nombre.errors %}
+                  <div class="text-danger small mt-1">{{ cargo_form.nombre.errors }}</div>
+                {% endif %}
+              </div>
+
+              <select id="cargo-grado-select" name="cargo-grado" multiple class="d-none">
+                {% for g in grados %}
+                  <option value="{{ g.id }}" {% if selected_grado_ids and g.id in selected_grado_ids %}selected{% endif %}>{{ g.nombre }}</option>
+                {% endfor %}
+              </select>
+
+              <div class="mb-2 d-flex justify-content-between align-items-end">
+                  <label class="form-label small text-muted mb-0">Asociar a Grados: <span class="text-danger font-weight-bold" title="Obligatorio">*</span></label>
+                  <button type="button" class="btn btn-outline-primary btn-sm rounded-circle shadow-sm" style="width: 30px; height: 30px; padding: 0;" id="cargo-add-grado-btn" title="Añadir Grado">＋</button>
+              </div>
+
+              <div id="cargo-selected-grados" class="chip-container mb-3 shadow-inset" aria-live="polite">
+                  <span class="text-muted small fst-italic p-2 d-block placeholder-text">Sin grados seleccionados...</span>
+              </div>
+              {% if cargo_form.grado.errors %}
+                <div class="text-danger small mb-2 font-weight-bold">{{ cargo_form.grado.errors }}</div>
+              {% endif %}
+
+              <div class="d-flex gap-2">
+                {% if cargo_form.instance.pk %}
+                <a href="{% url 'admin_sistema' %}" class="btn btn-outline-secondary rounded-3" title="Cancelar edición">Cancelar</a>
+                {% endif %}
+                <button type="submit" name="cargo-submit" class="btn btn-success flex-grow-1 rounded-3 shadow-sm" title="Guardar y procesar formulario">
+                  {% if cargo_form.instance.pk %}Actualizar Cargo{% else %}Guardar Cargo{% endif %}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="card shadow border-0 h-100" id="card-funcion">
+          <div class="card-header bg-white py-3 border-bottom border-light d-flex justify-content-between align-items-center">
+              <div>
+                <span class="badge bg-primary rounded-pill me-2">3</span>
+                <span class="fw-bold text-dark">Funciones</span>
+              </div>
+              <small class="text-muted"><span class="text-danger font-weight-bold">*</span> Obligatorio</small>
+          </div>
+          <div class="card-body bg-light-subtle">
+            <form method="post" id="funcion-form">
+              {% csrf_token %}
+              <div class="mb-3">
+                <label class="form-label small text-muted text-uppercase fw-bold">Descripción de Función <span class="text-danger font-weight-bold" title="Obligatorio">*</span></label>
+                {{ funcion_form.descripcion }}
+                {% if funcion_form.descripcion.errors %}
+                  <div class="text-danger small mt-1">{{ funcion_form.descripcion.errors }}</div>
+                {% endif %}
+              </div>
+
+              <select id="funcion-cargo-select" name="funcion-cargo" multiple class="d-none">
+                {% if funcion_form.instance.pk %}
+                  {% for c in funcion_form.instance.cargo.all %}
+                    <option value="{{ c.id }}" selected>{{ c.nombre }}</option>
+                  {% endfor %}
+                {% endif %}
+              </select>
+
+              <div class="mb-2 d-flex justify-content-between align-items-end">
+                  <label class="form-label small text-muted mb-0">Asociar a Cargos: <span class="text-danger font-weight-bold" title="Obligatorio">*</span></label>
+                  <button type="button" class="btn btn-outline-primary btn-sm rounded-circle shadow-sm" style="width: 30px; height: 30px; padding: 0;" id="funcion-add-cargo-btn" title="Añadir Cargo">＋</button>
+              </div>
+
+              <div id="funcion-selected-cargos" class="chip-container mb-3 shadow-inset" aria-live="polite">
+                   <span class="text-muted small fst-italic p-2 d-block placeholder-text">Sin cargos seleccionados...</span>
+              </div>
+              {% if funcion_form.cargo.errors %}
+                <div class="text-danger small mb-2 font-weight-bold">{{ funcion_form.cargo.errors }}</div>
+              {% endif %}
+
+              <div class="d-flex gap-2">
+                {% if funcion_form.instance.pk %}
+                <a href="{% url 'admin_sistema' %}" class="btn btn-outline-secondary rounded-3" title="Cancelar edición">Cancelar</a>
+                {% endif %}
+                <button type="submit" name="funcion-submit" class="btn btn-success flex-grow-1 rounded-3 shadow-sm" title="Guardar y procesar formulario">
+                  {% if funcion_form.instance.pk %}Actualizar Función{% else %}Guardar Función{% endif %}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-2">
+                    <span class="small fw-bold text-uppercase">Directorio de Grados</span>
+                    <div class="input-group input-group-sm w-50">
+                        <input type="text" class="form-control bg-white text-dark border-0 shadow-none" id="search-grado" placeholder="Filtrar...">
+                        <span class="input-group-text bg-white border-0 text-muted"><i class="fas fa-search"></i></span>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush custom-scroll" id="grado-list" style="max-height: 400px; overflow-y: auto;">
+                        {% for grado in grados %}
+                        <div class="list-group-item list-group-item-action d-flex justify-content-between align-items-center grado-item py-3 px-3 border-bottom" data-id="{{ grado.id }}">
+                            <span class="fw-medium text-dark search-text">{{ grado.nombre }}</span>
+                            <div class="btn-group">
+                                {% if system_config.optimizacion != 'enabled' %}
+                                <button class="btn btn-sm btn-light border btn-diagrama text-primary" data-id="{{ grado.id }}" title="Ver Estructura"><i class="fas fa-sitemap"></i></button>
+                                {% endif %}
+                                <a href="?modelo=grado&accion=editar&id={{ grado.id }}" class="btn btn-sm btn-light border text-warning" title="Editar"><i class="fas fa-pencil-alt"></i></a>
+                                <a data-post href="?modelo=grado&accion=borrar&id={{ grado.id }}" class="btn btn-sm btn-light border text-danger" data-confirm="¿Eliminar grado y toda su descendencia?" title="Eliminar"><i class="fas fa-trash"></i></a>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="p-4 text-center text-muted">No hay grados registrados.</div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-2">
+                    <span class="small fw-bold text-uppercase">Cargos Asociados</span>
+                    <div class="input-group input-group-sm w-50">
+                        <input type="text" class="form-control bg-white text-dark border-0 shadow-none" id="search-cargo" placeholder="Filtrar...">
+                        <span class="input-group-text bg-white border-0 text-muted"><i class="fas fa-search"></i></span>
+                    </div>
+                </div>
+                <div class="card-body p-0" id="cargo-list" style="min-height: 200px; max-height: 400px; overflow-y: auto;">
+                    <div class="h-100 d-flex align-items-center justify-content-center text-muted small p-4">
+                        <i class="fas fa-arrow-left me-2"></i> Seleccione un grado para ver sus cargos
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-2">
+                    <span class="small fw-bold text-uppercase">Funciones Específicas</span>
+                    <div class="input-group input-group-sm w-50">
+                        <input type="text" class="form-control bg-white text-dark border-0 shadow-none" id="search-funcion" placeholder="Filtrar...">
+                        <span class="input-group-text bg-white border-0 text-muted"><i class="fas fa-search"></i></span>
+                    </div>
+                </div>
+                <div class="card-body p-0" id="funcion-list" style="min-height: 200px; max-height: 400px; overflow-y: auto;">
+                    <div class="h-100 d-flex align-items-center justify-content-center text-muted small p-4">
+                        <i class="fas fa-arrow-left me-2"></i> Seleccione un cargo para ver funciones
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+  </div>
+
+  <div id="grade-picker-cargo" class="picker-panel card shadow-lg d-none border-0 bg-white" style="position: absolute; z-index: 9999; width: 280px; border-radius: 8px; overflow: hidden;">
+      <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-2">
+          <span class="small fw-bold">Seleccionar Grados</span>
+          <button type="button" class="btn-close btn-close-white" id="grade-picker-cargo-close" title="Cerrar ventana"></button>
+      </div>
+      <div class="card-body bg-white p-2">
+          <div id="grade-picker-cargo-list" class="list-group list-group-flush custom-scroll" style="max-height: 250px; overflow-y: auto;">
+              {% for g in grados %}
+              <button type="button" class="list-group-item list-group-item-action picker-item small py-2 fw-medium text-dark" data-id="{{ g.id }}" title="Seleccionar grado: {{ g.nombre }}">{{ g.nombre }}</button>
+              {% endfor %}
+          </div>
+      </div>
+  </div>
+
+  <div id="funcion-picker-modal" class="picker-modal card shadow-lg d-none border-0 bg-white"
+       style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 9999; width: 550px; max-width: 95vw; max-height: 90vh; display: flex; flex-direction: column; box-shadow: 0 0 0 100vmax rgba(0,0,0,0.6) !important; border-radius: 12px; overflow: hidden;">
+
+      <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3 flex-shrink-0">
+          <span class="fw-bold"><i class="fas fa-briefcase me-2"></i> Asignar Cargos a Función</span>
+          <button type="button" class="btn-close btn-close-white" id="funcion-picker-close" title="Cerrar ventana"></button>
+      </div>
+
+      <div class="card-body bg-white p-4 custom-scroll" style="overflow-y: auto; flex-grow: 1;">
+          <p class="small text-dark mb-2 fw-bold">1. Seleccione un Grado de Instrucción:</p>
+          <div id="funcion-picker-grades" class="d-flex flex-wrap gap-2 mb-4">
+              {% for g in grados %}
+              <button type="button" class="btn btn-outline-primary btn-sm fp-grade fw-bold" data-id="{{ g.id }}" title="Filtrar por grado: {{ g.nombre }}">{{ g.nombre }}</button>
+              {% endfor %}
+          </div>
+
+          <p class="small text-dark mb-2 fw-bold">2. Seleccione los Cargos:</p>
+          <div id="funcion-picker-cargos" class="bg-light shadow-sm custom-scroll"
+               style="height: 250px; overflow-y: auto !important; border: 1px solid #dee2e6; border-radius: 8px; padding: 12px;">
+              <div class="text-muted small text-center p-3">Seleccione un grado arriba primero...</div>
+          </div>
+
+          <div class="mt-4 text-end">
+              <button type="button" class="btn btn-primary px-4 rounded-pill fw-bold shadow-sm" onclick="document.getElementById('funcion-picker-close').click()" title="Listo">
+                  <i class="fas fa-check-circle me-1"></i> Listo
+              </button>
+          </div>
+      </div>
+  </div>
+
+  <div class="modal fade" id="diagramaModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+      <div class="modal-content bg-light shadow-lg" style="height: 90vh;">
+        <div class="modal-header bg-dark text-white py-2 shadow-sm" style="z-index: 1050;">
+          <h5 class="modal-title fs-6"><i class="fas fa-project-diagram me-2"></i>Visor Estructural</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close" title="Cerrar ventana"></button>
+        </div>
+        <div class="modal-body p-0 position-relative overflow-hidden" id="diagrama-canvas-body">
+
+            <div class="diagram-controls shadow-sm rounded-pill bg-white p-1">
+                <button class="btn btn-icon" id="zoom-out" title="Reducir zoom">-</button>
+                <button class="btn btn-icon" id="zoom-reset" title="Restablecer zoom al 100%">100%</button>
+                <button class="btn btn-icon" id="zoom-in" title="Aumentar zoom">+</button>
+                <button class="btn btn-icon" id="btn-fullscreen" title="Abrir en modo pantalla completa">⛶</button>
+            </div>
+            <div id="diagrama-scroll-container" class="diagram-canvas">
+                <div id="mermaid-container" class="mermaid-wrapper"></div>
+            </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+    <script>window.ASIC_LIBRERIAS = { mermaid: "{% static 'vendor/mermaid/mermaid.min.js' %}" };</script>
+    <script src="{% static 'static_templates/js/comun/cargar_libreria.js' %}"></script>
+
+    <script>
+        window.ADMIN_SISTEMA_URLS = {
+            apiCargosPorGrado: "{% url 'api_cargos_por_grado' 0 %}",
+            apiFuncionesPorCargo: "{% url 'api_funciones_por_cargo' 0 %}",
+            apiArbolGrado: "{% url 'api_arbol_grado' 0 %}",
+            apiArbolCompleto: "{% url 'api_arbol_completo' %}"
+        };
+    </script>
+<script src="{% static 'static_templates/js/pc/ajustes/catalogos.js' %}?v=9.0"></script>
+
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends 'pc/base/base_publica.html' %}
+{% load widget_tweaks static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'static_templates/css/pc/acceso/recuperar_por_usuario.css' %}">
+{% endblock extra_css %}
+
+{% block content %}
+<div class="recover-wrapper">
+    <div class="animated-bg"></div>
+
+    <div class="glass-card">
+
+        <div class="security-avatar glow-pulse">
+            <i class="fas fa-user-lock"></i>
+        </div>
+
+        <h2 class="welcome-text">Recuperar Acceso</h2>
+        <p class="subtitle-text">Ingresa tu nombre de usuario y recibirás un enlace a tu correo registrado en el sistema.</p>
+
+        <form method="post" id="recovery-form" autocomplete="off">
+            {% csrf_token %}
+
+            <div class="input-container">
+                <i class="fas fa-user input-icon"></i>
+                {% render_field form.username class="ultra-input" placeholder="Nombre de usuario" autofocus="true" %}
+            </div>
+
+            {% if form.errors %}
+                <div class="text-danger small mb-3 animate__animated animate__shakeX font-weight-bold">
+                    <i class="fas fa-exclamation-triangle"></i> Verifica el usuario ingresado
+                </div>
+            {% endif %}
+
+            <button type="submit" class="btn-ultra-submit" id="btn-submit" title="ENVIAR ENLACE">
+                ENVIAR ENLACE <i class="fas fa-paper-plane ml-2"></i>
+            </button>
+        </form>
+
+        <div class="footer-links">
+            <a href="{% url 'adminlogin' %}" class="forgot-link">
+                <i class="fas fa-arrow-left mr-1"></i> Volver al inicio de sesión
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock content %}
+
+{% block extra_js %}
+<script src="{% static 'static_templates/js/pc/acceso/recuperar_por_usuario.js' %}"></script>
+{% endblock extra_js %}

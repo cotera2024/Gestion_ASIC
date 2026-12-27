@@ -1,0 +1,155 @@
+{% load static %}
+
+{% for comentario in comentarios %}
+<div class="comment-item animate-fade-in mb-4">
+
+    <div class="d-flex gap-3">
+        <div class="flex-shrink-0">
+            <div class="avatar-circle">
+                {{ comentario.nombre|slice:":1"|upper }}
+            </div>
+        </div>
+
+        <div class="flex-grow-1">
+            <div class="d-flex align-items-baseline gap-2 mb-1 flex-wrap">
+                <h6 class="m-0 font-weight-bold text-dark">{{ comentario.nombre }}</h6>
+                <small class="text-muted" style="font-size: 0.8rem;">• {{ comentario.creado|timesince }}</small>
+            </div>
+
+            <div class="comment-content-box">
+                <p class="mb-0 text-secondary" style="line-height: 1.5; word-break: break-word;">
+                    {{ comentario.contenido|linebreaksbr }}
+                </p>
+
+                {% if comentario.archivo %}
+                    <div class="mt-2">
+                        {% if comentario.es_imagen %}
+                            <div class="attachment-preview" onclick="verArchivo('{{ comentario.archivo.url }}', 'img')">
+                                <img loading="lazy" decoding="async" src="{{ comentario.archivo.url }}" alt="Adjunto">
+                                <div class="attachment-overlay">
+                                    <i class="fas fa-search-plus text-white fa-lg"></i>
+                                </div>
+                            </div>
+                        {% else %}
+                            <div class="doc-badge mt-2" onclick="verArchivo('{{ comentario.archivo.url }}', 'doc')">
+                                <i class="fas fa-file-pdf fa-lg"></i> Ver Documento
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="mt-1 mb-3 d-flex align-items-center">
+                <span class="action-link" onclick="toggleRespuesta({{ comentario.id }})">
+                    <i class="fas fa-reply"></i> Responder
+                </span>
+                {% if request.user.is_authenticated and request.user.is_staff or request.user.is_superuser %}
+                <form method="post" action="{% url 'eliminar_comentario' comentario.id %}" style="display:inline;" data-confirm="¿Eliminar este comentario permanentemente?">
+                    {% csrf_token %}
+                    {% if en_admin_noticias %}<input type="hidden" name="origen" value="admin">{% endif %}
+                    <button type="submit" class="btn btn-link text-danger p-0 ml-3" style="font-size: 0.85rem; font-weight: 600; text-decoration: none;">
+                        <i class="fas fa-trash-alt"></i> Eliminar
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+
+            {% if comentario.respuestas.exists %}
+                <div class="reply-thread">
+                    {% for respuesta in comentario.respuestas.all %}
+                        <div class="d-flex gap-3 mt-3">
+                            <div class="flex-shrink-0">
+                                <div class="avatar-circle" style="width: 32px; height: 32px; font-size: 0.9rem; background: linear-gradient(135deg, #a8c0ff 0%, #3f2b96 100%);">
+                                    {{ respuesta.nombre|slice:":1"|upper }}
+                                </div>
+                            </div>
+                            <div>
+                                <div class="bg-white p-2 px-3 rounded-lg border shadow-sm d-inline-block">
+                                    <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap">
+                                        <strong style="font-size: 0.9rem;">{{ respuesta.nombre }}</strong>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <small class="text-muted" style="font-size: 0.75rem;">{{ respuesta.creado|timesince }}</small>
+                                            {% if request.user.is_authenticated and request.user.is_staff or request.user.is_superuser %}
+                                            <form method="post" action="{% url 'eliminar_respuesta' respuesta.id %}" style="display:inline;" data-confirm="¿Eliminar esta respuesta?">
+                                                {% csrf_token %}
+                                                {% if en_admin_noticias %}<input type="hidden" name="origen" value="admin">{% endif %}
+                                                <button type="submit" class="btn btn-link text-danger p-0 ml-2" style="font-size: 0.75rem; text-decoration: none;" title="Eliminar respuesta">
+                                                    <i class="fas fa-trash-alt"></i>
+                                                </button>
+                                            </form>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <p class="mb-0 small text-secondary word-break">{{ respuesta.contenido }}</p>
+
+                                    {% if respuesta.archivo %}
+                                        <div class="mt-2">
+                                            {% if respuesta.es_imagen %}
+                                                <img loading="lazy" decoding="async" src="{{ respuesta.archivo.url }}"
+                                                     style="height: 80px; border-radius: 8px; cursor: pointer; border: 1px solid #eee; max-width: 100%; object-fit: contain;"
+                                                     onclick="verArchivo('{{ respuesta.archivo.url }}', 'img')">
+                                            {% else %}
+                                                <button class="btn btn-xs btn-link p-0" onclick="verArchivo('{{ respuesta.archivo.url }}', 'doc')">
+                                                    <i class="fas fa-paperclip"></i> Archivo adjunto
+                                                </button>
+                                            {% endif %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div id="form-respuesta-{{ comentario.id }}" style="display:none;" class="mt-3 reply-thread">
+                <div class="card border-0 shadow-sm p-3 bg-light">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <input type="text" name="website_trap" style="display:none !important; position:absolute; left:-9999px;" tabindex="-1" autocomplete="off">
+                        <input type="hidden" name="comentario_id" value="{{ comentario.id }}">
+
+                        <div class="mb-2">
+                            <input type="text" name="nombre" class="form-control form-control-sm rounded-pill" placeholder="Tu nombre" value="{{ nombre_admin|default:'' }}" required>
+                        </div>
+                        <div class="mb-2">
+                            <textarea name="contenido" class="form-control form-control-sm" rows="2" placeholder="Escribe tu respuesta..." required></textarea>
+                        </div>
+
+                        <div style="display: flex; flex-direction: column; gap: 10px;">
+                            <input type="file" name="archivo" class="form-control-file small" style="font-size: 0.9rem; padding: 8px; border: 1px solid #ced4da; border-radius: 20px; width: 100%;">
+                            <button type="submit" name="respuesta_submit" class="btn btn-primary btn-sm rounded-pill py-2" style="width: 100%; font-weight: 600;">
+                                <i class="fas fa-paper-plane mr-1"></i> Responder
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% empty %}
+    <div class="text-center py-5">
+        <div style="background: #f1f5f9; width: 80px; height: 80px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 15px;">
+            <i class="far fa-comments fa-3x text-muted opacity-50"></i>
+        </div>
+        <h5 class="text-muted font-weight-bold">Sin comentarios aún</h5>
+        <p class="text-muted small">Sé la primera persona en compartir su opinión.</p>
+    </div>
+{% endfor %}
+
+{% if comentarios.has_next %}
+<div id="cargar-mas-container" class="text-center py-4">
+    <button class="btn btn-white border shadow-sm text-primary font-weight-bold rounded-pill px-5 py-2"
+            hx-get="{% if en_admin_noticias %}{% url 'admin_detalle_noticia' noticia_id_actual %}{% else %}{% url 'detalle_noticia' request.resolver_match.kwargs.noticia_id %}{% endif %}?page={{ comentarios.next_page_number }}&cargar_comentarios=true"
+            hx-target="#cargar-mas-container"
+            hx-swap="outerHTML"
+            style="transition: all 0.3s; width: 100%; max-width: 300px; margin: 0 auto;">
+        <span class="htmx-indicator spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>
+        <span class="">Cargar más comentarios</span>
+    </button>
+</div>
+{% endif %}
+
+<link rel="stylesheet" href="{% static 'static_templates/css/mobile/noticias/lista_comentarios.css' %}">

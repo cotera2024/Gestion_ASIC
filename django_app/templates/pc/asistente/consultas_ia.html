@@ -1,0 +1,133 @@
+{% extends 'pc/base/base_admin.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'static_templates/css/pc/asistente/consultas_ia.css' %}">
+
+<div class="holo-container">
+    <div class="d-flex align-items-center justify-content-between mb-4 pb-2 flex-wrap gap-2" style="border-bottom: 1px solid var(--color-borde, #d5dde4);">
+      <div class="d-flex align-items-center gap-3">
+        <div style="background: var(--color-acento-suave, #e6f2f6); padding: 10px; border-radius: 50%;">
+          <i class="fas fa-robot fa-2x" style="color: var(--color-acento, #0b5d78);"></i>
+        </div>
+        <div>
+          <h1 style="font-size: 1.45rem; margin: 0;">Asistente ASIC</h1>
+          <div class="ia-provider-meta">
+            <span class="ia-provider-pill" title="Motor de IA configurado">
+              <i class="fas fa-microchip me-1"></i> {{ ia_proveedor|default:"Proveedor IA" }}{% if ia_modelo %} &bull; {{ ia_modelo|truncatechars:28 }}{% endif %}
+            </span>
+            {% if not ia_online and not ia_es_local %}
+            <span class="ia-offline-pill" title="Active el modo en línea o configure Ollama local">
+              <i class="fas fa-wifi me-1"></i> Sin conexión
+            </span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      <a href="{% url 'dashboard_reportes' %}" class="btn-action text-decoration-none" title="Volver al Panel de Reportes">
+        <i class="fas fa-arrow-left"></i> Volver
+      </a>
+    </div>
+
+    {% if not ia_online and not ia_es_local %}
+    <div class="alert alert-warning d-flex align-items-center mb-3" role="alert" style="border-radius: var(--radius, 8px);">
+      <i class="fas fa-exclamation-triangle me-2"></i>
+      <span>El sistema está en <strong>modo sin conexión</strong>. Para usar un proveedor externo ({{ ia_proveedor }}) active el modo en línea o configure <strong>Ollama local</strong> en Servicios externos.</span>
+    </div>
+    {% endif %}
+
+    <div class="dashboard-grid">
+      <div class="left-panel">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 style="color: var(--color-acento, #0b5d78); margin: 0;"><i class="far fa-comment-alt me-1"></i> Nueva Consulta</h5>
+          <span id="badge-memoria" class="badge" style="{% if not historial_count %}display:none;{% endif %} background: var(--color-acento-suave, #e6f2f6); border: 1px solid var(--color-borde, #d5dde4); color: var(--color-acento, #0b5d78); font-size: 0.8rem; padding: 4px 10px; border-radius: 12px;" title="La IA recuerda el contexto de consultas previas">
+            <i class="fas fa-brain me-1"></i> Memoria (<span id="count-memoria">{{ historial_count|default:0 }}</span>)
+          </span>
+        </div>
+        <form method="post" id="consulta-form">
+          {% csrf_token %}
+          <div class="mb-3">
+            <textarea name="pregunta" id="pregunta" maxlength="1000" class="custom-textarea" placeholder="Ej: ¿Cuántos médicos activos hay? (Enter para enviar, Shift+Enter para nueva línea)" required title="Escribe aquí tu consulta para el asistente (Máximo 1000 caracteres)">{{ pregunta }}</textarea>
+            <div class="d-flex justify-content-between mt-1 px-1">
+              <span id="char-counter" style="font-size: 0.8rem; color: var(--color-texto-suave, #526270);">0 / 1000 caracteres</span>
+              <span id="char-warning" style="font-size: 0.8rem; color: var(--color-aviso, #b45309); display: none;"><i class="fas fa-exclamation-triangle"></i> Límite de caracteres alcanzado</span>
+            </div>
+          </div>
+          <div class="d-flex justify-content-between mb-4 gap-2">
+            <button type="button" class="btn-action" onclick="iniciarReconocimientoVoz()" id="btn-microfono" title="Dictar consulta usando tu micrófono (la IA responderá con voz automáticamente)">
+              <i class="fas fa-microphone"></i> Dictar por Voz
+            </button>
+            <button type="button" class="btn-action" onclick="limpiarMemoriaConversacion()" id="btn-limpiar-memoria" title="Reiniciar memoria conversacional para iniciar un nuevo tema">
+              <i class="fas fa-sync-alt"></i> Nuevo Tema
+            </button>
+          </div>
+          <button type="submit" class="btn btn-primary-ia" id="btn-enviar" title="Enviar pregunta al asistente">
+            Enviar Consulta <i class="fas fa-paper-plane ms-2"></i>
+          </button>
+        </form>
+      </div>
+
+      <div class="right-panel">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 style="color: var(--color-acento, #0b5d78); margin: 0;"><i class="far fa-lightbulb"></i> Conversación</h5>
+          <div id="reading-indicator" class="d-flex align-items-center gap-2" style="opacity: 0; transition: opacity 0.3s;">
+            <div class="audio-wave playing">
+              <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+            </div>
+            <small style="color: var(--color-acento, #0b5d78); font-weight: 600;" id="reading-status-txt">Reproduciendo voz...</small>
+          </div>
+        </div>
+
+        <div id="response-area" class="ia-response-container {% if respuesta %}active{% endif %}">
+          <div id="spinnerCarga" class="reactor-wrapper" style="display: none;">
+            <div class="reactor">
+              <div class="reactor-ring"></div>
+              <div class="reactor-ring"></div>
+              <div class="reactor-core"></div>
+            </div>
+            <p style="letter-spacing: 1px; font-size: 0.82rem; color: var(--color-acento, #0b5d78); font-weight: 600;">Procesando la consulta...</p>
+          </div>
+
+          <div class="scrollable-content" id="contenido-scroll">
+            <div id="placeholder-text" class="ia-empty-pc" style="{% if respuesta %}display: none;{% endif %}">
+              <i class="fas fa-comments fa-2x mb-2" style="color: var(--color-acento, #0b5d78); opacity: 0.75;"></i>
+              <p class="mb-3" style="font-weight: 600;">¿Qué deseas consultar o gestionar hoy?</p>
+              <div class="ia-quick-chips-pc">
+                <button type="button" class="ia-chip-pc" data-prompt="Dame el resumen de nómina y personal activo"><i class="fas fa-users"></i> Resumen de nómina</button>
+                <button type="button" class="ia-chip-pc" data-prompt="Lista los trabajadores que están de reposo"><i class="fas fa-notes-medical"></i> Personal de reposo</button>
+                <button type="button" class="ia-chip-pc" data-prompt="¿Quiénes están próximos a jubilarse?"><i class="fas fa-user-clock"></i> Próximos a jubilarse</button>
+                <button type="button" class="ia-chip-pc" data-prompt="Muéstrame una gráfica del personal por cargo"><i class="fas fa-chart-pie"></i> Gráfica por cargo</button>
+                <button type="button" class="ia-chip-pc" data-prompt="Muéstrame el estado de respaldos automáticos"><i class="fas fa-database"></i> Estado de respaldos</button>
+                <button type="button" class="ia-chip-pc" data-prompt="Muéstrame el monitor de seguridad y alertas recientes"><i class="fas fa-shield-alt"></i> Alertas de seguridad</button>
+              </div>
+            </div>
+            <div id="chat-hilo-pc" class="ia-chat-hilo-pc"></div>
+            <div id="texto-respuesta" style="line-height: 1.7; color: var(--color-texto, #16202a); {% if not respuesta %}display: none;{% endif %}">
+              {{ respuesta|safe }}
+            </div>
+          </div>
+
+          <div id="btn-leer-container" class="mt-3 pt-2 border-top d-flex justify-content-between align-items-center flex-wrap gap-2" style="{% if not respuesta %}display: none;{% endif %}">
+            <small class="text-muted" style="font-size: 0.8rem;"><i class="fas fa-headphones me-1"></i> Herramientas de la última respuesta</small>
+            <div class="d-flex align-items-center gap-2">
+              <button type="button" class="btn-action btn-sm" id="btn-copiar-respuesta" onclick="copiarUltimaRespuesta()" title="Copiar texto de la respuesta">
+                <i class="far fa-copy me-1"></i> Copiar
+              </button>
+              <button type="button" class="btn-action btn-sm" id="btn-exportar-csv" onclick="exportarTablaRespuestaCSV()" style="display:none;" title="Descargar tabla en formato CSV para Excel">
+                <i class="fas fa-file-csv me-1"></i> Exportar CSV
+              </button>
+              <button type="button" class="btn-action btn-sm" id="btn-leer" onclick="toggleLecturaManual()" style="border-color: var(--color-acento, #0b5d78); color: var(--color-acento, #0b5d78); background: var(--color-acento-suave, #e6f2f6); font-weight: 600;" title="Escuchar la respuesta">
+                 <i class="fas fa-volume-up me-1"></i> <span id="txt-btn-leer">Escuchar</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+</div>
+
+<script>window.ASIC_LIBRERIAS = { chart: "{% static 'vendor/chart.js/Chart.bundle.min.js' %}", mermaid: "{% static 'vendor/mermaid/mermaid.min.js' %}" };</script>
+<script src="{% static 'static_templates/js/comun/cargar_libreria.js' %}"></script>
+
+<script src="{% static 'static_templates/js/pc/asistente/consultas_ia.js' %}"></script>
+{% endblock %}

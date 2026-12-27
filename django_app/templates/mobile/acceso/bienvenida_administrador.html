@@ -1,0 +1,46 @@
+{% extends 'mobile/base/base_publica.html' %}
+{% load static %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'static_templates/css/mobile/acceso/bienvenida_administrador.css' %}">
+{% endblock extra_css %}
+
+{% block content %}
+
+<div class="app-welcome-container">
+
+    <div class="animated-bg"></div>
+
+    <div class="content-card animate__animated animate__zoomIn">
+
+        <div class="icon-wrapper glow-pulse">
+            <i class="fas fa-user-shield fa-3x"></i>
+        </div>
+
+        <h1 class="app-title">Acceso Admin</h1>
+        <p class="app-subtitle">Gestión de Trabajadores</p>
+
+        <div class="separator-line"></div>
+
+        <p class="instruction-text">Selecciona una opción de entrada</p>
+
+        <div class="action-buttons">
+            {% if admin_exists %}
+            <a class="btn-app btn-login" href="{% url 'adminlogin' %}">
+                <i class="fas fa-sign-in-alt"></i> Iniciar Sesión
+            </a>
+            {% else %}
+            <a class="btn-app btn-register" href="{% url 'adminsignup' %}" style="background: linear-gradient(135deg, #00f3ff 0%, #0072ff 100%); color: #000; font-weight: 800;">
+                <i class="fas fa-user-plus"></i> Registrar Primer Admin
+            </a>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+{% endblock content %}
+
+{% block extra_js %}
+    <script src="{% static 'static_templates/js/mobile/base/pantalla_bienvenida.js' %}"></script>
+    <script src="{% static 'static_templates/js/mobile/acceso/bienvenida_administrador.js' %}"></script>
+{% endblock extra_js %}

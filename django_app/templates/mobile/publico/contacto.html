@@ -1,0 +1,78 @@
+{% extends 'mobile/base/base_publica.html' %}
+{% load static %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'static_templates/css/mobile/publico/contacto.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<audio id="contact-sound" preload="auto">
+</audio>
+
+<div id="intro-overlay">
+    <div class="cyber-grid-bg"></div>
+    <div class="cyber-scanner-line"></div>
+    <div class="cyber-radar-wrapper">
+        <div class="cyber-pulse-ring"></div>
+        <div class="cyber-circle"></div>
+        <div class="cyber-circle inner"></div>
+        <div class="cyber-core-icon">
+            <i class="fas fa-satellite-dish"></i>
+        </div>
+    </div>
+    <h1 class="intro-title glitch" data-text="CONTÁCTANOS">CONTÁCTANOS</h1>
+    <div class="intro-subtag">
+        <span class="badge-pulse-dot"></span>
+        <span>CANAL DE SOPORTE Y CONTACTO</span>
+    </div>
+</div>
+
+<div id="particles-js"></div>
+
+<div class="contact-wrapper">
+
+    <div class="glass-card">
+        <div class="card-header-mobile">
+            <div class="icon-glow">
+                <i class="fas fa-satellite-dish"></i>
+            </div>
+            <h2 class="neon-text">Envíanos un mensaje</h2>
+            <p class="subtitle">Tu opinión nos ayuda a mejorar el sistema.</p>
+        </div>
+
+        <form method="POST" class="contact-form" id="mobile-contact-form" autocomplete="off">
+            {% csrf_token %}
+
+            <div style="display:none !important; position:absolute; left:-9999px;">
+                {{ form.website_hp }}
+            </div>
+
+            <div class="django-form-fields">
+                {% for field in form %}
+                    {% if field.name != 'website_hp' %}
+                    <div class="input-group-cyber">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        <span class="focus-border"></span>
+                        {% if field.errors %}
+                            <div class="text-danger small mt-1" style="font-size: 0.75rem;">{{ field.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+            <button type="submit" class="btn-cyber" id="btn-submit-mobile">
+                <span>Enviar mensaje</span>
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </form>
+    </div>
+
+</div>
+{% endblock content %}
+
+{% block extra_js %}
+    <script src="{% static 'static_templates/js/mobile/publico/contacto.js' %}"></script>
+{% endblock %}

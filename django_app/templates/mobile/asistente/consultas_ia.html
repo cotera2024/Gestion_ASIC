@@ -1,0 +1,172 @@
+{% extends 'mobile/base/base_admin.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'static_templates/css/mobile/asistente/consultas_ia.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="app-wrapper ia-mobile-app">
+
+    <div class="ia-chat-header">
+        <div class="ia-header-brand">
+            <div class="ia-bot-avatar">
+                <i class="fas fa-robot"></i>
+                <span class="ia-bot-status-dot"></span>
+            </div>
+            <div class="ia-header-titles">
+                <h4 class="ia-header-title">Asistente ASIC</h4>
+                <span class="ia-header-sub">{{ ia_proveedor|default:"Inteligencia Hospitalaria" }}{% if not ia_online and not ia_es_local %} &bull; Sin conexión{% endif %}</span>
+            </div>
+        </div>
+
+        <div class="ia-header-actions">
+            <span id="badge-memoria-mobile" class="ia-memory-pill" style="{% if not historial_count %}display:none;{% endif %}" title="Contexto recordado">
+                <i class="fas fa-brain"></i>
+                <span id="count-memoria">{{ historial_count|default:0 }}</span>
+            </span>
+            <button type="button" id="btn-limpiar-memoria" class="ia-header-btn" title="Nuevo tema / Limpiar memoria">
+                <i class="fas fa-sync-alt"></i>
+                <span>Nuevo</span>
+            </button>
+            <button type="button" id="btn-audio-toggle" class="ia-header-icon-btn" title="Activar/Silenciar efectos">
+                <i class="fas fa-volume-up"></i>
+            </button>
+        </div>
+    </div>
+
+    <div id="reading-indicator-mobile" class="ia-reading-banner" style="display: none !important;">
+        <div class="d-flex align-items-center gap-2">
+            <div class="ia-wave-bars">
+                <span></span><span></span><span></span><span></span>
+            </div>
+            <small class="ia-reading-text">Reproduciendo respuesta por voz...</small>
+        </div>
+        <button type="button" id="btn-detener-voz-mobile" class="ia-btn-stop-tts">
+            <i class="fas fa-stop me-1"></i> Detener
+        </button>
+    </div>
+
+    <div class="content-scroll" id="main-scroll">
+        <div id="ia-empty-state" class="empty-state" style="{% if respuesta or pregunta %}display:none;{% endif %}">
+            <div class="ia-welcome-hero">
+                <div class="ia-welcome-orb">
+                    <i class="fas fa-sparkles"></i>
+                    <i class="fas fa-robot"></i>
+                </div>
+                <h5 class="ia-welcome-title">¿En qué puedo ayudarte hoy?</h5>
+                <p class="ia-welcome-desc">Consulta estadísticas, nómina, expedientes o ejecuta acciones por texto o voz.</p>
+            </div>
+
+            <div class="ia-suggestions-wrap">
+                <span class="ia-suggestions-label"><i class="fas fa-bolt me-1"></i> Consultas rápidas</span>
+                <div class="ia-suggestions-grid">
+                    <button type="button" class="ia-quick-chip" data-prompt="¿Cuántos trabajadores activos hay actualmente?">
+                        <span class="ia-chip-icon"><i class="fas fa-users"></i></span>
+                        <span class="ia-chip-text">Personal activo</span>
+                    </button>
+                    <button type="button" class="ia-quick-chip" data-prompt="Muéstrame una gráfica del personal por cargo">
+                        <span class="ia-chip-icon"><i class="fas fa-chart-pie"></i></span>
+                        <span class="ia-chip-text">Gráfica por cargo</span>
+                    </button>
+                    <button type="button" class="ia-quick-chip" data-prompt="Lista los trabajadores que están de reposo">
+                        <span class="ia-chip-icon"><i class="fas fa-notes-medical"></i></span>
+                        <span class="ia-chip-text">En reposo médico</span>
+                    </button>
+                    <button type="button" class="ia-quick-chip" data-prompt="¿Quiénes cumplen años este mes?">
+                        <span class="ia-chip-icon"><i class="fas fa-birthday-cake"></i></span>
+                        <span class="ia-chip-text">Cumpleaños del mes</span>
+                    </button>
+                    <button type="button" class="ia-quick-chip" data-prompt="Dame el resumen de nómina y tabulador salarial">
+                        <span class="ia-chip-icon"><i class="fas fa-money-check-alt"></i></span>
+                        <span class="ia-chip-text">Resumen de nómina</span>
+                    </button>
+                    <button type="button" class="ia-quick-chip" data-prompt="Muéstrame el estado de seguridad y respaldos">
+                        <span class="ia-chip-icon"><i class="fas fa-shield-alt"></i></span>
+                        <span class="ia-chip-text">Seguridad y búnker</span>
+                    </button>
+                    <button type="button" class="ia-quick-chip" data-prompt="Quiero registrar un nuevo trabajador">
+                        <span class="ia-chip-icon"><i class="fas fa-user-plus"></i></span>
+                        <span class="ia-chip-text">Registrar trabajador</span>
+                    </button>
+                    <button type="button" class="ia-quick-chip" data-prompt="Necesito generar una constancia de trabajo">
+                        <span class="ia-chip-icon"><i class="fas fa-file-signature"></i></span>
+                        <span class="ia-chip-text">Generar constancia</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="ia-chat-thread" class="ia-chat-thread">
+            {% if pregunta %}
+            <div class="ia-msg-block ia-msg-user-block">
+                <div class="section-label text-right"><i class="fas fa-user-check me-1"></i> Tu consulta</div>
+                <div class="query-display">{{ pregunta }}</div>
+            </div>
+            {% endif %}
+
+            <div id="ia-respuesta-wrapper" class="ia-msg-block ia-msg-ai-block" style="{% if not respuesta %}display:none;{% endif %}">
+                <div class="ia-bubble-top">
+                    <div class="section-label mb-0"><i class="fas fa-bolt me-1"></i> Respuesta ASIC</div>
+                    <div class="d-flex align-items-center gap-1">
+                        <button type="button" class="ia-btn-listen btn-copy-bubble" id="btn-copiar-respuesta-mobile">
+                            <i class="far fa-copy me-1"></i> Copiar
+                        </button>
+                        <button type="button" class="ia-btn-listen btn-listen-bubble" id="btn-leer-respuesta-mobile">
+                            <i class="fas fa-volume-up me-1"></i> Escuchar
+                        </button>
+                    </div>
+                </div>
+                <div class="result-panel">
+                    <div id="texto-respuesta">{{ respuesta|safe }}</div>
+                    <div id="reporte-ajax-content"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="input-dock-wrapper">
+        <form method="post" id="consulta-form" style="margin:0; width: 100%;">
+            {% csrf_token %}
+            <div class="input-dock">
+                <button type="button" class="btn-mic" id="btn-microfono" title="Dictar por voz">
+                    <i class="fas fa-microphone"></i>
+                </button>
+                <textarea
+                    name="pregunta" maxlength="1000"
+                    id="pregunta"
+                    class="custom-input"
+                    placeholder="Pregunta o pide una acción..."
+                    rows="1"
+                    required></textarea>
+
+                <button type="submit" class="btn-send" id="btn-enviar-mobile" title="Enviar consulta">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+            <div class="ia-dock-meta">
+                <span id="mic-status-hint" class="ia-mic-hint"><i class="fas fa-circle-info me-1"></i> Toca el micrófono para consulta hablada</span>
+                <span id="char-counter-mobile" class="ia-char-count">0 / 1000</span>
+            </div>
+        </form>
+    </div>
+
+    <div id="loading-overlay" class="loader-overlay">
+        <div class="ia-loader-card">
+            <div class="spinner"></div>
+            <div class="ia-loader-title">PROCESANDO CONSULTA</div>
+            <div class="ia-loader-sub">Consultando base de datos e inteligencia ASIC...</div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>window.ASIC_LIBRERIAS = { chart: "{% static 'vendor/chart.js/Chart.bundle.min.js' %}", mermaid: "{% static 'vendor/mermaid/mermaid.min.js' %}" };</script>
+<script src="{% static 'static_templates/js/comun/cargar_libreria.js' %}"></script>
+<script>
+    window.CSRF_TOKEN = '{{ csrf_token }}';
+</script>
+<script src="{% static 'static_templates/js/mobile/asistente/consultas_ia.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,120 @@
+{% extends 'pc/base/base_admin.html' %}
+{% block css_control_recursos %}{% include "mobile/base/librerias_control_recursos_css.html" %}{% endblock %}
+{% block js_control_recursos %}{% include "mobile/base/librerias_control_recursos_js.html" %}{% endblock %}
+{% load widget_tweaks %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'static_templates/css/pc/expedientes/agregar_expedientes.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container container-expediente mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="page-title mb-0"><i class="fas fa-folder-open me-2"></i>Expediente: {{ trabajador.nombres }} {{ trabajador.apellidos }}</h2>
+    <small class="text-muted"><span class="text-danger font-weight-bold">*</span> Campos obligatorios</small>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" id="expedientes-formset">
+    {% csrf_token %}
+    {{ formset.management_form }}
+
+    <div id="formset-container">
+      {% for form_base, form_cat in formularios_categoria %}
+        <div class="formset-form" data-prefix="{{ form_base.prefix }}">
+          <div class="header-flex">
+            <h5><i class="fas fa-layer-group me-2"></i>Categoría del Documento</h5>
+            <button type="button" class="remove-form btn btn-sm btn-outline-danger" title="Eliminar registro"><i class="fas fa-trash-alt"></i></button>
+          </div>
+
+          <div class="mb-4">
+            <label class="fw-bold text-muted small">TIPO DE REGISTRO <span class="text-danger font-weight-bold" title="Obligatorio">*</span></label>
+            {{ form_base.categoria|add_class:"form-control category-selector" }}
+          </div>
+
+          <div class="subform-container mb-4">
+            {% if form_cat %}
+              {% include "pc/expedientes/subformulario_expediente.html" with subform=form_cat %}
+            {% else %}
+              <div class="text-muted text-center py-3"><i class="fas fa-arrow-up me-1"></i> Seleccione una categoría.</div>
+            {% endif %}
+          </div>
+
+          <div class="complementario-box border-top pt-3 bg-light rounded px-3">
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="fw-bold mb-2 text-primary"><i class="fas fa-paperclip me-1"></i> Documentos / Soportes</label>
+                <div class="file-manager-container">
+                    <div class="file-list-visual"></div>
+                    <button type="button" class="btn-add-file btn-trigger-upload" title="Agregar Archivo"><i class="fas fa-plus-circle"></i> Agregar Archivo</button>
+                    <input type="file" name="{{ form_base.prefix }}-archivos_generales" class="final-input-storage" style="display:none;" multiple>
+                    <input type="file" class="temp-file-input" style="display:none;">
+                </div>
+              </div>
+              <div class="col-md-6 mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <label class="fw-bold mb-0 text-primary"><i class="fas fa-sticky-note me-1"></i> Información Adicional</label>
+                    <button type="button" class="btn btn-sm btn-link btn-toggle-nota" title="Escribir Nota"><i class="fas fa-edit"></i> Escribir Nota</button>
+                </div>
+                <div class="anotacion-container">
+                  {{ form_base.anotacion|add_class:"form-control"|attr:"rows:3"|attr:"placeholder:Observaciones..." }}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="btn-action-group">
+      <button type="button" id="add-form" class="btn-add-category" title="Agregar Categoría"><i class="fas fa-plus-circle"></i> Agregar Categoría</button>
+      <button type="submit" class="btn-save-all ms-auto" id="btn-submit-all" title="Guardar Todo"><i class="fas fa-save me-2"></i> Guardar Todo</button>
+    </div>
+  </form>
+</div>
+
+<div id="empty-form" style="display:none;">
+    <div class="formset-form" data-prefix="form-__prefix__">
+        <div class="header-flex">
+            <h5><i class="fas fa-layer-group me-2"></i>Nueva Categoría</h5>
+            <button type="button" class="remove-form btn btn-sm btn-outline-danger" title="Eliminar registro"><i class="fas fa-trash-alt"></i></button>
+        </div>
+        <div class="mb-4">
+             {{ formset.empty_form.categoria|add_class:"form-control category-selector" }}
+        </div>
+        <div class="subform-container mb-4">
+            <div class="text-muted text-center py-3"><i class="fas fa-arrow-up me-1"></i> Seleccione una categoría.</div>
+        </div>
+        <div class="complementario-box border-top pt-3 bg-light rounded px-3">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="fw-bold mb-2 text-primary"><i class="fas fa-paperclip"></i> Documentos / Soportes</label>
+                    <div class="file-manager-container">
+                        <div class="file-list-visual"></div>
+                        <button type="button" class="btn-add-file btn-trigger-upload" title="Agregar Archivo"><i class="fas fa-plus-circle"></i> Agregar Archivo</button>
+                        <input type="file" name="form-__prefix__-archivos_generales" class="final-input-storage" style="display:none;" multiple>
+                        <input type="file" class="temp-file-input" style="display:none;">
+                    </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <label class="fw-bold mb-0 text-primary"><i class="fas fa-sticky-note"></i> Información Adicional</label>
+                        <button type="button" class="btn btn-sm btn-link btn-toggle-nota" title="Escribir Nota"><i class="fas fa-edit"></i> Escribir Nota</button>
+                    </div>
+                    <div class="anotacion-container">
+                        {{ formset.empty_form.anotacion|add_class:"form-control"|attr:"rows:3"|attr:"placeholder:Observaciones..." }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    window.URL_CARGAR_SUBFORM = "{% url 'cargar_subformulario_ajax' %}";
+</script>
+<script src="{% static 'static_templates/js/comun/validaciones_ve.js' %}"></script>
+<script src="{% static 'static_templates/js/pc/expedientes/agregar_expedientes.js' %}"></script>
+{% endblock %}

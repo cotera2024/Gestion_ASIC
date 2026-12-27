@@ -1,0 +1,308 @@
+{% extends request.user_agent.is_mobile|yesno:"mobile/base/base_admin.html,pc/base/base_admin.html" %}
+{% block css_control_recursos %}{% include "mobile/base/librerias_control_recursos_css.html" %}{% endblock %}
+{% block js_control_recursos %}{% include "mobile/base/librerias_control_recursos_js.html" %}{% endblock %}
+{% load widget_tweaks %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'static_templates/css/pc/ajustes/servicios_externos.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="settings-container">
+    <div class="page-header">
+        <div>
+            <h2 class="page-title">Servicios externos</h2>
+            <p class="page-subtitle">Asistente, correo y Google Drive</p>
+        </div>
+        <div class="d-none d-md-block">
+            <i class="fas fa-cogs fa-3x text-secondary opacity-25"></i>
+        </div>
+    </div>
+
+    <div class="settings-grid">
+        <div class="d-flex flex-column" style="gap: 1.5rem;">
+        <div class="slate-card">
+            <div class="card-header-custom">
+                <i class="fas fa-robot text-primary"></i>
+                <h5>Asistente de IA</h5>
+                <span class="badge {% if ia_lista %}badge-success{% else %}badge-warning text-dark{% endif %} ml-auto px-2 py-1">{% if ia_lista %}Configurado{% else %}Sin configurar{% endif %}</span>
+            </div>
+            <div class="card-body-custom">
+                <form method="post" id="formIA" novalidate>
+                    {% csrf_token %}
+                    <input type="hidden" name="seccion" value="ia">
+
+                    <div class="mb-3">
+                        <label class="form-label d-block text-muted small"><i class="fas fa-magic text-primary mr-1"></i> Autocompletar Proveedor de IA:</label>
+                        <div class="d-flex flex-wrap" style="gap: 6px;">
+                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="aplicarPresetIA('groq')" title="Cargar configuración recomendada para Groq Cloud"><i class="fas fa-bolt text-warning mr-1"></i> Groq</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="aplicarPresetIA('openai')" title="Cargar configuración recomendada para OpenAI"><i class="fas fa-robot text-success mr-1"></i> OpenAI</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="aplicarPresetIA('claude')" title="Cargar configuración recomendada para Anthropic Claude"><i class="fas fa-brain text-warning mr-1"></i> Claude</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="aplicarPresetIA('deepseek')" title="Cargar configuración recomendada para DeepSeek"><i class="fas fa-microchip text-info mr-1"></i> DeepSeek</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="aplicarPresetIA('ollama')" title="Cargar configuración recomendada para Ollama Local (Offline)"><i class="fas fa-server text-success mr-1"></i> Ollama (Offline)</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="aplicarPresetIA('openrouter')" title="Cargar configuración recomendada para OpenRouter"><i class="fas fa-network-wired text-light mr-1"></i> OpenRouter</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="aplicarPresetIA('gemini')" title="Cargar configuración recomendada para Google Gemini"><i class="fab fa-google text-danger mr-1"></i> Gemini</button>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">{{ form_ia.endpoint.label }}</label>
+                        <div class="custom-input-group {% if form_ia.endpoint.errors %}is-invalid-custom{% endif %}">
+                            <span class="input-icon"><i class="fas fa-globe"></i></span>
+                            {{ form_ia.endpoint|add_class:"dark-input"|attr:"id:endpointInput" }}
+                        </div>
+                        {% for error in form_ia.endpoint.errors %}
+                            <span class="error-text"><i class="fas fa-times-circle"></i> {{ error }}</span>
+                        {% endfor %}
+                        {% if form_ia.endpoint.help_text %}
+                            <small class="helper-text">{{ form_ia.endpoint.help_text }}</small>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label class="form-label mb-0">{{ form_ia.api_key.label }}</label>
+                            <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2 font-weight-bold" id="btnVerificarApiKey" onclick="verificarYDetectarModelos()" title="Probar conexión y detectar modelos disponibles con esta clave">
+                                <i class="fas fa-check-circle mr-1"></i> Verificar y Detectar Modelos
+                            </button>
+                        </div>
+                        <div class="custom-input-group {% if form_ia.api_key.errors %}is-invalid-custom{% endif %}">
+                            <span class="input-icon"><i class="fas fa-key"></i></span>
+                            {{ form_ia.api_key|add_class:"dark-input"|attr:"type:password"|attr:"id:apiKeyInput" }}
+                            <button type="button" class="btn btn-link text-muted" onclick="togglePassword('apiKeyInput')" title="Mostrar u ocultar la clave">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        {% for error in form_ia.api_key.errors %}
+                            <span class="error-text"><i class="fas fa-times-circle"></i> {{ error }}</span>
+                        {% endfor %}
+                        <div id="apiKeyFeedback" class="small mt-1"></div>
+                        <small class="helper-text text-warning">
+                            <i class="fas fa-lock"></i> Déjala vacía para mantener la actual. Pulsa "Verificar" para comprobarla y ver los modelos.
+                        </small>
+                    </div>
+
+                    <div class="mb-4" id="seccionIaModel">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label class="form-label mb-0">{{ form_ia.ia_model.label }}</label>
+                            <div class="d-flex align-items-center" style="gap: 5px;">
+                                <button type="button" id="btnRefreshModelos" class="btn btn-sm btn-outline-info py-0 px-2" style="font-size: 0.8rem;" onclick="verificarYDetectarModelos()" title="Volver a detectar modelos">
+                                    <i class="fas fa-sync-alt mr-1"></i> Refrescar
+                                </button>
+                                <button type="button" id="btnModoManual" class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size: 0.8rem;" onclick="toggleModoManual()" title="Alternar entre lista o texto libre">
+                                    <i class="fas fa-edit mr-1"></i> Introducir manual
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="spinnerModelos" class="d-none text-info small my-2 py-1 px-2" style="background: rgba(0, 229, 255, 0.08); border-radius: 8px; border: 1px dashed rgba(0, 229, 255, 0.3);">
+                            <span class="spinner-border spinner-border-sm text-info mr-1" role="status"></span>
+                            <span id="spinnerText">Verificando la clave y consultando los modelos...</span>
+                        </div>
+
+                        <div id="statusModelos" class="small my-1 d-none"></div>
+
+                        <div id="wrapperModelSelect" class="custom-input-group mb-2">
+                            <span class="input-icon"><i class="fas fa-list-ul"></i></span>
+                            <select id="iaModelSelect" class="dark-input" disabled onchange="onModelSelectChange(this)">
+                                <option value="">Pulsa "Verificar" para ver los modelos</option>
+                            </select>
+                        </div>
+
+                        <div id="wrapperModelInput" class="custom-input-group {% if form_ia.ia_model.errors %}is-invalid-custom{% endif %} d-none">
+                            <span class="input-icon"><i class="fas fa-microchip"></i></span>
+                            {{ form_ia.ia_model|add_class:"dark-input"|attr:"id:iaModelInput" }}
+                        </div>
+                        {% for error in form_ia.ia_model.errors %}
+                            <span class="error-text"><i class="fas fa-times-circle"></i> {{ error }}</span>
+                        {% endfor %}
+                        <small class="helper-text text-muted" id="iaModelHelper">
+                            Verifica la clave para ver los modelos, o pulsa "Introducir manual".
+                        </small>
+                    </div>
+
+                    <div class="d-flex justify-content-end mt-4">
+                        <button type="button" class="btn btn-pro btn-save" data-guardar="formIA" title="Guardar la configuración del asistente">
+                            <i class="fas fa-save"></i> Guardar asistente
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="slate-card">
+            <div class="card-header-custom">
+                <i class="fas fa-envelope text-primary"></i>
+                <h5>Correo</h5>
+                <span class="badge {% if correo_listo %}badge-success{% else %}badge-warning text-dark{% endif %} ml-auto px-2 py-1">{% if correo_listo %}Configurado{% else %}Sin configurar{% endif %}</span>
+            </div>
+            <div class="card-body-custom">
+                <form method="post" id="formCorreo" novalidate>
+                    {% csrf_token %}
+                    <input type="hidden" name="seccion" value="correo">
+
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                        <label class="form-label">{{ form_correo.smtp_email.label }}</label>
+                        <div class="custom-input-group {% if form_correo.smtp_email.errors %}is-invalid-custom{% endif %}">
+                            <span class="input-icon"><i class="fas fa-envelope"></i></span>
+                            {{ form_correo.smtp_email|add_class:"dark-input" }}
+                        </div>
+                        {% for error in form_correo.smtp_email.errors %}
+                            <span class="error-text"><i class="fas fa-times-circle"></i> {{ error }}</span>
+                        {% endfor %}
+                        </div>
+                        <div class="col-md-6 mb-4">
+                        <label class="form-label">{{ form_correo.smtp_password.label }}</label>
+                        <div class="custom-input-group {% if form_correo.smtp_password.errors %}is-invalid-custom{% endif %}">
+                            <span class="input-icon"><i class="fas fa-asterisk"></i></span>
+                            {{ form_correo.smtp_password|add_class:"dark-input"|attr:"type:password"|attr:"id:smtpPassInput" }}
+                            <button type="button" class="btn btn-link text-muted" onclick="togglePassword('smtpPassInput')" title="Mostrar u ocultar contraseña">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        {% for error in form_correo.smtp_password.errors %}
+                            <span class="error-text"><i class="fas fa-times-circle"></i> {{ error }}</span>
+                        {% endfor %}
+                            <small class="helper-text">Dejar vacío para mantener la actual.</small>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">{{ form_correo.receiving_users.label }}</label>
+                        <div class="custom-input-group {% if form_correo.receiving_users.errors %}is-invalid-custom{% endif %}">
+                            <span class="input-icon"><i class="fas fa-users"></i></span>
+                            {{ form_correo.receiving_users|add_class:"dark-input" }}
+                        </div>
+                        {% for error in form_correo.receiving_users.errors %}
+                            <span class="error-text"><i class="fas fa-times-circle"></i> {{ error }}</span>
+                        {% endfor %}
+                        <small class="helper-text">{{ form_correo.receiving_users.help_text }}</small>
+                    </div>
+
+                    <div class="d-flex justify-content-end mt-4">
+                        <button type="button" class="btn btn-pro btn-save" data-guardar="formCorreo" title="Guardar la configuración del correo">
+                            <i class="fas fa-save"></i> Guardar correo
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        </div>
+
+        <div class="d-flex flex-column" style="gap: 1.5rem;">
+            <div class="slate-card h-100">
+                <div class="card-header-custom" style="border-bottom-color: rgba(16, 185, 129, 0.2);">
+                    <i class="fab fa-google-drive text-success fa-lg"></i>
+                    <h5 class="text-white">Conexión Drive</h5>
+                </div>
+                <div class="card-body-custom">
+                    {% if json_cargado %}
+
+                    <div class="p-3 mb-3 rounded" style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35);">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="fas fa-check-circle text-success fa-2x mr-3"></i>
+                            <div>
+                                <h6 class="text-success font-weight-bold mb-0">Credenciales cargadas</h6>
+                                <span class="small text-white-50">Archivo JSON de configuración cargado correctamente</span>
+                            </div>
+                        </div>
+                        <div class="mt-2 text-right">
+                            <button type="button" class="btn btn-sm btn-outline-warning" id="btnToggleCambiarJson" onclick="toggleZonaCambioJSON()" title="Reemplazar archivo JSON por uno nuevo">
+                                <i class="fas fa-exchange-alt mr-1"></i> <span id="lblBtnCambiar">Cambiar por otro JSON</span>
+                            </button>
+                        </div>
+                    </div>
+                    {% else %}
+                    <p class="text-muted small mb-3">
+                        Para habilitar los respaldos en la nube, carga el archivo JSON de configuración (sin comprimir ni alterar).
+                    </p>
+                    {% endif %}
+
+                    <form id="uploadJSONForm" method="post" enctype="multipart/form-data" action="{% url 'subir_json_drive' %}" {% if json_cargado %}style="display: none;"{% endif %}>
+                        {% csrf_token %}
+                        <div class="drive-upload-box" id="dropZone" title="Zona para arrastrar o hacer clic para seleccionar archivo de credenciales JSON">
+                            {{ upload_form.file|add_class:"hidden-file-input"|attr:"id:realFileInput" }}
+                            <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-2"></i>
+                            <h6 class="text-white mb-0" id="fileLabel">
+                                {% if json_cargado %}Haz clic para seleccionar el nuevo JSON{% else %}Haz clic para cargar el JSON{% endif %}
+                            </h6>
+                            <span class="small text-white-50 d-block mt-1">Archivo JSON sin comprimir</span>
+                        </div>
+                        <button type="submit" class="btn btn-pro btn-upload mt-2" id="btnUpload" style="display: none;" title="Subir y verificar archivo JSON">
+                            <i class="fas fa-upload mr-1"></i> Guardar Archivo JSON
+                        </button>
+                    </form>
+
+                    <hr class="my-4" style="border-color: var(--border-color);">
+
+                    <h6 class="text-white font-weight-bold mb-2">Estado de Autorización Drive</h6>
+                    {% if drive_autorizado %}
+                    <div class="d-flex align-items-center justify-content-between p-2 mb-3 rounded" style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35);">
+                        <div class="d-flex align-items-center">
+                            <i class="fab fa-google-drive text-success fa-lg mr-2"></i>
+                            <span class="small text-white font-weight-bold">Google Drive Autorizado</span>
+                        </div>
+                        <span class="badge badge-success px-2 py-1"><i class="fas fa-check mr-1"></i> Operativo</span>
+                    </div>
+                    <button type="button" onclick="enviarPost('{% url 'reautorizar_drive' %}')" class="btn btn-pro btn-verify w-100" title="Reautorizar o cambiar cuenta de Google Drive">
+                        <i class="fas fa-sync-alt mr-1"></i> Reautorizar / Cambiar Cuenta
+                    </button>
+                    {% else %}
+                    <div class="d-flex align-items-center justify-content-between p-2 mb-3 rounded" style="background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35);">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-exclamation-triangle text-warning fa-lg mr-2"></i>
+                            <span class="small text-white font-weight-bold">Pendiente de Autorización</span>
+                        </div>
+                        <span class="badge badge-warning text-dark font-weight-bold px-2 py-1">Incompleto</span>
+                    </div>
+                    <button type="button" onclick="enviarPost('{% url 'reautorizar_drive' %}')" class="btn btn-pro btn-verify w-100" title="Autorizar Google Drive ahora">
+                        <i class="fas fa-key mr-1"></i> Autorizar Google Drive
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="slate-card p-3" style="border-left: 4px solid var(--accent-warning);">
+                <div class="d-flex">
+                    <i class="fas fa-shield-alt text-warning mt-1 mr-3"></i>
+                    <small class="text-muted">Las claves se guardan protegidas.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="confirmModal" tabindex="-1" role="dialog">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content modal-content-dark shadow-lg">
+      <div class="modal-header modal-header-dark bg-warning">
+        <h5 class="modal-title text-dark font-weight-bold">
+          <i class="fas fa-exclamation-triangle"></i> Atención
+        </h5>
+        <button type="button" class="close text-dark" data-dismiss="modal" title="Cerrar ventana">
+          <span>&times;</span>
+        </button>
+      </div>
+      <div class="modal-body text-center py-4">
+        <p class="mb-0">Vas a modificar la configuración del sistema.</p>
+        <small class="text-muted">¿Deseas aplicar estos cambios?</small>
+      </div>
+      <div class="modal-footer modal-footer-dark justify-content-center">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal" title="Cancelar sin guardar">Cancelar</button>
+        <button type="button" class="btn btn-warning font-weight-bold" id="confirmSave" title="Confirmar y guardar cambios">Confirmar y Guardar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'static_templates/js/pc/ajustes/servicios_externos.js' %}"></script>
+<script>
+    window.ASIC_DATOS = Object.assign(window.ASIC_DATOS || {}, { url_detectar_modelos_ia: "{% url 'detectar_modelos_ia' %}" });
+</script>
+<script src="{% static 'static_templates/js/pc/ajustes/servicios_externos_modelos_ia.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends 'mobile/base/base_admin.html' %}
+{% block js_sweetalert %}{% include "mobile/base/librerias_sweetalert.html" %}{% endblock %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'static_templates/css/mobile/personal/libreta_contactos.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="libreta-container">
+    <div class="header-mobile">
+        <h2><i class="fas fa-address-book"></i> Libreta del Personal</h2>
+        <input type="text" id="customSearch" class="search-input" placeholder="Buscar por nombre, cédula...">
+    </div>
+
+    <table id="contactosTable" class="display" style="width: 100%;">
+        <thead>
+            <tr><th>Datos</th></tr>
+        </thead>
+    </table>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{{ contactos|json_script:"contactos-datos" }}
+<script>window.ASIC_DATOS = { url_correo: "{% url 'redactar_correo' 0 %}" };</script>
+<script src="{% static 'static_templates/js/mobile/personal/libreta_contactos.js' %}"></script>
+{% endblock %}
+
+{% block css_tablas %}{% include "pc/base/librerias/tablas_css.html" %}{% endblock %}
+{% block js_tablas %}{% include "pc/base/librerias/tablas_js.html" %}{% endblock %}

@@ -1,0 +1,59 @@
+{% load static %}
+<nav class="navbar navbar-expand-md navbar-dark fixed-top navbar-principal">
+  <div class="container-fluid p-0 h-100">
+    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarContenido">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse d-flex align-items-center w-100 h-100" id="navbarContenido">
+      {% if system_config.online == 'enabled' %}
+        <div class="nav-bloque bloque-izquierdo h-100">
+          <a href="{% url 'adminclick' %}" class="nav-link-grande" onclick="if(window.ASIC_Audio) ASIC_Audio.play('menu');">
+            <i class="fa fa-user-shield"></i>
+            <span>ADMINISTRADORES</span>
+          </a>
+          <a href="{% url 'doctorclick' %}" class="nav-link-grande" onclick="if(window.ASIC_Audio) ASIC_Audio.play('menu');">
+            <i class="fa fa-users"></i>
+            <span>PÚBLICO</span>
+          </a>
+        </div>
+        <div class="nav-bloque bloque-centro h-100">
+          <a href="/" class="circulo-neon-home" onclick="if(window.ASIC_Audio) ASIC_Audio.play('home');">
+            <i class="fa fa-home"></i>
+          </a>
+        </div>
+        <div class="nav-bloque bloque-derecho h-100">
+          <a href="{% url 'aboutus' %}" class="nav-link-grande">
+            <i class="fa fa-info-circle"></i>
+            <span>INFORMACIÓN</span>
+          </a>
+          <a href="{% url 'contactus' %}" class="nav-link-grande" onclick="if(window.ASIC_Audio) ASIC_Audio.play('contacto');">
+            <i class="fa fa-envelope"></i>
+            <span>SOPORTE</span>
+          </a>
+        </div>
+      {% else %}
+        <div class="nav-bloque bloque-izquierdo h-100">
+          <a href="{% url 'adminclick' %}" class="nav-link-grande" onclick="if(window.ASIC_Audio) ASIC_Audio.play('menu');">
+            <i class="fa fa-user-lock"></i>
+            <span>ADMIN</span>
+          </a>
+        </div>
+        <div class="nav-bloque bloque-centro h-100">
+          <a href="/" class="circulo-neon-home" onclick="if(window.ASIC_Audio) ASIC_Audio.play('home');">
+            <i class="fa fa-home"></i>
+          </a>
+        </div>
+        <div class="nav-bloque bloque-derecho h-100">
+          <a href="{% url 'aboutus' %}" class="nav-link-grande">
+            <i class="fa fa-info-circle"></i>
+            <span>INFO</span>
+          </a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</nav>
+<link rel="stylesheet" href="{% static 'static_templates/css/pc/base/barra_navegacion.css' %}">
+{% if system_config.graficos == 'enabled' %}
+<link rel="stylesheet" href="{% static 'static_templates/css/pc/base/barra_navegacion_efectos.css' %}">
+{% endif %}

@@ -1,0 +1,105 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta name="author" content="Isaac Daniel Cotera (Cotera)">
+    <link rel="author" href="https://github.com/cotera2024">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <title>Mantenimiento - ASIC Móvil</title>
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'vendor/fontawesome/css/all.min.css' %}">
+    <link rel="stylesheet" href="{% static 'static_templates/css/mobile/base/mantenimiento.css' %}">
+    <link rel="stylesheet" href="{% static 'static_templates/css/comun/tokens.css' %}">
+</head>
+<body>
+
+    <div class="mantenimiento-card-mobile shadow-lg">
+
+        <div id="contenedorRecarga" class="d-none">
+            <div class="card-disponible">
+                <div class="disponible-icon"><i class="fas fa-check-circle text-success"></i></div>
+                <div class="disponible-title">¡Sistema Disponible!</div>
+                <div class="disponible-desc">Reanudando sesión en <strong id="segundos">10</strong>s...</div>
+                <div class="progress progress-disponible">
+                    <div id="barraProgreso" class="progress-bar progress-bar-disponible" role="progressbar" style="width: 100%"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="vistaNormal">
+            <div class="icon-radar-wrapper">
+                <div class="radar-ring"></div>
+                <div class="radar-ring"></div>
+                <div class="icon-container">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+            </div>
+
+            <h1 class="title">Sistema en Resguardo</h1>
+            <div class="subtitle-badge">
+                <i class="fas fa-lock"></i> Cifrado y Respaldo Activo
+            </div>
+
+            <p class="description">
+                Tareas de mantenimiento institucional en progreso. El servicio se reanudará automáticamente en breve.
+            </p>
+
+            <div class="status-pill-box">
+                <div class="pulse-dot"></div>
+                <span class="status-text">Comprobando servidor...</span>
+            </div>
+
+            <button id="btnAbrirJuego" class="btn btn-juego-abrir" title="Jugar mientras espera">
+                <i class="fas fa-gamepad"></i> Jugar Snake con Sonido
+            </button>
+        </div>
+
+        <div id="vistaJuego" class="d-none">
+            <div class="game-header">
+                <div class="game-stats">
+                    <div class="stat-item">
+                        <i class="fas fa-star text-primary"></i> <span id="puntosSnake">0</span>
+                    </div>
+                    <div class="stat-item gold" title="Máximo puntaje">
+                        <i class="fas fa-trophy"></i> <span id="recordSnake">0</span>
+                    </div>
+                </div>
+
+                <div class="game-controls-top">
+                    <button id="btnSonidoJuego" class="game-icon-btn" title="Sonido">
+                        <i class="fas fa-volume-up" id="iconoSonido"></i>
+                    </button>
+                    <button id="btnPausaJuego" class="game-icon-btn" title="Pausar">
+                        <i class="fas fa-pause" id="iconoPausa"></i>
+                    </button>
+                    <button id="btnCerrarJuego" class="game-icon-btn text-danger" title="Salir">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="canvas-container" id="canvasTouchArea">
+                <canvas id="juegoSnake" width="320" height="320"></canvas>
+            </div>
+
+            <div class="dpad-container">
+                <div class="dpad-row">
+                    <button class="dpad-btn" id="dpadUp" title="Arriba"></button>
+                </div>
+                <div class="dpad-row">
+                    <button class="dpad-btn" id="dpadLeft" title="Izquierda"></button>
+                    <button class="dpad-btn" id="dpadDown" title="Abajo"></button>
+                    <button class="dpad-btn" id="dpadRight" title="Derecha"></button>
+                </div>
+            </div>
+
+            <div class="swipe-hint">
+                <i class="fas fa-hand-pointer mr-1"></i> Puedes deslizar el dedo en pantalla o pulsar los botones
+            </div>
+        </div>
+    </div>
+
+   <script src="{% static 'static_templates/js/mobile/base/mantenimiento.js' %}"></script>
+</body>
+</html>

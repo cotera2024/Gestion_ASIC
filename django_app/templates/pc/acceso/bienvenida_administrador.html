@@ -1,0 +1,54 @@
+{% extends 'pc/base/base_publica.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'static_templates/css/pc/acceso/bienvenida_administrador.css' %}">
+{% if system_config.graficos == 'disabled' %}
+<link rel="stylesheet" href="{% static 'static_templates/tools/optimizador/optimizador.css' %}">
+{% endif %}
+{% endblock %}
+
+{% block content %}
+{% if system_config.optimizacion != 'enabled' %}
+<audio id="menu-audio" autoplay>
+</audio>
+{% endif %}
+
+<div class="background-stars"></div>
+
+<div class="jumbotron mega-magic-bg d-flex flex-column justify-content-center align-items-center m-0" style="flex-grow: 1;">
+  {% if not admin_exists %}
+  <h1 class="display-4 text-center glow-title">Configuración inicial</h1>
+  <p class="lead magic-sub">Todavía no hay administradores registrados.</p>
+
+  <hr class="my-4 shiny-line">
+
+  <p class="mb-4 text-white-50">Registre la cuenta de administrador principal para empezar a usar el sistema.</p>
+
+  <div class="d-flex flex-wrap justify-content-center gap-3">
+      <a class="btn btn-primary btn-lg btn-custom mx-2" href="{% url 'adminsignup' %}" role="button" style="background: linear-gradient(135deg, #00f3ff 0%, #0072ff 100%); color: #000; font-weight: 800; border: none; box-shadow: 0 0 20px rgba(0, 243, 255, 0.4);" title="Registrar Administrador Principal">
+          <i class="fas fa-user-plus mr-2"></i> Registrar Administrador Principal
+      </a>
+  </div>
+  {% else %}
+  <h1 class="display-4 text-center glow-title">Acceso Administrador</h1>
+  <p class="lead magic-sub">Bienvenido al Sistema de Gestión de Trabajadores.</p>
+
+  <hr class="my-4 shiny-line">
+
+  <p class="mb-4">Inicia sesión con tu usuario y contraseña.</p>
+
+  <div class="d-flex flex-wrap justify-content-center gap-3">
+      <a class="btn btn-primary btn-lg btn-custom mx-2" href="{% url 'adminlogin' %}" role="button" title="Iniciar sesión">
+          <i class="fas fa-sign-in-alt mr-2"></i> Iniciar sesión
+      </a>
+  </div>
+  {% endif %}
+</div>
+{% endblock content %}
+
+{% block extra_js %}
+{% if system_config.optimizacion != 'enabled' %}
+<script src="{% static 'static_templates/js/pc/base/pantalla_bienvenida.js' %}"></script>
+{% endif %}
+{% endblock %}

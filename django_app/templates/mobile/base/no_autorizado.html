@@ -1,0 +1,49 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta name="author" content="Isaac Daniel Cotera (Cotera)">
+    <link rel="author" href="https://github.com/cotera2024">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acceso denegado</title>
+<link rel="stylesheet" href="{% static 'static_templates/css/mobile/base/no_autorizado.css' %}">
+    <link rel="stylesheet" href="{% static 'static_templates/css/comun/tokens.css' %}">
+</head>
+<body>
+
+<div class="container">
+    <div class="quantum-card">
+        <h1 class="quantum-title">
+            <i class="fas fa-ban"></i> {{ titulo_bloqueo|default:"Acceso Denegado" }}
+        </h1>
+        <p class="text-light mb-4">{{ mensaje_bloqueo|default:"No tienes permisos para acceder a esta sección del sistema." }}</p>
+
+        {% if user.is_authenticated %}
+        <div class="user-info">
+            <p><strong>Usuario:</strong> {{ user.username }}</p>
+            <p><strong>Grupos:</strong>
+                {% for g in user.groups.all %}
+                    <span class="badge-futuristic">{{ g.name }}</span>
+                {% empty %}
+                    <span class="badge-futuristic">Sin grupo</span>
+                {% endfor %}
+            </p>
+        </div>
+        {% endif %}
+
+        <div>
+            {% if volver_url %}
+            <a href="{% url volver_url %}" class="btn btn-quantum">
+                <i class="fas fa-arrow-left"></i> {{ volver_texto|default:"Volver" }}
+            </a>
+            {% else %}
+            <a href="{% url 'logout' %}" class="btn btn-quantum">
+                <i class="fas fa-home"></i> Volver al inicio
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+</body>
+</html>

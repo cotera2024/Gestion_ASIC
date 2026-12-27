@@ -1,0 +1,170 @@
+{% load static %}
+{% load widget_tweaks %}
+<!DOCTYPE html>
+<html lang="es" {% include "pc/base/apariencia_atributos.html" %}>
+<head>
+    <meta name="author" content="Isaac Daniel Cotera (Cotera)">
+    <link rel="author" href="https://github.com/cotera2024">
+    <meta charset="UTF-8">
+    <title>{{ noticia.titulo }} | Portal ASIC</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet" href="{% static 'vendor/fontawesome/css/all.min.css' %}">
+    <link rel="stylesheet" href="{% static 'static_templates/tools/control_recursos/control_recursos.css' %}">
+    <link rel="stylesheet" href="{% static 'static_templates/css/mobile/noticias/detalle_noticia.css' %}">
+    <script src="{% static 'vendor/htmx/htmx.min.js' %}"></script>
+<link rel="stylesheet" href="{% static 'static_templates/css/mobile/base/comun.css' %}">
+<link rel="stylesheet" href="{% static 'static_templates/tools/notificaciones/notificaciones.css' %}">
+{% include "pc/base/apariencia_cabecera.html" %}
+  <link rel="stylesheet" href="{% static 'static_templates/css/comun/modal_avisos.css' %}">
+  <script src="{% static 'static_templates/js/comun/modal_avisos.js' %}"></script>
+</head>
+<body>
+    {% include "pc/base/salir_panel.html" %}
+    {% include "pc/base/mensajes.html" %}
+
+    <div class="main-container">
+        <div class="news-card">
+            <div class="news-header">
+                <a href="{% url 'ver_noticias' %}" class="btn-volver">
+                    <i class="fas fa-arrow-left"></i> Volver
+                </a>
+                <h1 class="news-title">{{ noticia.titulo }}</h1>
+                {% if noticia.planilla_asociada %}
+                    <div class="mt-3 p-3 rounded-lg border d-flex align-items-center justify-content-between" style="background: #eff6ff; color: #1e40af; font-size: 0.95rem; border-color: #dbeafe;">
+                        <div>
+                            <i class="fas fa-file-signature mr-1"></i>
+                            <strong>Formulario:</strong> {{ noticia.planilla_asociada.nombre }}
+                        </div>
+                        <a href="{% url 'ver_noticias' %}" class="btn btn-sm btn-primary rounded-pill px-3 font-weight-bold">
+                            <i class="fas fa-clipboard-list mr-1"></i> Llenar
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="news-body px-3 py-3" style="font-size: 0.95rem; line-height: 1.6; color: #2d3748; border-bottom: 1px solid #edf2f7;">
+                <div class="d-flex align-items-center mb-3 text-muted" style="font-size: 0.8rem;">
+                    <i class="far fa-calendar-alt mr-1"></i> {{ noticia.fecha_publicacion|date:"d M Y • H:i" }}
+                    <span class="mx-2">•</span>
+                    <i class="fas fa-globe-americas mr-1"></i> Comunicado
+                </div>
+
+                <div class="news-text-content mb-3" style="white-space: pre-line;">{{ noticia.contenido }}</div>
+
+                {% if noticia.imagenes.all %}
+                <div class="news-gallery mb-3">
+                    <div style="font-weight: 700; font-size: 0.88rem; color: #4a5568; margin-bottom: 8px;">
+                        <i class="fas fa-images text-success mr-1"></i> Fotos ({{ noticia.imagenes.count }})
+                    </div>
+                    <div style="display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px;">
+                        {% for img in noticia.imagenes.all %}
+                        <div style="flex: 0 0 130px; height: 110px; border-radius: 8px; overflow: hidden; border: 1px solid #e2e8f0; cursor: pointer;" onclick="verArchivo('{{ img.imagen.url }}', 'img')">
+                            <img loading="lazy" decoding="async" src="{{ img.imagen.url }}" alt="Foto" style="width: 100%; height: 100%; object-fit: cover;">
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if noticia.archivos.all %}
+                <div class="news-attachments mb-3">
+                    <div style="font-weight: 700; font-size: 0.88rem; color: #4a5568; margin-bottom: 8px;">
+                        <i class="fas fa-paperclip text-primary mr-1"></i> Documentos Adjuntos
+                    </div>
+                    {% for doc in noticia.archivos.all %}
+                    <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 6px;">
+                        <span style="font-size: 0.82rem; font-weight: 600; color: #334155; word-break: break-all;">
+                            <i class="fas fa-file-pdf text-danger mr-1"></i> {{ doc.archivo.name|slice:"-30:" }}
+                        </span>
+                        <a href="{{ doc.archivo.url }}" download class="btn btn-sm btn-outline-primary" style="padding: 2px 10px; font-size: 0.78rem; border-radius: 20px;">
+                            Descargar
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="comments-section">
+                <h3 class="section-title">
+                    Comentarios <span class="badge-count">{{ noticia.comentarios.count }}</span>
+                </h3>
+
+                <div class="comment-box">
+                    <form method="post" enctype="multipart/form-data" id="mainCommentForm">
+                        {% csrf_token %}
+                        <input type="text" name="website_trap" style="display:none !important; position:absolute; left:-9999px;" tabindex="-1" autocomplete="off">
+                        <input type="text" name="nombre" class="input-clean" placeholder="Tu nombre" required>
+                        <textarea name="contenido" class="input-clean" rows="4" placeholder="Escribe tu opinión aquí..." required></textarea>
+
+                        <div class="form-actions">
+                            <div style="flex:1;">
+                                <label for="file-upload" class="file-label" id="label-file">
+                                    <i class="fas fa-paperclip"></i>
+                                    <span id="text-file">Adjuntar Foto/PDF</span>
+                                </label>
+                                <input id="file-upload" type="file" name="archivo" style="display:none;" onchange="updateFileName(this)">
+                            </div>
+
+                            <div style="flex:1;">
+                                <button type="submit" name="comentario_submit" class="btn-submit-mobile">
+                                    Publicar <i class="fas fa-paper-plane"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <div id="lista-comentarios">
+                    {% include 'mobile/noticias/lista_comentarios.html' %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalVisor" tabindex="-1" aria-hidden="true">
+        <div class="visor-top-controls">
+            <button type="button" class="btn-visor-pill" data-dismiss="modal" aria-label="Volver">
+                <i class="fas fa-arrow-left"></i>
+                <span>Volver</span>
+            </button>
+            <div class="visor-title-badge"><i class="fas fa-eye mr-1"></i> Vista Previa</div>
+            <button type="button" class="btn-visor-close" data-dismiss="modal" aria-label="Cerrar">&times;</button>
+        </div>
+        <div class="modal-dialog modal-xl modal-dialog-centered m-0 h-100 w-100">
+            <div class="modal-content h-100 border-0 bg-transparent">
+                <div class="visor-content h-100 d-flex align-items-center justify-content-center">
+                    <div id="visor-body" class="w-100 h-100 d-flex align-items-center justify-content-center"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="escudo-overlay" style="display: none;">
+        <div class="reactor-container">
+            <div class="reactor-core">
+                <i class="fas fa-atom"></i>
+            </div>
+            <div id="escudo-percent">0%</div>
+            <div class="progress-wrapper">
+                <div id="escudo-bar"></div>
+            </div>
+            <div id="file-info"></div>
+            <div id="escudo-status">Preparando...</div>
+            <button id="escudo-cancel" class="escudo-cancel-btn">Cancelar</button>
+        </div>
+    </div>
+
+    <meta name="csrf-token" content="{{ csrf_token }}">
+
+    <script src="{% static 'vendor/jquery/jquery-3.7.1.min.js' %}"></script>
+    <script src="{% static 'static_templates/tools/control_recursos/control_recursos.js' %}"></script>
+    <script src="{% static 'vendor/popper/popper.min.js' %}"></script>
+    <script src="{% static 'vendor/bootstrap/bootstrap.min.js' %}"></script>
+    <script src="{% static 'static_templates/tools/notificaciones/notificaciones.js' %}"></script>
+    <script src="{% static 'static_templates/js/mobile/base/comun.js' %}"></script>
+    <script src="{% static 'static_templates/js/mobile/noticias/detalle_noticia.js' %}"></script>
+
+</body>
+</html>

@@ -1,0 +1,229 @@
+{% extends 'pc/base/base_admin.html' %}
+{% block css_control_recursos %}{% include "mobile/base/librerias_control_recursos_css.html" %}{% endblock %}
+{% block js_control_recursos %}{% include "mobile/base/librerias_control_recursos_js.html" %}{% endblock %}
+{% load static %}
+{% load widget_tweaks %}
+
+{% block extra_css %}
+{% if system_config.graficos != 'disabled' and system_config.optimizacion != 'enabled' %}<link href="{% static 'vendor/animate/animate.min.css' %}" rel="stylesheet" />{% endif %}
+<link rel="stylesheet" href="{% static 'static_templates/css/pc/noticias/crear_noticia.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5 main-container">
+    <div class="d-flex justify-content-between align-items-center mb-4 fade-in-down">
+        <div>
+            <h2 class="fw-bold text-dark tech-title">
+                {% if noticia %}
+                    Editar noticia
+                {% else %}
+                    Nueva noticia
+                {% endif %}
+            </h2>
+        </div>
+        <a href="{% url 'admin_noticias' %}" class="btn btn-tech-outline" title="Gestiona tus Noticias">
+            <i class="fas fa-layer-group me-2"></i> Gestiona tus Noticias
+        </a>
+    </div>
+
+    <div class="tech-card fade-in-up">
+        <form method="post" enctype="multipart/form-data" id="postForm">
+            {% csrf_token %}
+
+            <div class="composer-header d-flex align-items-center mb-4">
+                <div class="avatar-tech-wrapper">
+                    <img loading="lazy" decoding="async" src="{% static 'assets/images/logos/asic/asic_logo.png' %}" alt="Admin" class="user-avatar">
+                    <div class="tech-ring"></div>
+                </div>
+                <div class="ms-3">
+                    <h5 class="mb-0 fw-bold text-dark">Administrador</h5>
+                    <div class="d-flex align-items-center mt-1">
+                        <span class="status-dot"></span>
+                        <span class="small text-uppercase text-muted fw-bold" style="font-size: 0.7rem;">Visible para todo el personal</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="composer-body">
+                <div class="d-none">
+                    {{ form.planilla_asociada|attr:"id:django_planilla_input" }}
+                </div>
+
+                {% for field in form %}
+                    {% if field.name == 'planilla_asociada' %}
+                        {% elif field.name == 'activo' or field.name == 'imagenes' or field.name == 'archivos' %}
+                        <div style="display: none;">{{ field }}</div>
+                    {% else %}
+                        <div class="form-group mb-4 position-relative">
+                            {% if field.name == 'titulo' %}
+                                {{ field|add_class:"form-control tech-input-title"|attr:"placeholder:Título de la noticia..." }}
+                                <div class="input-focus-line"></div>
+                            {% elif field.name == 'descripcion' or field.name == 'contenido' %}
+                                {{ field|add_class:"form-control tech-input-body"|attr:"placeholder:Escriba el contenido de la noticia..."|attr:"rows:5" }}
+                            {% else %}
+                                <label class="small text-accent fw-bold mb-1 text-uppercase">{{ field.label }}</label>
+                                {{ field|add_class:"form-control tech-input-std" }}
+                            {% endif %}
+
+                            {% if field.errors %}
+                                <div class="text-danger small mt-1 ps-2"><i class="fas fa-exclamation-triangle me-1"></i> {{ field.errors }}</div>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                {% endfor %}
+
+                <div id="file-preview-container" class="mt-3 d-none">
+                    <div class="tech-alert">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="fas fa-database me-2 text-accent"></i>
+                            <span class="fw-bold text-dark" style="font-size: 0.85rem;">Nuevos adjuntos:</span>
+                        </div>
+
+                        <div id="planilla-log" class="d-none d-flex align-items-center justify-content-between p-2 mb-1" style="background: rgba(111, 66, 193, 0.1); border-radius: 4px; border-left: 3px solid #6f42c1;">
+                            <span class="small" style="color: #59359a;"><i class="fas fa-clipboard-list me-2"></i>PLANILLA VINCULADA:</span>
+                            <div class="d-flex align-items-center">
+                                <span id="planilla-name-display" class="small fw-bold me-3 text-dark">Nombre Planilla</span>
+                                <i class="fas fa-times planilla-badge-remove" onclick="quitarPlanilla()" title="Desvincular"></i>
+                            </div>
+                        </div>
+
+                        <div id="img-log" class="d-none d-flex align-items-center justify-content-between p-2 mb-1" style="background: rgba(0, 210, 106, 0.1); border-radius: 4px;">
+                            <span class="small text-success"><i class="fas fa-images me-2"></i>Imágenes:</span>
+                            <span id="img-count" class="small fw-bold">0 Archivos</span>
+                        </div>
+
+                        <div id="doc-log" class="d-none d-flex align-items-center justify-content-between p-2" style="background: rgba(13, 110, 253, 0.1); border-radius: 4px;">
+                            <span class="small text-primary"><i class="fas fa-file-alt me-2"></i>Documentos:</span>
+                            <span id="doc-count" class="small fw-bold">0 Archivos</span>
+                        </div>
+                    </div>
+                </div>
+
+                {% if noticia %}
+                    {% if noticia.imagenes.all or noticia.archivos.all %}
+                    <div class="mt-4 p-3 rounded" style="background: #f8fafc; border: 1px solid #e2e8f0;">
+                        <h6 class="fw-bold mb-3 text-dark" style="font-size: 0.85rem; letter-spacing: 0.5px;">
+                            <i class="fas fa-paperclip me-1 text-primary"></i> ARCHIVOS Y FOTOS ACTUALES DE LA NOTICIA:
+                        </h6>
+
+                        {% if noticia.imagenes.all %}
+                        <div class="mb-3">
+                            <span class="small fw-bold text-muted d-block mb-2">Fotos guardadas (clic en la cruz para eliminar):</span>
+                            <div class="d-flex flex-wrap gap-2">
+                                {% for img in noticia.imagenes.all %}
+                                <div class="position-relative d-inline-block border rounded overflow-hidden shadow-sm" style="width: 80px; height: 80px;">
+                                    <img loading="lazy" decoding="async" src="{{ img.imagen.url }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                    <button type="submit" form="form-del-img-{{ img.id }}" data-confirm="¿Eliminar esta imagen permanentemente?" class="btn btn-danger btn-sm position-absolute top-0 end-0 p-0 d-flex align-items-center justify-content-center" style="width: 22px; height: 22px; border-radius: 50%; margin: 2px;" title="Eliminar foto">
+                                        &times;
+                                    </button>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        {% if noticia.archivos.all %}
+                        <div>
+                            <span class="small fw-bold text-muted d-block mb-2">Documentos guardados:</span>
+                            <div class="d-flex flex-column gap-1">
+                                {% for doc in noticia.archivos.all %}
+                                <div class="d-flex align-items-center justify-content-between p-2 bg-white rounded border">
+                                    <span class="small text-truncate" style="max-width: 280px;">
+                                        <i class="fas fa-file-pdf text-danger me-1"></i> {{ doc.archivo.name|slice:"-35:" }}
+                                    </span>
+                                    <button type="submit" form="form-del-doc-{{ doc.id }}" data-confirm="¿Eliminar este documento permanentemente?" class="btn btn-outline-danger btn-sm py-0 px-2" style="font-size: 0.75rem;" title="Eliminar documento">
+                                        <i class="fas fa-trash-alt"></i> Quitar
+                                    </button>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                {% endif %}
+            </div>
+
+            <div class="composer-footer d-flex justify-content-between align-items-center mt-4 pt-3" style="border-top: 1px solid rgba(0,0,0,0.05);">
+                <div class="media-actions d-flex gap-3">
+                    <div class="media-input-wrapper" title="Adjuntar imágenes">
+                        <input type="file" name="imagenes" accept=".jpg,.jpeg,.png,.webp,.avif" id="custom_input_imagenes" multiple class="d-none" onchange="updateFileLog('img')">
+                        <label for="custom_input_imagenes" class="tech-media-btn">
+                            <i class="fas fa-camera"></i>
+                        </label>
+                    </div>
+
+                    <div class="media-input-wrapper" title="Adjuntar documentos">
+                        <input type="file" name="archivos" accept=".pdf,.doc,.docx,.xls,.xlsx,.txt" id="custom_input_archivos" multiple class="d-none" onchange="updateFileLog('doc')">
+                        <label for="custom_input_archivos" class="tech-media-btn">
+                            <i class="fas fa-paperclip"></i>
+                        </label>
+                    </div>
+
+                    <div class="media-input-wrapper">
+                        <button type="button" class="tech-media-btn border-0" onclick="abrirModalPlanillas()" style="background:transparent;" title="Vincular Planilla">
+                            <i class="fas fa-poll-h" style="color: #6f42c1;"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-tech-submit" title="Actualizar noticia">
+                    {% if noticia %}
+                        <span class="btn-text">Actualizar</span> <i class="fas fa-sync ms-2"></i>
+                    {% else %}
+                        <span class="btn-text">Publicar</span> <i class="fas fa-paper-plane ms-2"></i>
+                    {% endif %}
+                </button>
+            </div>
+        </form>
+    </div>
+
+    {% if noticia %}
+        {% for img in noticia.imagenes.all %}
+        <form id="form-del-img-{{ img.id }}" method="post" action="{% url 'eliminar_adjunto_noticia' 'imagen' img.id %}" style="display:none;" data-confirm="¿Eliminar esta imagen permanentemente?">
+            {% csrf_token %}
+        </form>
+        {% endfor %}
+        {% for doc in noticia.archivos.all %}
+        <form id="form-del-doc-{{ doc.id }}" method="post" action="{% url 'eliminar_adjunto_noticia' 'archivo' doc.id %}" style="display:none;" data-confirm="¿Eliminar este documento permanentemente?">
+            {% csrf_token %}
+        </form>
+        {% endfor %}
+
+    <div class="text-center mt-4 fade-in-up" style="animation-delay: 0.2s;">
+        <form method="post" action="{% url 'eliminar_noticia' noticia.id %}" data-confirm="¿Eliminar esta noticia permanentemente?">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-link text-danger text-decoration-none text-small opacity-75 hover-opacity-100" style="letter-spacing: 1px; font-size: 0.8rem;" title="Eliminar noticia">
+                Eliminar noticia
+            </button>
+        </form>
+    </div>
+    {% endif %}
+</div>
+
+<div id="modalSeleccionPlanilla" class="tech-modal-overlay">
+    <div class="tech-modal-content">
+        <h5 class="fw-bold mb-3"><i class="fas fa-clipboard-list text-accent me-2"></i> VINCULAR PLANILLA</h5>
+        <p class="small text-muted mb-4">Seleccione la planilla que los usuarios deberán completar al leer esta noticia.</p>
+
+        <div class="form-group mb-4">
+            <label class="small fw-bold mb-2">PLANILLAS ACTIVAS:</label>
+            <select id="selectorPlanillaModal" class="form-control tech-input-std" style="height: auto; padding: 10px;">
+                <option value="">-- Seleccione una planilla --</option>
+                {% for p in planillas_disponibles %}
+                    <option value="{{ p.id }}">{{ p.nombre }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2">
+            <button type="button" class="btn btn-light btn-sm fw-bold" onclick="cerrarModalPlanillas()" title="CANCELAR">CANCELAR</button>
+            <button type="button" class="btn btn-primary btn-sm fw-bold" onclick="guardarSeleccionPlanilla()" title="CONFIRMAR VINCULACIÓN">CONFIRMAR VINCULACIÓN</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'static_templates/js/pc/noticias/crear_noticia.js' %}"></script>
+{% endblock %}

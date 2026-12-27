@@ -1,0 +1,268 @@
+{% extends 'mobile/base/base_admin.html' %}
+{% load static %}
+
+{% block extra_css %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'static_templates/css/mobile/biblioteca/organizador_documentos.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="wrapper-flotante">
+
+    <div class="dynamic-sub-content">
+        {% block sub_content %}{% endblock %}
+    </div>
+
+    <div id="reading-ruler"></div>
+
+    <button type="button" class="master-trigger" id="master-btn" onclick="toggleDockBar()" aria-label="Herramientas">
+        <i class="fas fa-plus" id="masterIcon"></i>
+    </button>
+
+    <div class="dock-bar" id="dock-bar">
+        <div class="dock-item-anim">
+            <span class="dock-label">Notas</span>
+            <button type="button" onclick="toggleSubMenu()" class="btn-dock" style="background: #fff3cd; color: #856404;">
+                <i class="fas fa-sticky-note"></i>
+            </button>
+        </div>
+        <div class="dock-item-anim">
+            <span class="dock-label">Calc</span>
+            <button type="button" onclick="toggleTool('tool-calc')" class="btn-dock">
+                <i class="fas fa-calculator"></i>
+            </button>
+        </div>
+        <div class="dock-item-anim">
+            <span class="dock-label">Conversor</span>
+            <button type="button" onclick="toggleTool('tool-convert')" class="btn-dock">
+                <i class="fas fa-exchange-alt"></i>
+            </button>
+        </div>
+        <div class="dock-item-anim">
+            <span class="dock-label">Editor</span>
+            <button type="button" onclick="toggleTool('tool-text')" class="btn-dock">
+                <i class="fas fa-font"></i>
+            </button>
+        </div>
+        <div class="dock-item-anim">
+            <span class="dock-label">Fechas</span>
+            <button type="button" onclick="toggleTool('tool-date')" class="btn-dock">
+                <i class="fas fa-calendar-check"></i>
+            </button>
+        </div>
+        <div class="dock-item-anim">
+            <span class="dock-label">Tareas</span>
+            <button type="button" onclick="toggleTool('tool-todo')" class="btn-dock">
+                <i class="fas fa-check-square"></i>
+            </button>
+        </div>
+        <div class="dock-item-anim">
+            <span class="dock-label">Regla</span>
+            <button type="button" onclick="toggleRuler()" id="btn-ruler" class="btn-dock">
+                <i class="fas fa-ruler-horizontal"></i>
+            </button>
+        </div>
+    </div>
+
+    <div id="tool-text" class="tool-window">
+        <div class="tool-header">
+            <span><i class="fas fa-font text-primary mr-2"></i>Editor Rápido</span>
+            <button type="button" onclick="closeTool('tool-text')" class="close-tool" aria-label="Cerrar">&times;</button>
+        </div>
+        <div class="tool-body">
+            <textarea id="text-input" class="form-control mb-2" rows="4" placeholder="Pega texto aquí..." oninput="updateStats()"></textarea>
+            <div class="text-muted small text-right mb-2" id="text-stats">0 caracteres | 0 palabras</div>
+            <div class="btn-text-grid">
+                <button type="button" class="btn btn-light btn-text-action" onclick="transformText('upper')">MAYÚSCULAS</button>
+                <button type="button" class="btn btn-light btn-text-action" onclick="transformText('lower')">minúsculas</button>
+                <button type="button" class="btn btn-light btn-text-action" onclick="transformText('title')">Tipo Título</button>
+                <button type="button" class="btn btn-light btn-text-action" onclick="transformText('no-accents')">Sin Tildes</button>
+                <button type="button" class="btn btn-light btn-text-action" onclick="transformText('clean')">Espacios</button>
+                <button type="button" class="btn btn-warning btn-text-action" onclick="transformText('clear')">Borrar</button>
+            </div>
+            <button type="button" class="btn btn-primary w-100 rounded-pill font-weight-bold" onclick="copyTransformed(this)">
+                <i class="fas fa-copy mr-1"></i> Copiar Todo
+            </button>
+        </div>
+    </div>
+
+    <div id="tool-date" class="tool-window">
+        <div class="tool-header">
+            <span><i class="fas fa-calendar-check text-info mr-2"></i>Gestor de Fechas</span>
+            <button type="button" onclick="closeTool('tool-date')" class="close-tool" aria-label="Cerrar">&times;</button>
+        </div>
+        <div class="tool-body">
+            <div class="date-section-title">Diferencia entre fechas</div>
+            <div class="d-flex mb-2" style="gap:6px;">
+                <input type="date" id="d1" class="form-control form-control-sm" onchange="calcDiff()">
+                <input type="date" id="d2" class="form-control form-control-sm" onchange="calcDiff()">
+            </div>
+            <div id="res-diff" class="date-result mb-2" style="display:none">0 días</div>
+
+            <div class="date-section-title">Sumar / Restar Días</div>
+            <div class="d-flex mb-2" style="gap:6px;">
+                <input type="date" id="d-base" class="form-control form-control-sm" onchange="addDays()">
+                <input type="number" id="d-days" class="form-control form-control-sm" placeholder="+/- días" oninput="addDays()" style="max-width:95px;">
+            </div>
+            <div id="res-add" class="date-result mb-2" style="display:none">--/--/----</div>
+
+            <div class="date-section-title">Calculadora de Edad</div>
+            <input type="date" id="d-birth" class="form-control form-control-sm mb-2" onchange="calcAge()">
+            <div id="res-age" class="date-result" style="display:none">0 años</div>
+        </div>
+    </div>
+
+    <div id="tool-todo" class="tool-window">
+        <div class="tool-header">
+            <span><i class="fas fa-check-square text-success mr-2"></i>Tareas</span>
+            <button type="button" onclick="closeTool('tool-todo')" class="close-tool" aria-label="Cerrar">&times;</button>
+        </div>
+        <div class="tool-body">
+            <div class="input-group input-group-sm mb-2">
+                <input type="text" id="todo-input" class="form-control" placeholder="Nueva tarea..." onkeydown="if(event.key==='Enter'){event.preventDefault();addTodo();}">
+                <button type="button" class="btn btn-success" onclick="addTodo()">+</button>
+            </div>
+            <ul id="todo-list" class="todo-list"></ul>
+            <button type="button" class="btn btn-sm btn-link text-muted w-100 mt-1" onclick="clearTodos()">Limpiar completadas</button>
+        </div>
+    </div>
+
+    <div id="tool-convert" class="tool-window">
+        <div class="tool-header">
+            <span><i class="fas fa-exchange-alt text-success mr-2"></i>Conversor y Clínica</span>
+            <button type="button" onclick="closeTool('tool-convert')" class="close-tool" aria-label="Cerrar">&times;</button>
+        </div>
+        <div class="tool-body">
+            <div class="tabs-converter">
+                <button type="button" class="tab-btn active" onclick="switchTab('tab-letras', this)">Texto</button>
+                <button type="button" class="tab-btn" onclick="switchTab('tab-unidades', this)">Unidades</button>
+                <button type="button" class="tab-btn" onclick="switchTab('tab-clinica', this)">Clínica</button>
+            </div>
+
+            <div id="tab-letras" class="converter-section active">
+                <div class="input-group mb-2">
+                    <input type="number" step="any" id="input-letras" class="form-control" placeholder="Ej: 1500.50" oninput="convertirUniversal('letras')">
+                    <button class="btn btn-primary" type="button" onclick="convertirUniversal('letras')" aria-label="Convertir">
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+                <label class="d-flex align-items-center small text-muted mb-2">
+                    <input type="checkbox" id="chk-letras-moneda" class="mr-2" onchange="convertirUniversal('letras')">
+                    Formato Bolívares (para oficios)
+                </label>
+            </div>
+
+            <div id="tab-unidades" class="converter-section">
+                <select id="tipo-unidad" class="form-control form-control-sm mb-2" onchange="actualizarOpcionesUnidad()">
+                    <option value="peso">Peso (kg, lb, g, mg, mcg)</option>
+                    <option value="volumen">Volumen / Dosis (ml, cc, L, gotas)</option>
+                    <option value="temperatura">Temperatura (°C, °F, K)</option>
+                    <option value="presion">Presión (mmHg, kPa, PSI)</option>
+                    <option value="glucosa">Glucosa (mg/dL, mmol/L)</option>
+                    <option value="distancia">Distancia (m, cm, mm, km)</option>
+                    <option value="datos">Datos (KB, MB, GB, TB)</option>
+                </select>
+                <input type="number" step="any" id="input-unidades" class="form-control form-control-sm mb-2" placeholder="Valor" oninput="convertirUniversal('unidades')">
+                <div class="d-flex align-items-center mb-2" style="gap:6px;">
+                    <select id="unidad-origen" class="form-control form-control-sm" onchange="convertirUniversal('unidades')"></select>
+                    <button type="button" class="btn btn-sm btn-light border px-2" onclick="invertirUnidades()" aria-label="Invertir"><i class="fas fa-exchange-alt"></i></button>
+                    <select id="unidad-destino" class="form-control form-control-sm" onchange="convertirUniversal('unidades')"></select>
+                </div>
+            </div>
+
+            <div id="tab-clinica" class="converter-section">
+                <select id="clinica-modo" class="form-control form-control-sm mb-2" onchange="calcularClinica()">
+                    <option value="imc">IMC (Índice de Masa Corporal)</option>
+                    <option value="goteo">Goteo IV (ml/h y gotas/min)</option>
+                </select>
+                <div id="clinica-box-imc">
+                    <div class="d-flex mb-2" style="gap:6px;">
+                        <input type="number" step="any" id="clin-peso" class="form-control form-control-sm" placeholder="Peso (kg)" oninput="calcularClinica()">
+                        <input type="number" step="any" id="clin-talla" class="form-control form-control-sm" placeholder="Talla (cm o m)" oninput="calcularClinica()">
+                    </div>
+                </div>
+                <div id="clinica-box-goteo" style="display:none;">
+                    <div class="d-flex mb-2" style="gap:6px;">
+                        <input type="number" step="any" id="clin-vol" class="form-control form-control-sm" placeholder="Volumen (ml)" oninput="calcularClinica()">
+                        <input type="number" step="any" id="clin-horas" class="form-control form-control-sm" placeholder="Horas" oninput="calcularClinica()">
+                    </div>
+                    <select id="clin-equipo" class="form-control form-control-sm mb-2" onchange="calcularClinica()">
+                        <option value="20">Normogotero (20 gotas/ml)</option>
+                        <option value="60">Microgotero (60 gotas/ml)</option>
+                        <option value="15">Macrogotero (15 gotas/ml)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="resultado-universal" class="alert alert-light border text-center font-weight-bold small mb-2">Resultado...</div>
+            <button type="button" class="btn btn-outline-primary btn-sm w-100 rounded-pill font-weight-bold" onclick="copiarUniversal(this)">
+                <i class="fas fa-copy mr-1"></i> Copiar Resultado
+            </button>
+        </div>
+    </div>
+
+    <div id="tool-calc" class="tool-window scientific-calc">
+        <div class="tool-header">
+            <span><i class="fas fa-calculator text-warning mr-2"></i>Calculadora</span>
+            <div class="d-flex align-items-center">
+                <button type="button" id="btn-calc-angle" class="btn-angle-mode mr-2" onclick="toggleCalcAngle()">DEG</button>
+                <button type="button" onclick="closeTool('tool-calc')" class="close-tool" aria-label="Cerrar">&times;</button>
+            </div>
+        </div>
+        <div class="tool-body">
+            <input type="text" id="calc-display" readonly placeholder="0">
+            <div class="calc-keys-scientific">
+                <button type="button" onclick="calcClear()" class="clear-all">AC</button>
+                <button type="button" onclick="calcBackspace()" class="func" aria-label="Borrar">&#9003;</button>
+                <button type="button" onclick="calcAppend('%')" class="func">%</button>
+                <button type="button" onclick="calcOperate('/')" class="op">&divide;</button>
+                <button type="button" onclick="calcAppend('7')">7</button>
+                <button type="button" onclick="calcAppend('8')">8</button>
+                <button type="button" onclick="calcAppend('9')">9</button>
+                <button type="button" onclick="calcOperate('*')" class="op">&times;</button>
+                <button type="button" onclick="calcAppend('4')">4</button>
+                <button type="button" onclick="calcAppend('5')">5</button>
+                <button type="button" onclick="calcAppend('6')">6</button>
+                <button type="button" onclick="calcOperate('-')" class="op">-</button>
+                <button type="button" onclick="calcAppend('1')">1</button>
+                <button type="button" onclick="calcAppend('2')">2</button>
+                <button type="button" onclick="calcAppend('3')">3</button>
+                <button type="button" onclick="calcOperate('+')" class="op">+</button>
+                <button type="button" onclick="calcAppend('0')" style="grid-column: span 2;">0</button>
+                <button type="button" onclick="calcAppend('.')">.</button>
+                <button type="button" onclick="calcResult()" class="equal">=</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="notes-submenu" class="notes-dock-grid">
+        <div class="notes-grid-wrapper">
+            {% for i in "12345"|make_list %}
+            <button type="button" data-note="{{ forloop.counter }}" onclick="toggleTool('note-{{ forloop.counter }}')" class="btn-sub-note {% cycle 'n-yellow' 'n-green' 'n-pink' 'n-blue' 'n-purple' %}">
+                {{ forloop.counter }}
+            </button>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% for i in "12345"|make_list %}
+    <div id="note-{{ forloop.counter }}" class="tool-window big-note" style="background: {% cycle '#fff3cd' '#d1e7dd' '#f8d7da' '#cff4fc' '#e2d9f3' %};">
+        <div class="tool-header">
+            <span>Nota {{ forloop.counter }} <small class="note-save-status ml-1"></small></span>
+            <div class="d-flex align-items-center">
+                <button type="button" onclick="limpiarNota('{{ forloop.counter }}')" class="btn-note-clear mr-2" aria-label="Limpiar nota"><i class="fas fa-eraser"></i></button>
+                <button type="button" onclick="closeTool('note-{{ forloop.counter }}')" class="close-tool" aria-label="Cerrar">&times;</button>
+            </div>
+        </div>
+        <div class="tool-body">
+            <textarea class="note-area" placeholder="Escribe tu nota aquí (se guarda automáticamente)..."></textarea>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{{ block.super }}
+<script src="{% static 'static_templates/js/comun/herramientas_flotantes.js' %}"></script>
+{% endblock %}

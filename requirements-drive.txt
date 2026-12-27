@@ -1,0 +1,2 @@
+# Se instala con --no-deps. Ver el comentario de instalación en requirements.txt
+pydrive2>=1.21.2,<2

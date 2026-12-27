@@ -1,0 +1,121 @@
+:root {
+
+    --font-display: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+    --text-micro: 0.75rem;
+    --text-etiqueta: 0.875rem;
+    --text-cuerpo: 1rem;
+    --text-titulo: 1.25rem;
+    --text-display: 1.75rem;
+
+    --tracking-normal: 0;
+    --tracking-suave: 0.5px;
+    --tracking-etiqueta: 1px;
+
+    --color-acento: #0b5d78;
+    --color-acento-hover: #08485e;
+    --color-acento-suave: #e6f2f6;
+    --color-alerta: #b91c1c;
+    --color-alerta-suave: #fef2f2;
+    --color-exito: #157347;
+    --color-aviso: #b45309;
+
+    --color-fondo: #f4f6f8;
+    --color-superficie: #ffffff;
+    --color-superficie-alta: #eef2f5;
+    --color-borde: #d5dde4;
+    --color-borde-fuerte: #b6c2cd;
+    --color-texto: #16202a;
+    --color-texto-suave: #526270;
+
+    --radius: 8px;
+    --radius-circle: 50%;
+
+    --shadow-sm: 0 1px 2px rgba(22, 32, 42, 0.08);
+    --shadow-md: 0 4px 12px rgba(22, 32, 42, 0.10);
+
+    --z-base: 1;
+    --z-sticky: 20;
+    --z-navbar: 100;
+    --z-dropdown: 200;
+    --z-modal: 1050;
+    --z-toast: 1100;
+
+    --accent: var(--color-acento);
+    --acento-oscuro: var(--color-acento-hover);
+    --bg: var(--color-fondo);
+    --bg-main: var(--color-fondo);
+    --card-bg: var(--color-superficie);
+    --superficie: var(--color-superficie);
+    --superficie-alta: var(--color-superficie-alta);
+    --borde: var(--color-borde);
+    --border-color: var(--color-borde);
+    --texto: var(--color-texto);
+    --text-main: var(--color-texto);
+    --texto-suave: var(--color-texto-suave);
+}
+
+html[data-oscuro="1"] {
+    --color-fondo: #111418;
+    --color-superficie: #191e24;
+    --color-superficie-alta: #222831;
+    --color-borde: #2f3742;
+    --color-borde-fuerte: #434e5c;
+    --color-texto: #e6ebf0;
+    --color-texto-suave: #a3b0bd;
+    --color-acento-suave: rgba(11, 93, 120, 0.22);
+    --color-alerta-suave: rgba(185, 28, 28, 0.20);
+}
+
+:focus-visible {
+    outline: 2px solid var(--color-acento);
+    outline-offset: 2px;
+}
+
+.card,
+.card-modern,
+.settings-card,
+.glass-panel,
+.dt-container-custom,
+.modal-content {
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+}
+.card-header,
+.card-header-modern,
+.modal-header {
+    border-bottom: 1px solid var(--color-borde);
+}
+.card-footer,
+.modal-footer {
+    border-top: 1px solid var(--color-borde);
+    gap: 8px;
+}
+
+.d-flex.flex-wrap,
+.action-bar,
+.sec-header .d-flex,
+.monitor-header .d-flex {
+    gap: 8px;
+}
+
+.form-group .form-control,
+.form-group select,
+.form-group textarea {
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radius);
+}
+.form-group .form-control:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    border-color: var(--color-acento);
+    box-shadow: 0 0 0 3px var(--color-acento-suave);
+}
+
+.table-responsive {
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radius);
+    background: var(--color-superficie);
+}

@@ -1,0 +1,152 @@
+{% load sin_parentesis %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta name="author" content="Isaac Daniel Cotera (Cotera)">
+    <link rel="author" href="https://github.com/cotera2024">
+  <meta charset="UTF-8" />
+  <style>
+    @page { margin: 2cm; }
+    body { font-family: Arial, sans-serif; font-size: 12pt; margin: 0; padding: 0 30px; width: 100vw; box-sizing: border-box; }
+
+    .encabezado-tabla {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+    }
+    .encabezado-tabla td {
+      text-align: center;
+      width: 33.33%;
+      padding: 0;
+      border: none;
+      vertical-align: top;
+    }
+    .logo-img {
+      width: 110px;
+      height: auto;
+      max-height: 150px;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .titulo {
+      text-align: center;
+      font-weight: bold;
+      margin-top: 20px;
+      text-decoration: underline;
+    }
+
+    .contenido { margin: 40px 0; text-align: justify; }
+
+    .tabla-firmas {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 80px 0 30px 0;
+    }
+    .tabla-firmas td {
+        width: 50%;
+        padding: 0;
+        border: none;
+        vertical-align: top;
+    }
+    .firma-linea {
+        margin-top: 10px;
+        margin-bottom: 5px;
+
+    }
+
+    .firma-celda-izq {
+        text-align: left;
+        padding-left: 0px;
+    }
+    .firma-celda-der {
+        text-align: right;
+        padding-right: 0px;
+    }
+
+    .pie { text-align: center; font-size: 8pt; margin-top: 1px; }
+  </style>
+</head>
+<body>
+
+  <table class="encabezado-tabla">
+    <tr>
+      <td>
+        {% if config and config.logo_izq %}
+          <img src="{{ config.logo_izq.path }}" class="logo-img" style="margin-right: auto;" />
+        {% else %}
+          <div class="logo-placeholder" style="width:110px; height:110px; display:flex; align-items:center; justify-content:center; background:#f0f0f0; border:2px dashed #ccc; border-radius:8px; margin:0 auto;"><i class="fas fa-image fa-3x text-muted"></i><span class="sr-only">Logo no disponible</span></div>
+        {% endif %}
+      </td>
+
+      <td>
+        {% if config and config.logo_centro %}
+          <img src="{{ config.logo_centro.path }}" class="logo-img" />
+        {% else %}
+          <div class="logo-placeholder" style="width:110px; height:110px; display:flex; align-items:center; justify-content:center; background:#f0f0f0; border:2px dashed #ccc; border-radius:8px; margin:0 auto;"><i class="fas fa-image fa-3x text-muted"></i><span class="sr-only">Logo no disponible</span></div>
+        {% endif %}
+      </td>
+
+      <td>
+        {% if config and config.logo_der %}
+          <img src="{{ config.logo_der.path }}" class="logo-img" style="margin-left: auto;" />
+        {% else %}
+          <div class="logo-placeholder" style="width:110px; height:110px; display:flex; align-items:center; justify-content:center; background:#f0f0f0; border:2px dashed #ccc; border-radius:8px; margin:0 auto;"><i class="fas fa-image fa-3x text-muted"></i><span class="sr-only">Logo no disponible</span></div>
+        {% endif %}
+      </td>
+    </tr>
+  </table>
+  <div class="titulo">CONSTANCIA DE TRABAJO</div>
+
+  <div class="contenido">
+    <p>
+      Quienes suscriben, {{ config.talento_nombre|default:"Sin Datos" }} Venezolana portadora de la cédula de identidad
+      {{ config.talento_cedula|default:"Sin Datos" }}, {{ config.talento_cargo|default:"Sin Datos" }} y {{ config.director_nombre|default:"Sin Datos" }}, portadora de la cédula de identidad {{ config.director_cedula|default:"Sin Datos" }}, actuando en su carácter de {{ config.director_cargo|default:"Sin Datos" }},
+      Municipio {{ config.municipio|default:"Sin Datos" }}, Estado {{ config.estado|default:"Sin Datos" }},
+      por medio de la presente hago constar que el(la) ciudadano(a):
+      <strong>{{ trabajador.nombres }} {{ trabajador.apellidos }}</strong>, Venezolano(a), mayor de edad, titular de la Cédula de Identidad
+      N° {{ trabajador.cedula }}, presta sus servicios en esta Institución de Salud desde el
+      {{ trabajador.fecha_ingreso|date:"d/m/Y" }} hasta la fecha actual, con cargo de
+      {{ trabajador.cargo|sin_parentesis }} en calidad de {{ trabajador.tipo_personal }},
+      código de nómina {{ trabajador.codigo }}, devengando un salario básico mensual de
+      {% comment %} Mostrar sueldo según cargo: si sueldo_cargo es numérico (cadena "1234.50") mostrar con Bs., en caso contrario "No especificado" {% endcomment %}
+      {% if sueldo_cargo and sueldo_cargo != "No especificado" %}
+        {{ sueldo_cargo }} Bs.
+      {% else %}
+        No especificado
+      {% endif %}
+    </p>
+
+    <p>
+      Constancia que se expide a solicitud de parte interesada en {{ config.municipio|default:"Sin Datos" }},
+      a los {{ fecha_actual|date:"d" }} días del mes de {{ fecha_actual|date:"F" }} del año {{ fecha_actual|date:"Y" }}.
+    </p>
+  </div>
+
+  <table class="tabla-firmas">
+    <tr>
+      <td class="firma-celda-izq">
+        <div class="firma-linea">____________________________</div>
+        {{ config.talento_nombre|default:"Sin Datos" }}<br />
+        {{ config.talento_cargo|default:"Sin Datos" }}<br />
+        {{ config.nombre_plantel|default:"Sin Datos" }}
+      </td>
+
+      <td class="firma-celda-der">
+        <div class="firma-linea">____________________________</div>
+        {{ config.director_nombre|default:"Sin Datos" }}<br />
+        {{ config.director_cargo|default:"Sin Datos" }}<br />
+        GACETA OFICIAL N° 42628 fecha: 15/05/2023
+      </td>
+    </tr>
+  </table>
+  <div class="pie">
+    {% if config.pie_texto %}
+      {{ config.pie_texto }}
+    {% else %}
+
+    {% endif %}
+  </div>
+
+</body>
+</html>

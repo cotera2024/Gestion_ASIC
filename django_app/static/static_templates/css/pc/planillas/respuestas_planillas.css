@@ -1,0 +1,39 @@
+.card {
+  border-radius: var(--radius, 8px);
+  box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+  transition: 0.3s ease;
+  padding: 0.6rem;
+}
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(0,0,0,0.12);
+}
+.card-body {
+  padding: 0.7rem 0.8rem !important;
+}
+.card-body h6 {
+  font-weight: 600;
+  font-size: 0.95rem;
+  margin-bottom: 0.2rem;
+}
+.card-body p {
+  font-size: 0.78rem;
+  margin-bottom: 0.4rem;
+  color: #555;
+}
+.card-planilla ul {
+  padding-left: 1rem;
+  margin-bottom: 0.5rem;
+}
+.card-planilla li {
+  font-size: 0.78rem;
+  line-height: 1.2;
+}
+.custom-btn { border-radius: 6px; }
+
+.modal-content { border-radius: var(--radius, 8px); box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+.modal-header { background-color: #0d6efd; color: white; font-weight: 600; }
+.modal-body li { font-size: 0.88rem; border-bottom: 1px solid #eee; padding: 4px 0; }
+
+.row.g-2 { --bs-gutter-x: 0.8rem; --bs-gutter-y: 0.8rem; }
+.card-planilla { border-left: 4px solid #0d6efd; min-height: 120px; }

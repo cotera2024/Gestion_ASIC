@@ -1,0 +1,79 @@
+.supremo-wrapper {
+    width: 100%;
+    min-height: calc(100vh - 120px);
+    padding: 20px 16px 40px 16px;
+    background: var(--color-fondo, #f4f6f8);
+}
+
+.supremo-wrapper .app-header {
+    margin-bottom: 20px;
+}
+
+.supremo-wrapper .app-title span {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--color-acento, #0b5d78);
+    display: block;
+}
+
+.supremo-wrapper .app-title h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--color-texto, #16202a);
+    margin: 0;
+}
+
+.app-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+}
+
+@media (max-width: 320px) {
+    .app-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.app-action-card {
+    background: var(--color-superficie, #ffffff);
+    border: 1px solid var(--color-borde, #d5dde4);
+    border-radius: var(--radius, 8px);
+    padding: 20px 14px;
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.2s ease, transform 0.15s ease;
+}
+
+.app-action-card:active {
+    transform: translateY(1px);
+    border-color: var(--color-acento, #0b5d78);
+}
+
+.action-icon-box {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius, 8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    color: #ffffff;
+    margin-bottom: 12px;
+}
+
+.color-sec  { background: var(--color-aviso, #b45309); }
+.color-sys  { background: #102a38; }
+.color-user { background: var(--color-acento, #0b5d78); }
+
+.action-title {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--color-texto, #16202a);
+}

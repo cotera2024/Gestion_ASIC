@@ -1,0 +1,181 @@
+{% extends 'mobile/base/base_admin.html' %}
+{% block css_control_recursos %}{% include "mobile/base/librerias_control_recursos_css.html" %}{% endblock %}
+{% block js_control_recursos %}{% include "mobile/base/librerias_control_recursos_js.html" %}{% endblock %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'static_templates/css/mobile/planillas/listar_planillas.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-3 pt-3">
+
+    <div class="mobile-header">
+        <h2 class="header-title">Biblioteca</h2>
+        <p class="header-subtitle">Planillas y formatos médicos.</p>
+    </div>
+
+    <div class="plan-list">
+        {% for planilla in planillas %}
+        <div class="plan-card {% if planilla.es_importada %}is-excel{% endif %}">
+
+            <div class="card-top">
+                {% if planilla.es_importada %}
+                    <div class="icon-box excel"><i class="fas fa-file-excel"></i></div>
+                {% else %}
+                    <div class="icon-box"><i class="fas fa-file-medical-alt"></i></div>
+                {% endif %}
+
+                <div class="card-info">
+                    <h3 class="plan-name">{{ planilla.nombre }}</h3>
+                    <span class="plan-date">
+                        {{ planilla.fecha_creacion|date:"d M Y" }}
+                    </span>
+                </div>
+            </div>
+
+            {% if planilla.es_importada %}
+                <div class="tags-scroll">
+                    <span class="tag-pill excel"><i class="fas fa-check-circle"></i> Excel</span>
+                </div>
+            {% else %}
+                <div class="tags-scroll">
+                    <span class="tag-pill"><i class="fas fa-cube"></i> {{ planilla.campos|length }} Campos</span>
+                    {% for campo in planilla.campos|slice:":4" %}
+                        {% if campo.label %}
+                            <span class="tag-pill">{{ campo.label }}</span>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="card-actions">
+                <button class="btn-mini-action btn-del btn-eliminar"
+                        data-id="{{ planilla.id }}"
+                        data-nombre="{{ planilla.nombre }}">
+                    <i class="fas fa-trash-alt"></i>
+                </button>
+
+                {% if not planilla.es_importada %}
+                <form method="POST" action="{% url 'duplicar_planilla' planilla.id %}" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-mini-action btn-view" title="Duplicar Diseño">
+                        <i class="fas fa-copy"></i>
+                    </button>
+                </form>
+                {% endif %}
+
+                <button class="btn-mini-action btn-view btn-ver-detalles"
+                        data-id="{{ planilla.id }}"
+                        data-nombre="{{ planilla.nombre }}"
+                        data-es-importada="{{ planilla.es_importada|yesno:'true,false' }}">
+                    <i class="fas fa-eye"></i> Detalles
+                </button>
+            </div>
+        </div>
+
+        {% if not planilla.es_importada %}
+            {{ planilla.campos|json_script:planilla.id }}
+        {% else %}
+            <script id="{{ planilla.id }}" type="application/json">[]</script>
+        {% endif %}
+
+        {% empty %}
+        <div class="empty-state-mobile">
+            <i class="fas fa-folder-open fa-3x mb-3 text-secondary"></i>
+            <p>No hay formatos disponibles.</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="floating-dock">
+        <a href="{% url 'planillas_completas' %}" class="dock-btn">
+            <i class="fas fa-list text-primary"></i> Registros
+        </a>
+    </div>
+
+    <div class="modal fade" id="modalDetalleTecnico" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content" style="border-radius: 20px;">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title font-weight-bold" id="modalTitle">Detalles</h5>
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body pt-2" id="contenedor-detalles"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalImportarExcel" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content shadow">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title"><i class="fas fa-file-excel mr-2"></i> Importar Excel</h5>
+                    <button type="button" class="close text-white" data-dismiss="modal">&times;</button>
+                </div>
+                <form id="formImportarExcel" method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="modal-body p-4">
+                        <div class="form-group mb-3">
+                            <label class="font-weight-bold small">Nombre</label>
+                            <input type="text" name="nombre_nueva_planilla" class="form-control" placeholder="Ej: Nómina 2025" required style="border-radius: 10px;">
+                        </div>
+                        <div class="form-group mb-3">
+                            <label class="font-weight-bold small">Carpeta (Opcional)</label>
+                            <select name="carpeta" class="form-control" style="border-radius: 10px;">
+                                <option value="">Sin organizar (General)</option>
+                                {% for c in carpetas %}
+                                <option value="{{ c.id }}">{{ c.nombre }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label class="font-weight-bold small">Archivo (.xlsx)</label>
+                            <div class="custom-file">
+                                <input type="file" name="archivo_excel" class="custom-file-input" id="excelFile" accept=".xlsx, .xls" required>
+                                <label class="custom-file-label" for="excelFile">Buscar...</label>
+                            </div>
+                        </div>
+                        <div id="progress-wrapper" class="d-none mt-3">
+                            <p id="progress-status" class="text-center small mb-1">Cargando...</p>
+                            <div class="progress" style="height: 8px;">
+                                <div id="upload-progress-bar" class="progress-bar" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 pt-0">
+                        <button type="button" class="btn btn-light rounded-pill" data-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-success rounded-pill px-4" id="btnSubirImport">Importar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalEliminar" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content border-0 text-center p-3">
+                <div class="modal-body">
+                    <i class="fas fa-trash-alt fa-3x text-danger mb-3"></i>
+                    <h6 class="font-weight-bold mb-1">¿Eliminar?</h6>
+                    <p class="small text-muted">Se perderán los datos de <b id="nombre-eliminar"></b>.</p>
+                </div>
+                <div class="d-flex justify-content-center gap-2 mt-2">
+                    <button type="button" class="btn btn-light rounded-pill px-3" data-dismiss="modal">No</button>
+                    <form method="POST" id="form-eliminar">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger rounded-pill px-4">Sí</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    window.URL_IMPORTAR_EXCEL = "{% url 'importar_planilla_excel' %}";
+</script>
+<script src="{% static 'static_templates/js/mobile/planillas/listar_planillas.js' %}"></script>
+{% endblock %}

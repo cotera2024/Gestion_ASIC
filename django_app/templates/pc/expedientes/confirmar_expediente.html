@@ -1,0 +1,68 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es" {% include "pc/base/apariencia_atributos.html" %}>
+<head>
+    <meta name="author" content="Isaac Daniel Cotera (Cotera)">
+    <link rel="author" href="https://github.com/cotera2024">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trabajador Registrado - ASIC</title>
+    <link rel="stylesheet" href="{% static 'static_templates/css/pc/expedientes/confirmar_expediente.css' %}">
+    <link href="{% static 'vendor/bootstrap/bootstrap.min.css' %}" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'vendor/fontawesome/css/all.min.css' %}">
+    <link href="{% static 'vendor/poppins/poppins.css' %}" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'static_templates/css/pc/expedientes/confirmar_expediente_tarjeta.css' %}">
+{% if system_config.graficos == 'disabled' or system_config.optimizacion == 'enabled' %}<link rel="stylesheet" href="{% static 'static_templates/tools/optimizador/optimizador.css' %}">{% endif %}
+{% include "pc/base/apariencia_cabecera.html" %}
+    <link rel="stylesheet" href="{% static 'static_templates/css/comun/tokens.css' %}">
+</head>
+<body>
+    {% include "pc/base/salir_panel.html" %}
+<div class="ultra-container">
+    <div class="glass-card">
+        <div class="mega-icon-wrapper">
+            <div class="floating-core">
+                <svg class="mega-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="folderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#4facfe;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#00f2fe;stop-opacity:1" />
+                        </linearGradient>
+                        <linearGradient id="paperGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" style="stop-color:#fdfbfb;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#ebedee;stop-opacity:1" />
+                        </linearGradient>
+                    </defs>
+                    <path d="M6 52H58C60.2 52 62 50.2 62 48V16C62 13.8 60.2 12 58 12H36L30 6H6C3.8 6 2 7.8 2 10V48C2 50.2 3.8 52 6 52Z" fill="url(#folderGrad)" opacity="0.4"/>
+                    <g class="paper-insert">
+                        <rect x="14" y="16" width="36" height="28" rx="2" fill="url(#paperGrad)" />
+                        <rect x="18" y="22" width="20" height="2" rx="1" fill="#bdc3c7" />
+                        <rect x="18" y="28" width="28" height="2" rx="1" fill="#bdc3c7" />
+                        <rect x="18" y="34" width="24" height="2" rx="1" fill="#bdc3c7" />
+                    </g>
+                    <path d="M58 22L54 48H10L6 22H58Z" fill="url(#folderGrad)"/>
+                    <g class="success-pulse" transform="translate(48, 48)">
+                        <circle cx="0" cy="0" r="10" fill="#2ecc71"/>
+                        <path d="M-3 3L-6 0L-7.5 1.5L-3 6L6 -3L4.5 -4.5L-3 3Z" fill="white"/>
+                    </g>
+                </svg>
+            </div>
+        </div>
+        <h3 class="ultra-title">Trabajador Registrado</h3>
+        <p class="ultra-message">
+            Se ha registrado correctamente al trabajador <strong class="text-primary">{{ trabajador_id }}</strong>.
+            <br>¿Desea Registrar expedientes digitales?
+        </p>
+        <div class="d-flex justify-content-center gap-3 flex-wrap">
+            <a href="{% url 'agregar_expedientes_multiples' trabajador_id=trabajador_id %}" class="btn-ultra btn-ultra-primary" title="Registrar Expediente Digital">
+                <i class="fas fa-plus-circle me-2"></i> Registrar Expediente Digital
+            </a>
+            <a href="{% url 'listar_trabajadores' %}" class="btn-ultra btn-ultra-secondary" title="Ver directorio de personal activo">
+                <i class="fas fa-arrow-left me-2"></i> Volver al listado
+            </a>
+        </div>
+    </div>
+</div>
+<script src="{% static 'static_templates/js/pc/expedientes/confirmar_expediente.js' %}"></script>
+</body>
+</html>

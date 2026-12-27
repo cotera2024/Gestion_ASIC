@@ -1,0 +1,122 @@
+{% extends 'pc/base/base_admin.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'static_templates/css/pc/planillas/editor_planilla.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid builder-container pt-4 px-4">
+    <datalist id="detected-variables"></datalist>
+
+    <div class="builder-header">
+        <div class="d-flex align-items-center">
+            <div class="mr-3 p-2 bg-white rounded shadow-sm">
+                <i class="fas fa-drafting-compass fa-2x text-primary"></i>
+            </div>
+            <div>
+                <h1 class="builder-title">
+                    {% if es_edicion %} Editando: <span class="text-dark">{{ planilla.nombre }}</span>
+                    {% else %} Constructor de Planillas {% endif %}
+                </h1>
+                <p class="text-muted mb-0 small">Diseña tu formulario</p>
+            </div>
+        </div>
+        <a href="{% url 'listar_planillas' %}" class="btn btn-volver shadow-sm px-4 py-2" title="Volver">
+            <i class="fas fa-arrow-left mr-2"></i> Volver
+        </a>
+    </div>
+
+    <div class="builder-card">
+        {% if es_edicion and total_respuestas > 0 %}
+        <div class="alert alert-warning d-flex align-items-center py-2 px-3 mb-4 small" role="alert">
+            <i class="fas fa-exclamation-triangle mr-2"></i>
+            <div>
+                Esta planilla ya tiene <strong>{{ total_respuestas }} {% if total_respuestas == 1 %}registro guardado{% else %}registros guardados{% endif %}</strong>.
+                Eliminar campos existentes ocultará esos datos en la tabla de resultados.
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="row mb-4">
+            <div class="col-md-8 form-group mb-md-0">
+                <label class="small font-weight-bold text-uppercase text-secondary ml-1" for="nombrePlanilla">Nombre del Formato</label>
+                <div class="input-group input-group-lg">
+                    <div class="input-group-prepend"><span class="input-group-text"><i class="fas fa-tag"></i></span></div>
+                    <input type="text" id="nombrePlanilla" maxlength="100" class="form-control" placeholder="Ej: Registro de Encuesta..." value="{{ planilla.nombre|default:'' }}">
+                </div>
+            </div>
+            <div class="col-md-4 form-group mb-0">
+                <label class="small font-weight-bold text-uppercase text-secondary ml-1" for="carpetaPlanilla">Carpeta (Opcional)</label>
+                <select id="carpetaPlanilla" class="form-control form-control-lg">
+                    <option value="">General (Sin carpeta)</option>
+                    {% for c in carpetas %}
+                    <option value="{{ c.id }}" {% if planilla and planilla.carpeta_id == c.id %}selected{% endif %}>{{ c.nombre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <hr class="my-4">
+        <div id="fb-editor"></div>
+        <hr class="my-4">
+
+        <div class="d-flex justify-content-end align-items-center">
+            <button type="button" id="btn-vista-previa" class="btn btn-outline-primary btn-lg mr-3 font-weight-bold" title="Probar campos, fórmulas y clasificadores antes de guardar">
+                <i class="fas fa-eye mr-2"></i> Vista Previa
+            </button>
+            <button id="btn-guardar-sql" class="btn btn-primary btn-guardar-grande" title="Guardar cambios">
+                <i class="fas fa-save mr-2"></i> {% if es_edicion %} Guardar Cambios {% else %} Guardar Diseño {% endif %}
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalVistaPreviaPlanilla" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable" role="document">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title font-weight-bold">
+                    <i class="fas fa-eye mr-2"></i> <span id="previewPlanillaTitulo">Vista Previa</span>
+                </h5>
+                <button type="button" class="close text-white" data-dismiss="modal" title="Cerrar vista previa">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="alert alert-info small py-2 mb-3">
+                    <i class="fas fa-flask mr-1"></i> Modo prueba: puedes escribir valores para comprobar tus cálculos, edades y clasificadores en vivo (no guarda registros).
+                </div>
+                <div id="preview-render-wrap"></div>
+            </div>
+            <div class="modal-footer bg-light">
+                <button type="button" class="btn btn-secondary font-weight-bold px-4" data-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'vendor/jquery-ui/jquery-ui.min.js' %}"></script>
+<script src="{% static 'vendor/formbuilder/form-builder.min.js' %}"></script>
+<script src="{% static 'vendor/formbuilder/form-render.min.js' %}"></script>
+<script src="{% static 'static_templates/js/comun/motor_calculos_planilla.js' %}"></script>
+
+{% if es_edicion and campos_existentes %}
+    {{ campos_existentes|json_script:"campos-existentes-data" }}
+{% endif %}
+<script>
+    window.CSRF_TOKEN = '{{ csrf_token }}';
+    window.FORMBUILDER_LANG_PATH = "{% static 'vendor/formbuilder/' %}";
+    window.URL_LISTAR_PLANILLAS = "{% url 'listar_planillas' %}";
+    window.URL_DESTINO_GUARDAR = "{% if es_edicion %}{% url 'editar_planilla' planilla.id %}{% else %}{% url 'crear_planilla' %}{% endif %}";
+    window.CAMPOS_EXISTENTES = null;
+    {% if es_edicion and campos_existentes %}
+        var camposGuardados = JSON.parse(document.getElementById("campos-existentes-data").textContent);
+            window.CAMPOS_EXISTENTES = typeof camposGuardados === 'string' ? JSON.parse(camposGuardados) : camposGuardados;
+    {% endif %}
+</script>
+
+<script src="{% static 'static_templates/js/pc/planillas/editor_planilla.js' %}"></script>
+{% endblock %}

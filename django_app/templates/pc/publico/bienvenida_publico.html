@@ -1,0 +1,46 @@
+{% extends 'pc/base/base_publica.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'static_templates/css/pc/publico/bienvenida_publico.css' %}">
+{% endblock %}
+
+{% block content %}
+<audio id="menu-audio" autoplay>
+</audio>
+
+<div class="jumbotron text-center d-flex flex-column justify-content-center align-items-center m-0 p-0 position-relative overflow-hidden"
+     style="flex-grow: 1; background: linear-gradient(135deg, #1a348a, #3f3b38);">
+
+  <div class="content-wrapper z-index-1">
+      <h1 class="display-4 main-title">Bienvenido,</h1>
+      <p class="lead main-subtitle">Bienvenido al Sistema de Gestión ASIC.</p>
+
+      <hr class="custom-hr">
+
+      <p class="info-text mb-5">
+        Consulta los anuncios y genera tus solicitudes.
+      </p>
+
+      <div class="d-flex flex-wrap justify-content-center gap-3 mt-3">
+          <a class="btn btn-action btn-blue mx-3 mb-3" href="{% url 'ver_noticias' %}" role="button" title="Ver anuncios">
+             <i class="fas fa-bullhorn fa-lg me-2"></i> Ver anuncios
+          </a>
+
+          <a class="btn btn-action btn-green mx-3 mb-3" href="{% url 'solicitudes_trabajador' %}" role="button" title="Generar solicitudes">
+             <i class="fas fa-file-alt fa-lg me-2"></i> Generar solicitudes
+          </a>
+      </div>
+  </div>
+
+  <div class="sparkles">
+    <span></span><span></span><span></span><span></span><span></span>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if system_config.optimizacion != 'enabled' %}
+<script src="{% static 'static_templates/js/pc/base/pantalla_bienvenida.js' %}"></script>
+{% endif %}
+{% endblock %}

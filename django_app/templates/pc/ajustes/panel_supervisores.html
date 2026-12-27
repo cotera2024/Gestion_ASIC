@@ -1,0 +1,301 @@
+{% extends 'pc/base/base_admin.html' %}
+{% load static %}
+
+{% block extra_css %}
+{% if system_config.graficos != 'disabled' and system_config.optimizacion != 'enabled' %}<link href="{% static 'vendor/animate/animate.min.css' %}" rel="stylesheet" />{% endif %}
+<link rel="stylesheet" href="{% static 'static_templates/css/pc/ajustes/panel_supervisores.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-lg-5 py-4 animate__animated animate__fadeIn">
+
+  <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+    <div>
+      <h2 class="fw-bold text-primary mb-0"><i class="fas fa-user-shield me-2"></i> Panel de Supervisores</h2>
+      <p class="text-muted mt-1 mb-0">Administra la creación y el control de los supervisores del sistema</p>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-xl-4 col-lg-5">
+      <div class="card border-0 shadow-sm h-100 custom-card">
+        <div class="card-header bg-transparent border-0 pt-4 pb-2 px-4 d-flex justify-content-between align-items-center">
+          <h5 class="fw-bold text-dark mb-0" id="wizard-title">
+            <i class="fas fa-user-shield text-primary me-2"></i> Gestión Supervisor
+          </h5>
+          <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3 py-1 small fw-semibold" id="wizard-badge" style="display: none;">
+            Paso 1 de 2
+          </span>
+        </div>
+        <div class="card-body px-4 pb-4">
+          {% if form.errors %}
+          <div class="alert alert-danger py-2 px-3 small rounded-3 mb-3 animate__animated animate__shakeX" id="server-form-errors">
+            <i class="fas fa-exclamation-circle me-1"></i> <strong>Corrija los siguientes errores:</strong>
+            <ul class="mb-0 ps-3 mt-1">
+              {% for field, errors in form.errors.items %}
+                {% for error in errors %}
+                  <li>{{ error }}</li>
+                {% endfor %}
+              {% endfor %}
+            </ul>
+          </div>
+          {% endif %}
+
+          <form method="post" id="form-supervisor" autocomplete="off">
+            {% csrf_token %}
+
+            <div id="step-0-cover" class="text-center py-4 animate__animated animate__fadeIn">
+              <div class="wizard-cover-icon mb-3">
+                <i class="fas fa-user-plus text-primary"></i>
+              </div>
+              <h5 class="fw-bold text-dark mb-2">Agregar Nuevo Supervisor</h5>
+              <p class="text-muted small px-2 mb-4">
+                Crea un nuevo usuario con permisos de supervisión.
+              </p>
+              <button type="button" class="btn btn-primary w-100 py-2 fw-bold btn-hover-lift" id="btn-iniciar-wizard" title="Agregar Nuevo Supervisor">
+                <i class="fas fa-plus-circle me-2"></i> Agregar Nuevo Supervisor
+              </button>
+            </div>
+
+            <div id="step-1-personal" style="display: none;" class="animate__animated animate__fadeIn">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="text-start">
+                  <h6 class="fw-bold text-dark mb-1"><i class="fas fa-id-card text-primary me-2"></i>Identificación</h6>
+                  <p class="text-muted small mb-0">Solo letras y espacios. Sin números ni símbolos.</p>
+                </div>
+                <small class="text-muted"><span class="text-danger font-weight-bold">*</span> Obligatorio</small>
+              </div>
+
+              <div class="mb-3">
+                <label for="id_first_name" class="form-label text-muted fw-bold small text-uppercase">
+                  <i class="fas fa-user me-1"></i> Nombre <span class="text-danger font-weight-bold" title="Obligatorio">*</span>
+                </label>
+                <div class="input-wrapper">
+                  <input type="text" name="first_name" id="id_first_name" class="form-control" placeholder="Ej: Carlos" value="{{ form.first_name.value|default:'' }}" maxlength="50" required autocomplete="off">
+                </div>
+                <small class="text-danger mt-1 d-block fw-semibold" id="err-first-name" style="display: none;"></small>
+              </div>
+
+              <div class="mb-4">
+                <label for="id_last_name" class="form-label text-muted fw-bold small text-uppercase">
+                  <i class="fas fa-id-card-alt me-1"></i> Apellido <span class="text-danger font-weight-bold" title="Obligatorio">*</span>
+                </label>
+                <div class="input-wrapper">
+                  <input type="text" name="last_name" id="id_last_name" class="form-control" placeholder="Ej: Rodríguez" value="{{ form.last_name.value|default:'' }}" maxlength="50" required autocomplete="off">
+                </div>
+                <small class="text-danger mt-1 d-block fw-semibold" id="err-last-name" style="display: none;"></small>
+              </div>
+
+              <div class="d-flex justify-content-between pt-2">
+                <button type="button" class="btn btn-light border py-2 px-3 text-secondary" id="btn-cancelar-wizard" title="Cancelar">
+                  <i class="fas fa-times me-1"></i> Cancelar
+                </button>
+                <button type="button" class="btn btn-primary py-2 px-4 fw-bold btn-hover-lift" id="btn-to-step2" title="Siguiente">
+                  Siguiente <i class="fas fa-arrow-right ms-1"></i>
+                </button>
+              </div>
+            </div>
+
+            <div id="step-2-security" style="display: none;" class="animate__animated animate__fadeIn">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="text-start">
+                  <h6 class="fw-bold text-dark mb-1"><i class="fas fa-lock text-primary me-2"></i>Acceso al Sistema</h6>
+                  <p class="text-muted small mb-0">Crea el usuario y define una contraseña segura.</p>
+                </div>
+                <small class="text-muted"><span class="text-danger font-weight-bold">*</span> Obligatorio</small>
+              </div>
+
+              <div class="mb-3">
+                <label for="id_username" class="form-label text-muted fw-bold small text-uppercase">
+                  <i class="fas fa-at me-1"></i> Nombre de Usuario <span class="text-danger font-weight-bold" title="Obligatorio">*</span>
+                </label>
+                <div class="input-wrapper">
+                  <input type="text" name="username" id="id_username" class="form-control" placeholder="Ej: crodriguez" value="{{ form.username.value|default:'' }}" maxlength="30" required autocomplete="off">
+                </div>
+                <small class="text-danger mt-1 d-block fw-semibold" id="err-username" style="display: none;"></small>
+              </div>
+
+              <div class="mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <label for="id_password" class="form-label text-muted fw-bold small text-uppercase mb-0">
+                    <i class="fas fa-key me-1"></i> Contraseña <span class="text-danger font-weight-bold" title="Obligatorio">*</span>
+                  </label>
+                  <button type="button" class="btn btn-sm btn-link p-0 text-decoration-none fw-bold text-primary small" id="btn-gen-pass" title="Generar segura">
+                    <i class="fas fa-magic me-1"></i> Generar segura
+                  </button>
+                </div>
+                <div class="input-group">
+                  <input type="password" name="password" id="id_password" class="form-control" placeholder="••••••••" maxlength="64" required>
+                  <button type="button" class="btn btn-light border toggle-password text-secondary" tabindex="-1" title="Mostrar/Ocultar contraseña">
+                    <i class="fas fa-eye"></i>
+                  </button>
+                </div>
+                <small class="text-success fw-semibold mt-1 d-none" id="pass-generated-hint"></small>
+              </div>
+
+              <div class="mb-3">
+                <label for="id_confirm_password" class="form-label text-muted fw-bold small text-uppercase">
+                  <i class="fas fa-check-double me-1"></i> Confirmar Contraseña <span class="text-danger font-weight-bold" title="Obligatorio">*</span>
+                </label>
+                <div class="input-group">
+                  <input type="password" name="confirm_password" id="id_confirm_password" class="form-control" placeholder="••••••••" maxlength="64" required>
+                  <button type="button" class="btn btn-light border toggle-password text-secondary" tabindex="-1" title="Mostrar/Ocultar contraseña">
+                    <i class="fas fa-eye"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="req-list">
+                <div class="req-item" id="req-length">
+                  <i class="far fa-circle"></i> <span>Más de 8 caracteres</span>
+                </div>
+                <div class="req-item" id="req-upper">
+                  <i class="far fa-circle"></i> <span>Al menos 1 Mayúscula (A-Z)</span>
+                </div>
+                <div class="req-item" id="req-symbol">
+                  <i class="far fa-circle"></i> <span>Símbolo (# @ % &)</span>
+                </div>
+                <div class="req-item" id="req-match">
+                  <i class="far fa-circle"></i> <span>Las contraseñas coinciden</span>
+                </div>
+              </div>
+
+              <div class="d-flex justify-content-between pt-2">
+                <button type="button" class="btn btn-light border py-2 px-3 text-secondary" id="btn-back-to-step1" title="Atrás">
+                  <i class="fas fa-arrow-left me-1"></i> Atrás
+                </button>
+                <button type="submit" name="crear_supervisor" class="btn btn-success py-2 px-4 fw-bold btn-hover-lift" id="btn-submit-supervisor" disabled title="Registrar">
+                  <i class="fas fa-check-circle me-1"></i> Registrar
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-8 col-lg-7">
+      <div class="card border-0 shadow-sm h-100 custom-card">
+        <div class="card-header bg-transparent border-0 pt-4 pb-2 px-4 d-flex justify-content-between align-items-center">
+          <h5 class="fw-bold text-dark mb-0">
+            <i class="fas fa-users text-primary me-2"></i> Supervisores Registrados
+          </h5>
+          <span class="badge bg-primary rounded-pill py-2 px-3">{{ supervisores|length }} en total</span>
+        </div>
+        <div class="card-body px-4 pb-4">
+          <div class="table-responsive rounded-3 border">
+            <table class="table table-hover align-middle mb-0 text-center custom-table">
+              <thead class="table-light">
+                <tr>
+                  <th class="py-3 text-secondary text-uppercase small fw-bold"><i class="fas fa-user me-1"></i> Usuario</th>
+                  <th class="py-3 text-secondary text-uppercase small fw-bold"><i class="fas fa-id-card me-1"></i> Nombre</th>
+                  <th class="py-3 text-secondary text-uppercase small fw-bold"><i class="fas fa-id-card-alt me-1"></i> Apellido</th>
+                  <th class="py-3 text-secondary text-uppercase small fw-bold"><i class="fas fa-toggle-on me-1"></i> Estado</th>
+                  <th class="py-3 text-secondary text-uppercase small fw-bold"><i class="fas fa-cogs me-1"></i> Acciones</th>
+                </tr>
+              </thead>
+              <tbody class="border-top-0">
+                {% for sup in supervisores %}
+                <tr class="{% if not sup.is_active %}table-light text-muted{% endif %}">
+                  <td class="py-3 fw-medium text-dark">{{ sup.username }}</td>
+                  <td class="py-3 text-muted">{{ sup.first_name }}</td>
+                  <td class="py-3 text-muted">{{ sup.last_name }}</td>
+                  <td class="py-3">
+                    {% if sup.is_active %}
+                      <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1">Activo</span>
+                    {% else %}
+                      <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle rounded-pill px-3 py-1">Suspendido</span>
+                    {% endif %}
+                  </td>
+                  <td class="py-3">
+                    <div class="d-inline-flex align-items-center gap-1">
+                      <button type="button"
+                              class="btn btn-sm btn-light text-primary action-btn shadow-sm btn-abrir-reset-clave"
+                              data-url="{% url 'restablecer_clave_supervisor' sup.id %}"
+                              data-username="{{ sup.username }}"
+                              title="Restablecer contraseña">
+                        <i class="fas fa-key"></i>
+                      </button>
+                      <a data-post href="{% url 'toggle_supervisor' sup.id %}"
+                         class="btn btn-sm btn-light {% if sup.is_active %}text-warning{% else %}text-success{% endif %} action-btn shadow-sm"
+                         title="{% if sup.is_active %}Desactivar acceso{% else %}Reactivar acceso{% endif %}"
+                         data-confirm="{% if sup.is_active %}¿Deseas suspender temporalmente el acceso de {{ sup.username }}?{% else %}¿Deseas reactivar el acceso de {{ sup.username }}?{% endif %}">
+                        <i class="fas {% if sup.is_active %}fa-user-lock{% else %}fa-user-check{% endif %}"></i>
+                      </a>
+                      <a data-post href="{% url 'eliminar_supervisor' sup.id %}" class="btn btn-sm btn-light text-danger action-btn shadow-sm" title="Eliminar Supervisor" data-confirm="¿Estás completamente seguro de que deseas eliminar permanentemente a {{ sup.username }} del sistema?">
+                        <i class="fas fa-trash-alt"></i>
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+                {% empty %}
+                <tr>
+                  <td colspan="5" class="py-5 text-muted">
+                    <div class="d-flex flex-column align-items-center">
+                      <i class="fas fa-user-slash fa-3x mb-3 text-light"></i>
+                      <h6 class="fw-bold">No hay supervisores registrados</h6>
+                      <p class="small mb-0">Usa el formulario de la izquierda para agregar el primero.</p>
+                    </div>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="modalResetClaveSupervisor" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+      <div class="modal-header text-white border-0" style="background: #102a38;">
+        <h5 class="modal-title fw-bold mb-0"><i class="fas fa-key me-2"></i>Restablecer Contraseña</h5>
+        <button type="button" class="close text-white border-0 bg-transparent fs-4" data-dismiss="modal" data-bs-dismiss="modal" aria-label="Cerrar">&times;</button>
+      </div>
+      <form id="formResetClaveSupervisor" method="post" autocomplete="off">
+        {% csrf_token %}
+        <div class="modal-body p-4">
+          <p class="small text-muted mb-3">Asignar una nueva contraseña para el supervisor <strong id="reset-sup-username" class="text-dark"></strong>.</p>
+          <div id="reset-clave-feedback" class="alert d-none py-2 px-3 small mb-3"></div>
+          <div class="mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <label for="reset_new_password1" class="form-label text-muted fw-bold small text-uppercase mb-0">Nueva Contraseña</label>
+              <button type="button" class="btn btn-sm btn-link p-0 text-decoration-none fw-bold text-primary small" id="btn-gen-reset-pass">
+                <i class="fas fa-magic me-1"></i> Generar y copiar
+              </button>
+            </div>
+            <div class="input-group">
+              <input type="password" name="new_password1" id="reset_new_password1" class="form-control" maxlength="64" required>
+              <button type="button" class="btn btn-light border toggle-password text-secondary" tabindex="-1"><i class="fas fa-eye"></i></button>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label for="reset_new_password2" class="form-label text-muted fw-bold small text-uppercase">Confirmar Contraseña</label>
+            <div class="input-group">
+              <input type="password" name="new_password2" id="reset_new_password2" class="form-control" maxlength="64" required>
+              <button type="button" class="btn btn-light border toggle-password text-secondary" tabindex="-1"><i class="fas fa-eye"></i></button>
+            </div>
+          </div>
+          <div class="req-list">
+            <div class="req-item" id="reset-req-length"><i class="far fa-circle"></i> <span>Entre 9 y 64 caracteres</span></div>
+            <div class="req-item" id="reset-req-upper"><i class="far fa-circle"></i> <span>Al menos 1 Mayúscula (A-Z)</span></div>
+            <div class="req-item" id="reset-req-symbol"><i class="far fa-circle"></i> <span>Símbolo (# @ % &)</span></div>
+            <div class="req-item" id="reset-req-match"><i class="far fa-circle"></i> <span>Las contraseñas coinciden</span></div>
+          </div>
+        </div>
+        <div class="modal-footer border-0 bg-light px-4 py-3">
+          <button type="button" class="btn btn-outline-secondary rounded-pill px-3" data-dismiss="modal" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold" id="btn-guardar-reset-clave" disabled>Guardar Contraseña</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'static_templates/js/pc/ajustes/panel_supervisores.js' %}"></script>
+{% endblock %}

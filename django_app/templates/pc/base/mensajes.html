@@ -1,0 +1,16 @@
+{% if messages %}
+<div class="django-global-toast-container" id="django-global-toasts">
+    {% for message in messages %}
+        {% if message.message != "activar_modal_drive" %}
+        <div class="custom-toast custom-toast-{% if 'error' in message.tags or 'danger' in message.tags %}error{% elif 'success' in message.tags %}success{% elif 'warning' in message.tags %}warning{% else %}info{% endif %}" role="alert">
+            <div class="toast-content">
+                <i class="fas {% if 'error' in message.tags or 'danger' in message.tags %}fa-exclamation-circle{% elif 'success' in message.tags %}fa-check-circle{% elif 'warning' in message.tags %}fa-exclamation-triangle{% else %}fa-info-circle{% endif %} toast-icon"></i>
+                <div class="toast-text"><span>{{ message }}</span></div>
+            </div>
+            <button type="button" class="toast-close-btn" aria-label="Cerrar" title="Cerrar notificación">&times;</button>
+            <div class="toast-progress-bar"></div>
+        </div>
+        {% endif %}
+    {% endfor %}
+</div>
+{% endif %}

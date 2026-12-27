@@ -1,0 +1,235 @@
+{% load grupos_extras %}
+
+<div class="modal fade" id="modalDetallesTrabajador" tabindex="-1" role="dialog" aria-labelledby="modalDetallesLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable" role="document">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden;">
+
+            <div class="modal-header text-white border-0 py-3 px-4 position-relative" style="background: #102a38;">
+                <div class="d-flex align-items-center w-100">
+                    <div class="avatar-modal-circle mr-3 shadow-sm d-flex align-items-center justify-content-center" style="width: 52px; height: 52px; background: rgba(255,255,255,0.2); border-radius: 50%; border: 2px solid rgba(255,255,255,0.6); flex-shrink: 0;">
+                        <i class="fas fa-user-tie fa-lg text-white" id="det-avatar-icon"></i>
+                    </div>
+                    <div class="flex-grow-1 text-truncate">
+                        <div class="d-flex align-items-center flex-wrap gap-2 mb-1">
+                            <h5 class="modal-title font-weight-bold mb-0 text-white mr-2" id="det-nombre-completo">-</h5>
+                            <span class="badge badge-light text-dark font-weight-bold px-2 py-1 shadow-sm" id="det-cedula">-</span>
+                            <span class="badge badge-success px-2 py-1 shadow-sm ml-1" id="det-estatus">-</span>
+                        </div>
+                        <p class="small text-white-50 mb-0">
+                            <span id="det-cargo-header" class="text-white font-weight-bold">-</span>
+                            <span id="det-tipo-personal-badge" class="badge badge-pill badge-info ml-1 px-2">-</span>
+                        </p>
+                    </div>
+                    <button type="button" class="close text-white ml-2" data-dismiss="modal" aria-label="Close" style="opacity: 0.8; text-shadow: none;" title="Cerrar ventana emergente">
+                        <span aria-hidden="true" style="font-size: 1.5rem;">&times;</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="modal-body p-3 p-md-4 bg-light" style="max-height: 72vh; overflow-y: auto;">
+
+                <div class="card border-0 shadow-sm mb-3" style="border-radius: 12px; overflow: hidden;">
+                    <div class="card-header bg-white border-bottom py-2 px-3">
+                        <h6 class="font-weight-bold text-primary mb-0 small text-uppercase">
+                            <i class="fas fa-id-card mr-2"></i>Información Personal
+                        </h6>
+                    </div>
+                    <div class="card-body p-3 bg-light">
+                        <div class="row g-2">
+                            <div class="col-md-4 col-sm-6 col-12 mb-2">
+                                <div class="det-item-card h-100">
+                                    <div class="det-label"><i class="fas fa-venus-mars text-primary mr-1"></i> Sexo</div>
+                                    <div class="det-value" id="det-sexo">-</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 col-sm-6 col-12 mb-2">
+                                <div class="det-item-card h-100">
+                                    <div class="det-label"><i class="fas fa-birthday-cake text-primary mr-1"></i> Fecha Nacimiento</div>
+                                    <div class="det-value" id="det-fecha-nacimiento">-</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 col-sm-12 col-12 mb-2">
+                                <div class="det-item-card h-100">
+                                    <div class="det-label"><i class="fas fa-hourglass-half text-primary mr-1"></i> Edad</div>
+                                    <div class="det-value" id="det-edad">-</div>
+                                </div>
+                            </div>
+                            <div class="col-md-5 col-sm-6 col-12 mb-2">
+                                <div class="det-item-card h-100">
+                                    <div class="det-label"><i class="fas fa-phone-alt text-primary mr-1"></i> Teléfono Móvil</div>
+                                    <div class="det-value" id="det-telefono">-</div>
+                                </div>
+                            </div>
+                            <div class="col-md-7 col-sm-6 col-12 mb-2">
+                                <div class="det-item-card h-100">
+                                    <div class="det-label"><i class="fas fa-envelope text-primary mr-1"></i> Correo Electrónico</div>
+                                    <div class="det-value" id="det-correo">-</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-12 mb-2">
+                                <div class="det-item-card h-100">
+                                    <div class="det-label"><i class="fas fa-map-marker-alt text-primary mr-1"></i> Dirección de Habitación</div>
+                                    <div class="det-value" id="det-direccion">-</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-12 mb-2">
+                                <div class="det-item-card h-100">
+                                    <div class="det-label"><i class="fas fa-vote-yea text-primary mr-1"></i> Centro de Votación</div>
+                                    <div class="det-value" id="det-centro-votacion">-</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm mb-3" style="border-radius: 12px; overflow: hidden;">
+                    <div class="card-header bg-white border-bottom py-2 px-3">
+                        <h6 class="font-weight-bold text-primary mb-0 small text-uppercase">
+                            <i class="fas fa-briefcase mr-2"></i>Datos Laborales e Institucionales
+                        </h6>
+                    </div>
+                    <div class="card-body p-3 bg-light">
+                        <div class="row g-2">
+                            <div class="col-md-4 col-sm-6 col-12 mb-2">
+                                <div class="det-item-card h-100">
+                                    <div class="det-label"><i class="fas fa-graduation-cap text-primary mr-1"></i> Grado de Instrucción</div>
+                                    <div class="det-value" id="det-grado">-</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 col-sm-6 col-12 mb-2">
+                                <div class="det-item-card h-100">
+                                    <div class="det-label"><i class="fas fa-user-tag text-primary mr-1"></i> Cargo</div>
+                                    <div class="det-value" id="det-cargo">-</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 col-sm-12 col-12 mb-2">
+                                <div class="det-item-card h-100">
+                                    <div class="det-label"><i class="fas fa-barcode text-primary mr-1"></i> Código de Nómina</div>
+                                    <div class="det-value" id="det-codigo">-</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-12 mb-2">
+                                <div class="det-item-card h-100">
+                                    <div class="det-label"><i class="fas fa-hospital text-primary mr-1"></i> Dependencia (ASIC/Hospital)</div>
+                                    <div class="det-value" id="det-dependencia">-</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-12 mb-2">
+                                <div class="det-item-card h-100">
+                                    <div class="det-label"><i class="fas fa-map-pin text-primary mr-1"></i> Ubicación Física</div>
+                                    <div class="det-value" id="det-ubicacion">-</div>
+                                </div>
+                            </div>
+                            <div class="col-sm-6 col-12 mb-2">
+                                <div class="det-item-card h-100">
+                                    <div class="det-label"><i class="fas fa-calendar-check text-primary mr-1"></i> Fecha de Ingreso</div>
+                                    <div class="det-value" id="det-fecha-ingreso">-</div>
+                                </div>
+                            </div>
+                            <div class="col-sm-6 col-12 mb-2">
+                                <div class="det-item-card h-100">
+                                    <div class="det-label"><i class="fas fa-clock text-primary mr-1"></i> Años de Servicio</div>
+                                    <div class="det-value" id="det-anos-servicio">-</div>
+                                </div>
+                            </div>
+                            <div class="col-12 mb-2">
+                                <div class="det-item-card h-100">
+                                    <div class="det-label"><i class="fas fa-tasks text-primary mr-1"></i> Funciones Asignadas</div>
+                                    <div class="det-value" id="det-funciones">-</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm mb-3 border-left-warning" id="det-seccion-estatus-especial" style="border-radius: 12px; overflow: hidden; display: none;">
+                    <div class="card-header bg-white border-bottom py-2 px-3">
+                        <h6 class="font-weight-bold text-warning mb-0 small text-uppercase">
+                            <i class="fas fa-info-circle mr-2"></i>Detalles de Estatus Especial
+                        </h6>
+                    </div>
+                    <div class="card-body p-3 bg-light">
+                        <div class="row g-2">
+                            <div class="col-md-4 col-12 mb-2">
+                                <div class="det-item-card h-100 border-warning">
+                                    <div class="det-label text-warning" id="det-label-fecha-estatus"><i class="fas fa-calendar-alt text-warning mr-1"></i> Fecha</div>
+                                    <div class="det-value text-danger" id="det-fecha-estatus">-</div>
+                                </div>
+                            </div>
+                            <div class="col-md-8 col-12 mb-2">
+                                <div class="det-item-card h-100 border-warning">
+                                    <div class="det-label text-warning" id="det-label-motivo-estatus"><i class="fas fa-clipboard-list text-warning mr-1"></i> Motivo / Causa</div>
+                                    <div class="det-value text-dark" id="det-motivo-estatus">-</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm mb-1" id="det-seccion-carnet" style="border-radius: 12px; overflow: hidden;">
+                    <div class="card-header bg-white border-bottom py-2 px-3">
+                        <h6 class="font-weight-bold text-secondary mb-0 small text-uppercase">
+                            <i class="fas fa-address-card mr-2"></i>Carnet de la Patria
+                        </h6>
+                    </div>
+                    <div class="card-body p-3 bg-light">
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <div class="det-item-card h-100">
+                                    <div class="det-label"><i class="fas fa-qrcode text-secondary mr-1"></i> Código</div>
+                                    <div class="det-value" id="det-carnet-codigo">-</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="det-item-card h-100">
+                                    <div class="det-label"><i class="fas fa-hashtag text-secondary mr-1"></i> Serial</div>
+                                    <div class="det-value" id="det-carnet-serial">-</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm mt-3 mb-1" style="border-radius: 12px; overflow: hidden;">
+                    <div class="card-header bg-white border-bottom py-2 px-3 d-flex justify-content-between align-items-center">
+                        <h6 class="font-weight-bold text-dark mb-0 small text-uppercase">
+                            <i class="fas fa-shield-alt text-primary mr-2"></i>Calidad y Completitud
+                        </h6>
+                        <span id="det-completitud-badge" class="badge badge-success px-2 py-1">-</span>
+                    </div>
+                    <div class="card-body p-3 bg-light">
+                        <div class="mb-2 d-flex justify-content-between align-items-center">
+                            <span class="small font-weight-bold text-muted">Nivel de Datos y Recaudos Consignados:</span>
+                            <span class="small font-weight-bold text-primary" id="det-completitud-pct">0%</span>
+                        </div>
+                        <div class="progress mb-3" style="height: 10px; border-radius: 5px;">
+                            <div class="progress-bar bg-success" id="det-completitud-bar" role="progressbar" style="width: 0%;"></div>
+                        </div>
+                        <div id="det-faltantes-container" style="display: none;">
+                            <p class="small font-weight-bold text-danger mb-1"><i class="fas fa-exclamation-circle mr-1"></i>Requisitos y datos faltantes para completar la norma:</p>
+                            <ul id="det-lista-faltantes" class="pl-3 mb-0"></ul>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="modal-footer bg-white border-top py-2 px-3 px-md-4 d-flex justify-content-between align-items-center">
+                <button type="button" class="btn btn-light border px-3 py-2 text-secondary font-weight-bold" data-dismiss="modal" title="Cerrar detalles del trabajador">
+                    <i class="fas fa-times mr-1"></i> Salir
+                </button>
+                <div class="d-flex gap-2">
+                    {% if user|has_group:"ADMIN" %}
+                    <a href="#" id="det-btn-editar" class="btn btn-outline-warning px-3 py-2 text-dark font-weight-bold shadow-sm" style="display: none;" title="Modificar datos del trabajador">
+                        <i class="fas fa-pen mr-1"></i> Editar
+                    </a>
+                    {% endif %}
+                    <a href="#" id="det-btn-expediente" class="btn btn-primary px-3 px-md-4 py-2 font-weight-bold shadow-sm" title="Abrir expediente digital y recaudos del trabajador">
+                        <i class="fas fa-folder-open mr-1"></i> Ver Expediente
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

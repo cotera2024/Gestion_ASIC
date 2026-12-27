@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta name="author" content="Isaac Daniel Cotera (Cotera)">
+    <link rel="author" href="https://github.com/cotera2024">
+  <meta charset="UTF-8">
+  <title>Expediente - {{ item.titulo_principal }}</title>
+  <style>
+    @page {
+      size: letter portrait;
+      margin: 1.5cm;
+      margin-bottom: 2cm;
+      @frame footer_frame {
+        -pdf-frame-content: footer_content;
+        left: 1.5cm; width: 18.5cm; top: 25.5cm; height: 1.5cm;
+      }
+    }
+    body {
+      font-family: Helvetica, Arial, sans-serif;
+      font-size: 10pt;
+      color: #1e293b;
+      line-height: 1.4;
+      margin: 0;
+      padding: 0;
+    }
+    .encabezado-tabla {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 8px;
+    }
+    .encabezado-tabla td {
+      text-align: center;
+      width: 33%;
+      padding: 0;
+      border: none;
+      vertical-align: middle;
+    }
+    .logo-img {
+      max-width: 110px;
+      height: auto;
+      max-height: 55px;
+      display: block;
+      margin: 0 auto;
+    }
+    .cdi-info-header {
+      text-align: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #1e40af;
+    }
+    .cdi-name {
+      font-size: 11pt;
+      font-weight: bold;
+      text-transform: uppercase;
+      color: #0f172a;
+    }
+    .cdi-sub {
+      font-size: 8pt;
+      color: #334155;
+      margin-top: 2px;
+    }
+    .cdi-dir {
+      font-size: 7.5pt;
+      color: #64748b;
+      margin-top: 1px;
+    }
+    .doc-title-box {
+      background-color: #f1f5f9;
+      border-left: 4px solid #2563eb;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+    }
+    .doc-title-main {
+      font-size: 14pt;
+      font-weight: bold;
+      color: #1e3a8a;
+      margin: 0 0 4px 0;
+    }
+    .doc-title-sub {
+      font-size: 9pt;
+      color: #475569;
+      margin: 0;
+    }
+    .section-title {
+      font-size: 10.5pt;
+      font-weight: bold;
+      color: #1e40af;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 4px;
+      margin-top: 14px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .info-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 12px;
+    }
+    .info-table th {
+      background-color: #f8fafc;
+      color: #334155;
+      font-size: 8.5pt;
+      text-transform: uppercase;
+      padding: 6px 10px;
+      border: 1px solid #e2e8f0;
+      text-align: left;
+      width: 32%;
+    }
+    .info-table td {
+      font-size: 9pt;
+      color: #0f172a;
+      padding: 6px 10px;
+      border: 1px solid #e2e8f0;
+    }
+    .img-container {
+      text-align: center;
+      margin-top: 12px;
+      margin-bottom: 16px;
+      page-break-inside: avoid;
+    }
+    .img-box {
+      border: 1px solid #cbd5e1;
+      padding: 6px;
+      background: #ffffff;
+      display: inline-block;
+      max-width: 95%;
+    }
+    .img-box img {
+      max-width: 520px;
+      max-height: 380px;
+      width: auto;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+    .img-caption {
+      font-size: 8.5pt;
+      font-weight: bold;
+      color: #475569;
+      margin-top: 6px;
+      text-align: center;
+    }
+    .signatures-table {
+      width: 100%;
+      margin-top: 30px;
+      border-collapse: collapse;
+      page-break-inside: avoid;
+    }
+    .signatures-table td {
+      width: 50%;
+      text-align: center;
+      vertical-align: top;
+      padding: 10px 20px;
+    }
+    .signature-line {
+      border-top: 1px solid #0f172a;
+      margin-top: 50px;
+      padding-top: 6px;
+      font-size: 8.5pt;
+      font-weight: bold;
+      color: #0f172a;
+    }
+  </style>
+</head>
+<body>
+
+  <table class="encabezado-tabla">
+    <tr>
+      <td style="width: 33%; text-align: left; vertical-align: middle;">
+        {% if logo_izq_b64 %}
+          <img src="{{ logo_izq_b64 }}" class="logo-img" style="margin-right: auto;" />
+        {% elif config.logo_izq and config.logo_izq.path %}
+          <img src="{{ config.logo_izq.path }}" class="logo-img" style="margin-right: auto;" />
+        {% endif %}
+      </td>
+      <td style="width: 34%; text-align: center; vertical-align: middle;">
+        {% if logo_centro_b64 %}
+          <img src="{{ logo_centro_b64 }}" class="logo-img" />
+        {% elif config.logo_centro and config.logo_centro.path %}
+          <img src="{{ config.logo_centro.path }}" class="logo-img" />
+        {% endif %}
+      </td>
+      <td style="width: 33%; text-align: right; vertical-align: middle;">
+        {% if logo_der_b64 %}
+          <img src="{{ logo_der_b64 }}" class="logo-img" style="margin-left: auto;" />
+        {% elif config.logo_der and config.logo_der.path %}
+          <img src="{{ config.logo_der.path }}" class="logo-img" style="margin-left: auto;" />
+        {% endif %}
+      </td>
+    </tr>
+  </table>
+
+  <div class="cdi-info-header">
+    <div class="cdi-name">{{ config.nombre_plantel|default:"Área de Salud Integral Comunitaria (ASIC)" }}</div>
+    <div class="cdi-sub">
+      {% if config.municipio %}Municipio {{ config.municipio }}{% endif %}
+      {% if config.parroquia %}, Parroquia {{ config.parroquia }}{% endif %}
+      {% if config.estado %}, Estado {{ config.estado }}{% endif %}
+      {% if config.rif %} &bull; RIF: {{ config.rif }}{% endif %}
+      &bull; Folio EXP-{{ item.expediente.id }}
+    </div>
+    {% if config.direccion %}<div class="cdi-dir">{{ config.direccion }}</div>{% endif %}
+  </div>
+
+  <div class="doc-title-box">
+    <div class="doc-title-main">{{ item.titulo_principal }}</div>
+    <div class="doc-title-sub">
+      <strong>Categoría:</strong> {{ item.categoria_secundaria }}
+      {% if item.identificador_clave %} &nbsp;|&nbsp; <strong>Identificador:</strong> {{ item.identificador_clave }}{% endif %}
+      &nbsp;|&nbsp; <strong>Fecha de Registro:</strong> {{ item.expediente.fecha_subida|date:"d/m/Y" }}
+    </div>
+  </div>
+
+  <div class="section-title">Datos del Trabajador</div>
+  <table class="info-table">
+    <tr>
+      <th>Nombres y Apellidos:</th>
+      <td><strong>{{ trabajador.nombres }} {{ trabajador.apellidos }}</strong></td>
+      <th>Cédula de Identidad:</th>
+      <td><strong>{{ trabajador.cedula }}</strong></td>
+    </tr>
+    <tr>
+      <th>Cargo Institucional:</th>
+      <td>{{ trabajador.cargo|default:"No especificado" }}</td>
+      <th>Estatus Laboral:</th>
+      <td>{{ trabajador.estatus|title }}</td>
+    </tr>
+    <tr>
+      <th>Código de Personal:</th>
+      <td>{{ trabajador.codigo|default:"N/A" }}</td>
+      <th>Correo de Contacto:</th>
+      <td>{{ trabajador.correo|default:"No registrado" }}</td>
+    </tr>
+  </table>
+
+  <div class="section-title">Especificaciones del Documento</div>
+  {% if item.metadatos_limpios %}
+  <table class="info-table">
+    {% for dato in item.metadatos_limpios %}
+    <tr>
+      <th>{{ dato.label }}:</th>
+      <td><strong>{{ dato.valor }}</strong></td>
+    </tr>
+    {% endfor %}
+    {% if item.expediente.anotacion %}
+    <tr>
+      <th>Observaciones / Anotación:</th>
+      <td>{{ item.expediente.anotacion }}</td>
+    </tr>
+    {% endif %}
+  </table>
+  {% else %}
+  <p style="font-size: 8.5pt; color: #64748b; font-style: italic;">No se registraron campos complementarios adicionales para este documento.</p>
+  {% endif %}
+
+  {% if imagenes_b64 %}
+  <div class="section-title">Soportes Digitalizados</div>
+  {% for img in imagenes_b64 %}
+  <div class="img-container">
+    <div class="img-box">
+      <img src="{{ img.b64 }}" alt="{{ img.label }}">
+      <div class="img-caption">{{ img.label }}</div>
+    </div>
+  </div>
+  {% endfor %}
+  {% endif %}
+
+  {% if item.archivos_documentos %}
+  <div class="section-title">Documentos Anexos Adicionales</div>
+  <table class="info-table">
+    <tr>
+      <th>Nombre del Archivo</th>
+      <th>Tipo / Formato</th>
+      <th>Etiqueta</th>
+    </tr>
+    {% for doc in item.archivos_documentos %}
+    <tr>
+      <td>{{ doc.nombre }}</td>
+      <td>{{ doc.ext }}</td>
+      <td>{{ doc.label }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+
+  <table class="signatures-table">
+    <tr>
+      <td style="width: 50%; text-align: left; vertical-align: top; padding: 0 10px;">
+        <div class="signature-line">
+          <strong>{{ config.director_nombre|default:"Sin Datos" }}</strong><br>
+          <span style="font-size: 7.5pt; color: #475569;">{{ config.director_cargo|default:"Sin Datos" }}{% if config.director_cedula %} &bull; C.I. {{ config.director_cedula }}{% endif %}</span>
+        </div>
+      </td>
+      <td style="width: 50%; text-align: right; vertical-align: top; padding: 0 10px;">
+        <div class="signature-line">
+          <strong>{{ config.talento_nombre|default:"Sin Datos" }}</strong><br>
+          <span style="font-size: 7.5pt; color: #475569;">{{ config.talento_cargo|default:"Sin Datos" }}{% if config.talento_cedula %} &bull; C.I. {{ config.talento_cedula }}{% endif %}</span>
+        </div>
+      </td>
+    </tr>
+  </table>
+
+  <div id="footer_content">
+    <table style="width: 100%; border-collapse: collapse; border-top: 1px solid #cbd5e1; padding-top: 4px;">
+      <tr>
+        <td style="text-align: left; font-size: 7.5pt; color: #64748b; border: none; padding: 0;">
+          {{ config.nombre_plantel|default:"Área de Salud Integral Comunitaria (ASIC)" }} &bull; Ficha Formal
+        </td>
+        <td style="text-align: right; font-size: 7.5pt; color: #64748b; border: none; padding: 0;">
+          Página <pdf:pagenumber> de <pdf:pagecount>
+        </td>
+      </tr>
+    </table>
+  </div>
+
+</body>
+</html>

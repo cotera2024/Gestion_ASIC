@@ -1,0 +1,21 @@
+.tooltip {
+        z-index: 10070 !important;
+        pointer-events: none !important;
+    }
+    .tooltip .tooltip-inner {
+        background: rgba(15, 23, 42, 0.96) !important;
+        color: #00f3ff !important;
+        font-size: 0.81rem !important;
+        font-weight: 600 !important;
+        padding: 7px 12px !important;
+        border-radius: 8px;
+        border: 1px solid rgba(0, 243, 255, 0.45) !important;
+        box-shadow: var(--shadow-sm);
+letter-spacing: 0.3px;
+        max-width: 290px !important;
+        text-align: center !important;
+    }
+    .tooltip.bs-tooltip-top .arrow::before { border-top-color: rgba(0, 243, 255, 0.8) !important; }
+    .tooltip.bs-tooltip-bottom .arrow::before { border-bottom-color: rgba(0, 243, 255, 0.8) !important; }
+    .tooltip.bs-tooltip-left .arrow::before { border-left-color: rgba(0, 243, 255, 0.8) !important; }
+    .tooltip.bs-tooltip-right .arrow::before { border-right-color: rgba(0, 243, 255, 0.8) !important; }

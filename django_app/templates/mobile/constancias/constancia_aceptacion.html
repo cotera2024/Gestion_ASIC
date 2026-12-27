@@ -1,0 +1,146 @@
+{% load sin_parentesis %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta name="author" content="Isaac Daniel Cotera (Cotera)">
+    <link rel="author" href="https://github.com/cotera2024">
+  <meta charset="UTF-8" />
+  <style>
+    @page { margin: 2cm; }
+    body { font-family: Arial, sans-serif; font-size: 12pt; margin: 0; padding: 0 30px; width: 100vw; box-sizing: border-box; }
+
+    .encabezado-tabla {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+    }
+    .encabezado-tabla td {
+      text-align: center;
+      width: 33.33%;
+      padding: 0;
+      border: none;
+      vertical-align: top;
+    }
+    .logo-img {
+      width: 110px;
+      height: auto;
+      max-height: 150px;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .titulo {
+      text-align: center;
+      font-weight: bold;
+      margin-top: 20px;
+      text-decoration: underline;
+    }
+
+    .contenido {
+        margin: 40px 0;
+        text-align: justify;
+    }
+
+    .tabla-firmas {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 80px 0 30px 0;
+    }
+    .tabla-firmas td {
+        width: 50%;
+        padding: 0;
+        border: none;
+        vertical-align: top;
+    }
+    .firma-linea {
+        margin-top: 10px;
+        margin-bottom: 5px;
+    }
+
+    .firma-celda-izq {
+        text-align: left;
+    }
+    .firma-celda-der {
+        text-align: right;
+    }
+  </style>
+</head>
+<body>
+
+  <table class="encabezado-tabla">
+    <tr>
+      <td>
+        {% if config and config.logo_izq %}
+          <img src="{{ config.logo_izq.path|default:'/static/assets/images/gobierno.png' }}" class="logo-img" style="margin-right: auto;" />
+        {% else %}
+          <div class="logo-placeholder" style="width:110px; height:110px; display:flex; align-items:center; justify-content:center; background:#f0f0f0; border:2px dashed #ccc; border-radius:8px; margin:0 auto;"><i class="fas fa-image fa-3x text-muted"></i><span class="sr-only">Logo no disponible</span></div>
+        {% endif %}
+      </td>
+
+      <td>
+        {% if config and config.logo_centro %}
+          <img src="{{ config.logo_centro.path|default:'/static/assets/images/guarico.png' }}" class="logo-img" />
+        {% else %}
+          <div class="logo-placeholder" style="width:110px; height:110px; display:flex; align-items:center; justify-content:center; background:#f0f0f0; border:2px dashed #ccc; border-radius:8px; margin:0 auto;"><i class="fas fa-image fa-3x text-muted"></i><span class="sr-only">Logo no disponible</span></div>
+        {% endif %}
+      </td>
+
+      <td>
+        {% if config and config.logo_der %}
+          <img src="{{ config.logo_der.path|default:'/static/assets/images/200.png' }}" class="logo-img" style="margin-left: auto;" />
+        {% else %}
+          <div class="logo-placeholder" style="width:110px; height:110px; display:flex; align-items:center; justify-content:center; background:#f0f0f0; border:2px dashed #ccc; border-radius:8px; margin:0 auto;"><i class="fas fa-image fa-3x text-muted"></i><span class="sr-only">Logo no disponible</span></div>
+        {% endif %}
+      </td>
+    </tr>
+  </table>
+
+  <div class="titulo">CONSTANCIA DE ACEPTACIÓN</div>
+
+  <div class="contenido">
+    <p>{{ config.municipio|default:"Sin Datos" }}, a {{ fecha_actual|date:"d/m/Y" }}</p>
+
+    <p>
+      <strong>Ciudadana:</strong> {{ config.director_nombre|default:"Sin Datos" }}<br />
+      <strong>Directora de {{ config.nombre_plantel|default:"Sin Datos" }}</strong><br />
+      Su despacho.-
+    </p>
+
+    <p>
+      Tengo el agrado de dirigirme a usted, en la oportunidad de expresarle un cordial saludo
+      {{ config.saludo|default:"Bolivariano, patriótico, socialista, Antimperialista, profundamente Chavista y Madurista" }}.
+    </p>
+
+    <p>
+      Sirva la presente para hacer de su conocimiento que no tenemos ninguna objeción en
+      aceptar al ciudadano(a) <strong>{{ trabajador.nombres }} {{ trabajador.apellidos }}</strong>,
+      titular de la Cédula de Identidad N° V-{{ trabajador.cedula }}, para cumplir funciones
+      inherentes a su cargo en {{ config.nombre_plantel|default:"Sin Datos" }} ubicado en el
+      Municipio {{ config.municipio|default:"Sin Datos" }},
+      Parroquia {{ config.parroquia|default:"Sin Datos" }},
+      {{ config.estado|default:"Sin Datos" }}.
+    </p>
+
+    <p>Sin otro particular a que hacer referencia se suscribe de usted.</p>
+  </div>
+
+  <br><br><br>
+
+  <table class="tabla-firmas">
+    <tr>
+      <td class="firma-celda-izq">
+        <div class="firma-linea">____________________________</div>
+        {{ config.director_nombre|default:"Sin Datos" }}<br />
+        Directora de {{ config.nombre_plantel|default:"Sin Datos" }}
+      </td>
+
+      <td class="firma-celda-der">
+        <div class="firma-linea">____________________________</div>
+        {{ config.talento_nombre|default:"Sin Datos" }}<br />
+        Coord. Talento Humano
+      </td>
+    </tr>
+  </table>
+
+</body>
+</html>

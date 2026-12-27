@@ -1,0 +1,22 @@
+.builder-container { background-color: #f8f9fc; min-height: calc(100vh - 80px); padding-bottom: 50px; }
+.builder-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; padding: 15px 0; border-bottom: 2px solid #eaecf4; }
+.builder-title { font-weight: 700; color: #4e73df; margin: 0; font-size: 1.75rem; }
+.builder-card { background: #ffffff; border-radius: var(--radius, 8px); box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.1); border: 1px solid #e3e6f0; padding: 25px; }
+.input-group-text { background-color: #f8f9fc; border-color: #d1d3e2; color: #4e73df; }
+.form-wrap.form-builder .stage-wrap { border-radius: 8px; border: 2px dashed #d1d3e2; background-color: #fafbfc; }
+.cb-wrap { border-radius: 8px; background-color: #fff; border: 1px solid #e3e6f0; }
+.btn-volver { background-color: #fff; color: #858796; border: 1px solid #d1d3e2; font-weight: 600; }
+.btn-guardar-grande { padding: 12px 30px; font-size: 1.1rem; font-weight: 600; border-radius: 50px; box-shadow: 0 4px 10px rgba(78, 115, 223, 0.3); }
+.form-elements .input-control input[name*="math_"],
+.form-elements .input-control select[name*="math_"] { background-color: #f0f8ff; border: 1px solid #4e73df; color: #2e59d9; font-weight: 600; }
+.form-elements .input-control input[name*="rango_"],
+.form-elements .input-control select[name*="rango_"] { background-color: #f0fff4; border: 1px solid #1cc88a; color: #169b6b; font-weight: 600; }
+.form-elements .input-control input[name*="date_"],
+.form-elements .input-control select[name*="date_"] { background-color: #fff8e1; border: 1px solid #f6c23e; color: #d4860b; font-weight: 600; }
+.form-elements .input-control textarea[name*="help_"] { background-color: #fffff0; border: 1px solid #ccc; font-style: italic; }
+.var-error-msg { color: #e74a3b; font-size: 0.85rem; font-weight: bold; margin-top: 5px; display: none; }
+.input-error { border: 2px solid #e74a3b !important; background-color: #ffecec !important; }
+.checkpoint-row { display: flex; gap: 10px; align-items: center; margin-bottom: 5px; }
+.checkpoint-btn { width: 25px; height: 25px; border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer; color: white; border: none; }
+.btn-add-rule { background-color: #1cc88a; }
+.checkpoint-btn.remove { background-color: #e74a3b; }
