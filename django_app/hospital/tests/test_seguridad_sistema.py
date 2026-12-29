@@ -576,7 +576,11 @@ class MotorRespaldosIntegridadYProgresoTests(Base):
     def test_progreso_local_y_restore_background_task_reportan_error_y_clave_hibrida(self):
         from hospital.servicios.respaldos.bunker import crear_bunker_hibrido
         from hospital.servicios.respaldos.cifrado import calculate_sha256
-        from hospital.servicios.respaldos.progreso import get_progress_file, update_progress_local
+        from hospital.servicios.respaldos.progreso import (
+            generar_token_progreso,
+            get_progress_file,
+            update_progress_local,
+        )
         from hospital.servicios.respaldos.tareas_nube import restore_background_task
 
         uid = 999881
@@ -584,9 +588,19 @@ class MotorRespaldosIntegridadYProgresoTests(Base):
         self.addCleanup(lambda: os.path.exists(prog_file) and os.remove(prog_file))
 
         update_progress_local(uid, "Este respaldo requiere contraseña.", 0, status="error", is_hybrid_request=True)
-        resp_anon = self.client.get(f"/get_progress/?user_id={uid}")
-        self.assertEqual(resp_anon.status_code, 200)
-        data = resp_anon.json()
+
+        # Sin sesión ni token firmado debe rechazar la consulta, aunque pasen user_id por GET
+        self.assertEqual(self.client.get(f"/get_progress/?user_id={uid}").status_code, 403)
+        self.assertEqual(self.client.get("/get_progress/?token=firma-invalida").status_code, 403)
+
+        # El catálogo de planillas también exige sesión autenticada
+        self.assertEqual(self.client.get("/api/planillas/catalogos-asic/").status_code, 302)
+
+        # Con el token HMAC temporal sigue respondiendo aunque django_session se reinicie durante un restore
+        token = generar_token_progreso(uid)
+        resp_token = self.client.get(f"/get_progress/?token={token}")
+        self.assertEqual(resp_token.status_code, 200)
+        data = resp_token.json()
         self.assertEqual(data["status"], "error")
         self.assertTrue(data["is_hybrid_request"])
 

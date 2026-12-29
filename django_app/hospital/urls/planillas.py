@@ -24,5 +24,5 @@ urlpatterns = [
     path('planillas/completas/', group_protection(uso.planillas_completas), name='planillas_completas'),
     path('planillas/obtener_campos_detalles/<int:planilla_id>/', group_protection(uso.obtener_campos_planilla), name='obtener_campos_planilla'),
     path('api/planillas/trabajador-por-cedula/', group_protection(uso.api_trabajador_por_cedula), name='api_planilla_trabajador_cedula'),
-    path('api/planillas/catalogos-asic/', uso.api_catalogos_asic, name='api_planilla_catalogos_asic'),
+    path('api/planillas/catalogos-asic/', group_protection(uso.api_catalogos_asic), name='api_planilla_catalogos_asic'),
 ]

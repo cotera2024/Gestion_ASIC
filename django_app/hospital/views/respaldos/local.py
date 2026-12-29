@@ -26,7 +26,7 @@ from hospital.servicios.respaldos.bunker import (
 )
 from hospital.servicios.respaldos.cifrado import calculate_sha256
 from hospital.servicios.respaldos.entorno import BASE_DIR, MEDIA_DIR, SYSTEM_ID
-from hospital.servicios.respaldos.progreso import get_progress_file, update_progress_local
+from hospital.servicios.respaldos.progreso import generar_token_progreso, get_progress_file, update_progress_local
 from hospital.servicios.respaldos.tareas_nube import registrar_exito_respaldo, restore_background_task
 
 
@@ -184,4 +184,12 @@ def backup_restore_view(request):
     except Exception as e:
         disco_info = {"total_gb": 0, "usado_gb": 0, "libre_gb": 0, "pct_usado": 0}
 
-    return render(request, "pc/respaldos/respaldo_local.html", {"user_id": user_id, "disco_info": disco_info})
+    return render(
+        request,
+        "pc/respaldos/respaldo_local.html",
+        {
+            "user_id": user_id,
+            "progress_token": generar_token_progreso(user_id),
+            "disco_info": disco_info,
+        },
+    )

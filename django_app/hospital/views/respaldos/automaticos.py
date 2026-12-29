@@ -17,6 +17,7 @@ from django.views.decorators.http import require_POST
 
 from hospital.nucleo.json_rapido import cargar_json_archivo
 from hospital.nucleo.reglas import validar_hora
+from hospital.servicios.respaldos.progreso import generar_token_progreso
 from hospital.servicios.respaldos.automaticos import (
     AUTO_BACKUP_DIR,
     DESTINOS_DE_RESPALDO,
@@ -93,6 +94,7 @@ def monitor_respaldos(request):
         "proximo_respaldo": proximo_str,
         "drive_disponible": drive_disponible,
         "user_id": request.user.id,
+        "progress_token": generar_token_progreso(request.user.id),
     }
     return render(request, "pc/respaldos/respaldos_automaticos.html", context)
 

@@ -4,10 +4,30 @@ import tempfile
 import time
 
 from django.core.cache import cache
+from django.core.signing import BadSignature, SignatureExpired, TimestampSigner
 
 from hospital.nucleo.json_rapido import guardar_json_archivo
 
 logger = logging.getLogger(__name__)
+
+_SAL_TOKEN_PROGRESO = "respaldo-progreso"
+_VIDA_TOKEN_PROGRESO_SEGUNDOS = 7200
+
+
+def generar_token_progreso(user_id) -> str:
+    signer = TimestampSigner(salt=_SAL_TOKEN_PROGRESO)
+    return signer.sign(str(int(user_id)))
+
+
+def validar_token_progreso(token, max_age=_VIDA_TOKEN_PROGRESO_SEGUNDOS):
+    if not token:
+        return None
+    signer = TimestampSigner(salt=_SAL_TOKEN_PROGRESO)
+    try:
+        valor = signer.unsign(str(token), max_age=max_age)
+        return int(valor)
+    except (BadSignature, SignatureExpired, ValueError, TypeError):
+        return None
 
 
 def explicar_error_de_restauracion(error):
