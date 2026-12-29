@@ -1,31 +1,37 @@
 import os
 
-from django.db.utils import ProgrammingError
+from django.db.utils import OperationalError, ProgrammingError
 from django.http import JsonResponse
 
 from hospital.nucleo.json_rapido import de_json
-from hospital.servicios.respaldos.progreso import get_progress_file
+from hospital.servicios.respaldos.progreso import get_progress_file, validar_token_progreso
+
+
+def _resolver_usuario_autorizado(request):
+    # Al restaurar la base de datos se reemplazan o reinician las tablas de sesión
+    # (django_session) a mitad del polling. Por eso antes se aceptaba ?user_id= sin
+    # sesión, lo que dejaba el progreso expuesto a cualquiera en la red local.
+    # Ahora aceptamos un token HMAC temporal firmado con SECRET_KEY (emitido al cargar
+    # la pantalla de respaldos) o una sesión activa de administrador.
+    token = request.GET.get("token")
+    if token:
+        return validar_token_progreso(token)
+
+    try:
+        usuario = request.user
+        if usuario.is_authenticated and (
+            usuario.is_superuser or usuario.groups.filter(name="ADMIN").exists()
+        ):
+            return usuario.id
+    except (ProgrammingError, OperationalError, AttributeError):
+        return None
+    return None
 
 
 def get_progress(request):
-    user_id = None
-
-    try:
-        if request.user.is_authenticated:
-            user_id = request.user.id
-    except (ProgrammingError, AttributeError):
-        pass
-
+    user_id = _resolver_usuario_autorizado(request)
     if user_id is None:
-        user_id = request.GET.get('user_id')
-        if user_id:
-            try:
-                user_id = int(user_id)
-            except (ValueError, TypeError):
-                user_id = None
-
-    if user_id is None:
-        return JsonResponse({"status": "error", "message": "No se pudo identificar el usuario"}, status=400)
+        return JsonResponse({"status": "error", "message": "Acceso no autorizado"}, status=403)
 
     data = {"message": "Esperando...", "percent": 0, "status": "waiting"}
     prog_file = get_progress_file(user_id)
@@ -36,7 +42,7 @@ def get_progress(request):
                 content = f.read().strip()
                 if content:
                     data = de_json(content)
-    except Exception:
+    except (OSError, ValueError):
         pass
 
     return JsonResponse(data)

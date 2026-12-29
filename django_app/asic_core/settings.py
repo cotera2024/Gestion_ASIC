@@ -96,16 +96,13 @@ TEMPLATES = [
 ]
 
 
-import os
 import json
 import logging
 import uuid
-from pathlib import Path
 
 logging.basicConfig(level=logging.INFO if DEBUG else logging.WARNING, format='[%(levelname)s] %(message)s')
 logger = logging.getLogger(__name__)
 
-BASE_DIR = Path(__file__).resolve().parent.parent
 PROJECT_ROOT = BASE_DIR.parent
 DATA_BASE_DIR = PROJECT_ROOT / "DataBase"
 
@@ -280,18 +277,32 @@ if 'test' in sys.argv:
 if DATABASES['default']['ENGINE'].endswith('sqlite3'):
     from django.db.backends.signals import connection_created
 
+    _MODOS_JOURNAL_SQLITE = {'WAL', 'DELETE', 'TRUNCATE', 'PERSIST', 'MEMORY', 'OFF'}
+    _MODOS_SYNC_SQLITE = {'OFF', 'NORMAL', 'FULL', 'EXTRA'}
+    _MODOS_TEMP_SQLITE = {'0', '1', '2', 'DEFAULT', 'FILE', 'MEMORY'}
+
+    def _leer_opcion_sqlite(nombre_env, defecto, permitidos):
+        valor = str(os.getenv(nombre_env, defecto)).strip().upper()
+        return valor if valor in permitidos else defecto
+
+    def _leer_entero_sqlite(nombre_env, defecto):
+        try:
+            return int(os.getenv(nombre_env, str(defecto)))
+        except (ValueError, TypeError):
+            return defecto
+
     def aplicar_pragmas_sqlite(sender, connection, **kwargs):
         if connection.vendor == 'sqlite':
+            journal_mode = _leer_opcion_sqlite('SQLITE_JOURNAL_MODE', 'WAL', _MODOS_JOURNAL_SQLITE)
+            cache_size = _leer_entero_sqlite('SQLITE_CACHE_SIZE_KB', -20000)
+            mmap_size = max(0, _leer_entero_sqlite('SQLITE_MMAP_SIZE_BYTES', 268435456))
+            temp_store = _leer_opcion_sqlite('SQLITE_TEMP_STORE', '2', _MODOS_TEMP_SQLITE)
+            synchronous = _leer_opcion_sqlite('SQLITE_SYNCHRONOUS', 'NORMAL', _MODOS_SYNC_SQLITE)
             with connection.cursor() as cursor:
-                journal_mode = os.getenv('SQLITE_JOURNAL_MODE', 'WAL')
                 cursor.execute(f"PRAGMA journal_mode={journal_mode}")
-                cache_size = os.getenv('SQLITE_CACHE_SIZE_KB', '-20000')
                 cursor.execute(f"PRAGMA cache_size={cache_size}")
-                mmap_size = os.getenv('SQLITE_MMAP_SIZE_BYTES', '268435456')
                 cursor.execute(f"PRAGMA mmap_size={mmap_size}")
-                temp_store = os.getenv('SQLITE_TEMP_STORE', '2')
                 cursor.execute(f"PRAGMA temp_store={temp_store}")
-                synchronous = os.getenv('SQLITE_SYNCHRONOUS', 'NORMAL')
                 cursor.execute(f"PRAGMA synchronous={synchronous}")
 
     connection_created.connect(aplicar_pragmas_sqlite)

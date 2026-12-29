@@ -1,4 +1,6 @@
     window.USER_ID = JSON.parse(document.getElementById("user-id-data").textContent);
+    const _tokenEl = document.getElementById("progress-token-data");
+    window.PROGRESS_TOKEN = _tokenEl ? JSON.parse(_tokenEl.textContent) : "";
 
 document.addEventListener("DOMContentLoaded", () => {
 
@@ -7,6 +9,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const LOGIN_URL = '/';
     const CSRF_TOKEN = window.BACKUP_URLS.csrf;
     const USER_ID = window.USER_ID;
+    const PROGRESS_TOKEN = window.PROGRESS_TOKEN;
     const POLL_INTERVAL = 1500;
 
     const UI = {
@@ -244,7 +247,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     async function poll() {
         try {
-            const url = POLL_URL + "?t=" + Date.now() + "&user_id=" + USER_ID;
+            const url = POLL_URL + "?t=" + Date.now() + "&token=" + encodeURIComponent(PROGRESS_TOKEN);
             const res = await fetch(url);
             const type = res.headers.get("content-type");
 

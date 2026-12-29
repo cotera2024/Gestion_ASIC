@@ -1,16 +1,24 @@
 function updateFileName(input) {
     const label = document.getElementById('label-file');
-    const text = document.getElementById('text-file');
+    if (!label) return;
+
+    // Se reconstruye con nodos DOM en lugar de innerHTML para evitar XSS con el nombre del archivo
+    // y conservar siempre el span #text-file al cambiar de archivo más de una vez.
+    const icono = document.createElement('i');
+    const texto = document.createElement('span');
+    texto.id = 'text-file';
 
     if (input.files && input.files[0]) {
-        text.textContent = input.files[0].name.substring(0, 25) + '...';
         label.classList.add('has-file');
-        label.innerHTML = `<i class="fas fa-check-circle"></i> ${input.files[0].name}`;
+        icono.className = 'fas fa-check-circle';
+        texto.textContent = input.files[0].name;
     } else {
-        text.textContent = "Adjuntar Foto/PDF";
         label.classList.remove('has-file');
-        label.innerHTML = '<i class="fas fa-paperclip"></i> <span id="text-file">Adjuntar Foto/PDF</span>';
+        icono.className = 'fas fa-paperclip';
+        texto.textContent = 'Adjuntar Foto/PDF';
     }
+
+    label.replaceChildren(icono, document.createTextNode(' '), texto);
 }
 
 function toggleRespuesta(id) {

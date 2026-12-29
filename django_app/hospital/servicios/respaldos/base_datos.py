@@ -89,7 +89,7 @@ def find_db_binaries():
         mysql_names = ("mysql", "mariadb")
     dump_bin = next((str(base / n) for n in dump_names if (base / n).exists()), None) or next((shutil.which(n) for n in dump_names if shutil.which(n)), None)
     mysql_bin = next((str(base / n) for n in mysql_names if (base / n).exists()), None) or next((shutil.which(n) for n in mysql_names if shutil.which(n)), None)
-    return dump_bin or dump_name, mysql_bin or mysql_name
+    return dump_bin or dump_names[0], mysql_bin or mysql_names[0]
 
 
 MYSQLDUMP_BIN, MYSQL_BIN = find_db_binaries()

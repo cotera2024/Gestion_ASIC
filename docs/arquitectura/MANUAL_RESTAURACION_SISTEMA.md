@@ -32,6 +32,8 @@ Requiere `ADMIN` en la PC servidor (`solo_pc_protection`; desde móvil devuelve 
 4. Si `mode == HYBRID`, meter la clave personalizada.
 5. Ver el avance en `/respaldos/progreso/`.
 
+Nota sobre `/respaldos/progreso/` (y su alias `/get_progress/`): al restaurar la base de datos se reemplazan o reinician las tablas de sesión (`django_session`) a mitad del proceso, así que la barra de progreso pierde la sesión de Django antes de llegar al 100 %. Por eso antes aceptaba `?user_id=` sin autenticación, lo que dejaba el estado expuesto a cualquier equipo de la red local. Para cerrarlo sin romper la barra durante un restore, las pantallas de respaldo generan un token HMAC temporal (`TimestampSigner` con `SECRET_KEY`, válido 2 horas) y lo envían como `?token=`; sin ese token ni sesión activa de `ADMIN`, el endpoint devuelve `403`.
+
 Durante el candado `system_backup_lock`, `MantenimientoMiddleware` devuelve `503` (JSON en `/api/`, `/htmx/`, `/ajax/`; pantalla de espera en vistas HTML). Timeouts: `3600 s` manual, `1800 s` automático. Si se va la luz a mitad, `servidor.py` limpia el candado al subir.
 
 `restaurar_base_datos()` (`servicios/respaldos/base_datos.py`) valida `sql_sha` y `db_engine`, importa primero en una BD temporal, guarda respaldo preventivo y hace rollback si algo falla.

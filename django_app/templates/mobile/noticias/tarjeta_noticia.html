@@ -1,4 +1,4 @@
-{% load static %}
+{% load static datos_json %}
 
 {% for noticia in noticias %}
 <article class="post-card">
@@ -66,7 +66,8 @@
             <button class="action-btn btn-fill-form" data-id="{{ noticia.id }}" data-title="{{ noticia.planilla_asociada.nombre }}" style="color: var(--blue-fb);" title="Llenar Formulario">
                 <i class="fas fa-clipboard-list"></i> <span class="d-none d-sm-inline">Llenar</span>
             </button>
-            <script id="form-data-{{ noticia.id }}" type="application/json">{{ noticia.json_campos|safe }}</script>
+            {# Se usa json_listo en lugar de |safe para escapar <, > y & dentro del JSON embebido #}
+            {% with id_noticia=noticia.id|stringformat:"s" %}{% with id_script="form-data-"|add:id_noticia %}{{ noticia.json_campos|json_listo:id_script }}{% endwith %}{% endwith %}
         {% endif %}
 
         {% if noticia.archivos.count > 0 %}

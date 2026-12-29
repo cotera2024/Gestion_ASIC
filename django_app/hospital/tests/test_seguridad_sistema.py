@@ -576,7 +576,11 @@ class MotorRespaldosIntegridadYProgresoTests(Base):
     def test_progreso_local_y_restore_background_task_reportan_error_y_clave_hibrida(self):
         from hospital.servicios.respaldos.bunker import crear_bunker_hibrido
         from hospital.servicios.respaldos.cifrado import calculate_sha256
-        from hospital.servicios.respaldos.progreso import get_progress_file, update_progress_local
+        from hospital.servicios.respaldos.progreso import (
+            generar_token_progreso,
+            get_progress_file,
+            update_progress_local,
+        )
         from hospital.servicios.respaldos.tareas_nube import restore_background_task
 
         uid = 999881
@@ -584,9 +588,16 @@ class MotorRespaldosIntegridadYProgresoTests(Base):
         self.addCleanup(lambda: os.path.exists(prog_file) and os.remove(prog_file))
 
         update_progress_local(uid, "Este respaldo requiere contraseña.", 0, status="error", is_hybrid_request=True)
-        resp_anon = self.client.get(f"/get_progress/?user_id={uid}")
-        self.assertEqual(resp_anon.status_code, 200)
-        data = resp_anon.json()
+
+        # Sin sesión ni token firmado debe rechazar la consulta, aunque pasen user_id por GET
+        self.assertEqual(self.client.get(f"/get_progress/?user_id={uid}").status_code, 403)
+        self.assertEqual(self.client.get("/get_progress/?token=firma-invalida").status_code, 403)
+
+        # Con el token HMAC temporal sigue respondiendo aunque django_session se reinicie durante un restore
+        token = generar_token_progreso(uid)
+        resp_token = self.client.get(f"/get_progress/?token={token}")
+        self.assertEqual(resp_token.status_code, 200)
+        data = resp_token.json()
         self.assertEqual(data["status"], "error")
         self.assertTrue(data["is_hybrid_request"])
 
@@ -607,14 +618,14 @@ class MotorRespaldosIntegridadYProgresoTests(Base):
             cache.set("system_backup_lock", "true", timeout=600)
             restore_background_task(uid, copia1, custom_pwd=None)
             self.assertIsNone(cache.get("system_backup_lock"))
-            data1 = self.client.get(f"/get_progress/?user_id={uid}").json()
+            data1 = self.client.get(f"/get_progress/?token={token}").json()
             self.assertEqual(data1["status"], "error")
             self.assertTrue(data1["is_hybrid_request"])
 
             cache.set("system_backup_lock", "true", timeout=600)
             restore_background_task(uid, copia2, custom_pwd="ClaveIncorrecta")
             self.assertIsNone(cache.get("system_backup_lock"))
-            data2 = self.client.get(f"/get_progress/?user_id={uid}").json()
+            data2 = self.client.get(f"/get_progress/?token={token}").json()
             self.assertEqual(data2["status"], "error")
             self.assertFalse(data2["is_hybrid_request"])
             self.assertIn("Contraseña errónea", data2["message"])
@@ -1053,3 +1064,51 @@ class CorreoInstitucionalYSMTPTests(Base):
 
             self.assertNotEqual(salts[0], salts[1])
             self.assertEqual(len(bytes.fromhex(salts[0])), 16)
+
+    def test_detectar_modelos_ia_codigos_http_semanticos(self):
+        from unittest.mock import patch
+        import requests
+        from django.contrib.auth.models import Group, User
+        from django.urls import reverse
+
+        admin = User.objects.create_user(username="admin_modelos_http", password="ClaveSegura#2026")
+        grupo_admin, _ = Group.objects.get_or_create(name="ADMIN")
+        admin.groups.add(grupo_admin)
+        self.client.force_login(admin)
+
+        url = reverse("detectar_modelos_ia")
+
+        # Falta API key en proveedor remoto -> 400 Bad Request
+        resp_400 = self.client.post(url, {"endpoint": "https://api.openai.com/v1/chat/completions", "api_key": ""})
+        self.assertEqual(resp_400.status_code, 400)
+        self.assertFalse(resp_400.json()["ok"])
+
+        # Falla de red al consultar proveedor externo -> 502 Bad Gateway
+        with patch("requests.get", side_effect=requests.RequestException("sin red")):
+            resp_502 = self.client.post(url, {"endpoint": "https://api.openai.com/v1/chat/completions", "api_key": "sk-prueba"})
+        self.assertEqual(resp_502.status_code, 502)
+        self.assertFalse(resp_502.json()["ok"])
+
+    def test_tarjeta_noticia_escapa_json_embebido_sin_safe(self):
+        from django.template.loader import render_to_string
+        from types import SimpleNamespace
+
+        noticia_falsa = SimpleNamespace(
+            id=777,
+            titulo="Aviso",
+            contenido="Cuerpo",
+            fecha_publicacion=None,
+            planilla_asociada=SimpleNamespace(nombre="Encuesta"),
+            json_campos='[{"label":"</script><script>alert(1)</script>"}]',
+            archivos=SimpleNamespace(count=0),
+            reacciones_resumen=[],
+            comentarios_count=0,
+            total_reacciones=0,
+            user_reaction=None,
+            imagenes=SimpleNamespace(all=lambda: []),
+        )
+        for plantilla in ("pc/noticias/tarjeta_noticia.html", "mobile/noticias/tarjeta_noticia.html"):
+            html = render_to_string(plantilla, {"noticias": [noticia_falsa]})
+            self.assertIn('id="form-data-777"', html)
+            self.assertNotIn("</script><script>alert(1)", html)
+            self.assertIn("\\u003C/script\\u003E", html)

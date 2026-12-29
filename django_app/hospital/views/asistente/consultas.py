@@ -145,7 +145,7 @@ def ia_preguntas(request):
 
             pregunta_norm = _normalizar_pregunta_para_cache(pregunta)
             hist_seed = "".join([(h.get('usuario') or "")[:25] for h in historial_sesion[-3:]])
-            hash_q = hashlib.md5(f"{hist_seed}_{pregunta_norm}".encode("utf-8")).hexdigest()
+            hash_q = hashlib.md5(f"{hist_seed}_{pregunta_norm}".encode("utf-8"), usedforsecurity=False).hexdigest()
             ver_ia = obtener_version_cache(CACHE_IA_VERSION_KEY)
             cache_key_ia = f"ia_resp_v{ver_ia}_{hash_q}"
             respuesta_cacheada = leer_cifrado(cache_key_ia)

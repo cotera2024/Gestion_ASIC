@@ -321,7 +321,13 @@ class EtagYOrjsonTests(TestCase):
         from pathlib import Path
         from django.conf import settings
         sys.path.insert(0, str(Path(settings.BASE_DIR) / "core_config" / "scripts"))
+        import tempfile
+        from unittest.mock import patch
         import motor
-        caddy_txt = motor.generar_caddyfile(["192.168.1.50"])
+        with tempfile.TemporaryDirectory() as dir_tmp:
+            raiz_tmp = Path(dir_tmp)
+            (raiz_tmp / "staticfiles").mkdir()
+            with patch.object(motor, "DJANGO_APP_DIR", raiz_tmp):
+                caddy_txt = motor.generar_caddyfile(["192.168.1.50"])
         self.assertIn("/static/static_templates/*", caddy_txt)
         self.assertIn("immutable", caddy_txt)

@@ -66,7 +66,7 @@ async function restaurarRespaldoMobile(filename) {
             return;
         }
         const intervalo = setInterval(() => {
-            fetch(ASIC_DATOS.url_get_progress + '?user_id=' + USER_ID + '&t=' + Date.now())
+            fetch(ASIC_DATOS.url_get_progress + '?token=' + encodeURIComponent(PROGRESS_TOKEN) + '&t=' + Date.now())
             .then(res => res.json())
             .then(data => {
                 const pct = parseInt(data.percent, 10) || 0;
