@@ -1084,7 +1084,7 @@ class CorreoInstitucionalYSMTPTests(Base):
         self.assertFalse(resp_400.json()["ok"])
 
         # Falla de red al consultar proveedor externo -> 502 Bad Gateway
-        with patch("hospital.views.ajustes.servicios_externos.requests.get", side_effect=requests.RequestException("sin red")):
+        with patch("requests.get", side_effect=requests.RequestException("sin red")):
             resp_502 = self.client.post(url, {"endpoint": "https://api.openai.com/v1/chat/completions", "api_key": "sk-prueba"})
         self.assertEqual(resp_502.status_code, 502)
         self.assertFalse(resp_502.json()["ok"])
