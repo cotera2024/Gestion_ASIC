@@ -1,4 +1,5 @@
 import logging
+import sqlite3
 import uuid
 
 from django.core.cache import cache
@@ -28,7 +29,11 @@ def estado_salud(request):
         if cache.get(clave_prueba) != "ok":
             estado_cache = "error"
         cache.delete(clave_prueba)
-    except (OSError, ValueError, RuntimeError):
+    except (sqlite3.Error, OSError, ValueError, RuntimeError):
+        # DiskCache guarda sus datos en SQLite y sqlite3.Error hereda directo de
+        # Exception. En producción es muy raro que el archivo se trabe o se
+        # corrompa porque nadie debería borrar ni tocar la carpeta de caché, pero
+        # atraparlo aquí evita un 500 si llega a pasar y devuelve 503 limpio.
         logger.exception("Fallo en chequeo de salud de la caché.")
         estado_cache = "error"
 
