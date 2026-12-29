@@ -79,6 +79,22 @@ python manage.py check; $env:modo_db="sqlite"; python manage.py test hospital --
 
 `pydrive2` va con `--no-deps` porque trae un límite desactualizado sobre `pyOpenSSL`; sus dependencias reales ya están en `requirements.txt`.
 
+## Variables de entorno
+
+Se cargan desde `django_app/.env` (o desde `django_app/core_config/data/system_config.json` en modo portable). `setup_first_run.py` genera las claves obligatorias en el primer arranque.
+
+| Variable | Obligatoria | Descripción |
+| :--- | :--- | :--- |
+| `SECRET_KEY` | Sí | Clave criptográfica de Django y HMAC para hashes de búsqueda. |
+| `CRYPTO_KEY` | Sí | Clave Fernet para cifrar datos personales, caché `ASICC2` y respaldos. |
+| `modo_db` | No | `sqlite` (monousuario / pruebas) o `mariadb` (multiusuario en LAN). |
+| `DB_USER` / `DB_USER_PASSWORD` | En MariaDB | Credenciales de la base de datos local en `127.0.0.1:3307`. |
+| `ALLOWED_HOSTS` | No | Hosts adicionales separados por coma (en LAN se detectan automáticamente). |
+| `ASIC_DEBUG` | No | `1` solo para desarrollo local; en producción debe omitirse o ser `0`. |
+| `ASIC_CENTRALIZADO` | No | `1` cuando corre detrás de Caddy HTTPS (activa cookies `Secure`). |
+
+El detalle completo está en [docs/operaciones/CONFIGURACION_Y_ENTORNO.md](docs/operaciones/CONFIGURACION_Y_ENTORNO.md).
+
 ## Arranque
 
 - Linux: `bash HOSPITAL_OFFLINE.sh`
