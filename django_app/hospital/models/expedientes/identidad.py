@@ -37,13 +37,13 @@ class DocumentoIdentidad(models.Model):
             try:
                 if self.archivo_anverso.name:
                     datos.append({'label': 'Documento (Anverso)', 'valor': self.archivo_anverso})
-            except Exception:
+            except (OSError, ValueError):
                 pass
         if self.archivo_reverso and hasattr(self.archivo_reverso, 'url'):
             try:
                 if self.archivo_reverso.name:
                     datos.append({'label': 'Documento (Reverso)', 'valor': self.archivo_reverso})
-            except Exception:
+            except (OSError, ValueError):
                 pass
         return datos
 
@@ -112,13 +112,13 @@ class CarnetPatria(models.Model):
             try:
                 if self.imagen_anverso.name:
                     datos.append({'label': 'Carnet (Anverso)', 'valor': self.imagen_anverso})
-            except Exception:
+            except (OSError, ValueError):
                 pass
         if self.imagen_reverso and hasattr(self.imagen_reverso, 'url'):
             try:
                 if self.imagen_reverso.name:
                     datos.append({'label': 'Carnet (Reverso)', 'valor': self.imagen_reverso})
-            except Exception:
+            except (OSError, ValueError):
                 pass
         return datos
 

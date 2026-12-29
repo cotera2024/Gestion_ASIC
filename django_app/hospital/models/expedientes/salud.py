@@ -32,13 +32,13 @@ class SaludPerfil(models.Model):
             try:
                 if self.vacuna_tarjeta_anverso.name:
                     datos.append({'label': 'Tarjeta Vacuna (Anverso)', 'valor': self.vacuna_tarjeta_anverso})
-            except Exception:
+            except (OSError, ValueError):
                 pass
         if self.vacuna_tarjeta_reverso and hasattr(self.vacuna_tarjeta_reverso, 'url'):
             try:
                 if self.vacuna_tarjeta_reverso.name:
                     datos.append({'label': 'Tarjeta Vacuna (Reverso)', 'valor': self.vacuna_tarjeta_reverso})
-            except Exception:
+            except (OSError, ValueError):
                 pass
         return datos
 

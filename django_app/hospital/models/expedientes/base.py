@@ -71,7 +71,7 @@ class ArchivoAdicional(models.Model):
                     self.tamano_kb = max(1, int(self.archivo.size / 1024))
                 elif hasattr(self.archivo, 'storage') and self.archivo.storage.exists(self.archivo.name):
                     self.tamano_kb = int(self.archivo.storage.size(self.archivo.name) / 1024)
-            except Exception:
+            except (OSError, ValueError):
                 pass
         super().save(*args, **kwargs)
 
