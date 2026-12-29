@@ -17,7 +17,7 @@ def nominatim_proxy(request):
     if not query:
         return JsonResponse([], safe=False)
 
-    cache_key = f"nom_geo_{hashlib.md5(f'{query.lower()}_{countrycodes}'.encode()).hexdigest()}"
+    cache_key = f"nom_geo_{hashlib.md5(f'{query.lower()}_{countrycodes}'.encode(), usedforsecurity=False).hexdigest()}"
     cached_res = cache.get(cache_key)
     if cached_res is not None:
         return JsonResponse(cached_res, safe=False)
