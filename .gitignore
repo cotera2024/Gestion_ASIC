@@ -31,7 +31,9 @@ utilidades/material cdi/
 *.exe
 !lanzadores/Sistema ASIC.exe
 !lanzadores/Conectar ASIC.exe
+!lanzadores/Conectar ASIC 32.exe
 !django_app/static/descargas/Conectar_ASIC.exe
+!django_app/static/descargas/Conectar_ASIC_32.exe
 !django_app/static/descargas/Conectar_ASIC
 *.msi
 *.apk
