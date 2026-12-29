@@ -1149,3 +1149,34 @@ class CorreoInstitucionalYSMTPTests(Base):
         self.assertEqual(resp_cache.json()["estado"], "degradado")
         self.assertEqual(resp_cache.json()["cache"], "error")
         self.assertNotIn("database is locked", resp_cache.content.decode("utf-8"))
+
+    def test_carpetas_biblioteca_usan_dataset_nombre_en_onclick(self):
+        from django.contrib.auth.models import User
+        from django.template.loader import render_to_string
+        from django.test import RequestFactory
+        from types import SimpleNamespace
+
+        usuario = User.objects.create_user(username="lector_carpetas_xss", password="ClaveSegura123!")
+        req = RequestFactory().get("/")
+        req.user = usuario
+
+        carpeta_falsa = SimpleNamespace(
+            id=42,
+            nombre="Docs d'guardia');alert(1);//",
+            icono="fa-folder",
+            en_papelera=False,
+            is_deleted=False,
+        )
+        plantillas = (
+            "mobile/biblioteca/biblioteca.html",
+            "mobile/planillas/biblioteca_planillas.html",
+            "pc/planillas/biblioteca_planillas.html",
+        )
+        for plantilla in plantillas:
+            html = render_to_string(
+                plantilla,
+                {"carpetas": [carpeta_falsa], "documentos": [], "planillas": []},
+                request=req,
+            )
+            self.assertIn("verContenidoCarpeta('42', this.dataset.nombre)", html)
+            self.assertNotIn("verContenidoCarpeta('42', 'Docs", html)
