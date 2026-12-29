@@ -1128,6 +1128,9 @@ class CorreoInstitucionalYSMTPTests(Base):
         resp_ok = self.client.get(url)
         self.assertEqual(resp_ok.status_code, 200)
         self.assertEqual(resp_ok.json(), {"estado": "ok", "bd": "ok", "cache": "ok"})
+        cache_control = resp_ok.headers.get("Cache-Control", "")
+        self.assertIn("no-cache", cache_control)
+        self.assertIn("no-store", cache_control)
 
         with patch("hospital.views.publico.salud.connection.cursor", side_effect=DatabaseError("detalle-interno-bd")):
             with self.assertLogs("hospital.views.publico.salud", level="ERROR"):

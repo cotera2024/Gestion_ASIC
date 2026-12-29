@@ -5,11 +5,13 @@ import uuid
 from django.core.cache import cache
 from django.db import DatabaseError, connection
 from django.http import JsonResponse
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
 logger = logging.getLogger(__name__)
 
 
+@never_cache
 @require_GET
 def estado_salud(request):
     estado_bd = "ok"
