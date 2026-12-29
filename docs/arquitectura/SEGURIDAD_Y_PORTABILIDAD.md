@@ -6,6 +6,8 @@ No se usa `csrf_exempt`, `shell=True`, `eval()`/`exec()` en Python ni SQL crudo 
 
 En `hospital/middleware/cabeceras_seguridad.py`, la CSP queda en `default-src 'self'`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, `frame-ancestors 'self'`, sin `'unsafe-eval'` (la calculadora del organizador usa `evaluarExpresionSegura`). Además se activan `X_FRAME_OPTIONS = 'SAMEORIGIN'`, `SECURE_CONTENT_TYPE_NOSNIFF = True` y `SECURE_BROWSER_XSS_FILTER = True`.
 
+En las plantillas, el JSON embebido dentro de `<script type="application/json">` pasa por el filtro `json_listo` (`hospital/templatetags/datos_json.py`, que escapa `<`, `>` y `&` a secuencias Unicode) en vez de `|safe`. En el JavaScript de subida de archivos, el nombre elegido por el usuario se inserta con nodos de texto (`textContent` / `createTextNode`) en lugar de `innerHTML`.
+
 Las cookies (`asic_core/settings.py`) van con `HttpOnly`, `SameSite='Lax'`, expiración de 8 h (`SESSION_COOKIE_AGE = 28800`) y cierre al salir del navegador. `Secure` se activa cuando `ASIC_CENTRALIZADO == "1"` (HTTPS vía Caddy); en monousuario local sobre HTTP queda en `False`.
 
 `ALLOWED_HOSTS` arranca en `['127.0.0.1', 'localhost']`. En multiusuario, `HostsDelEquipo` acepta únicamente las IPs activas del servidor y lo declarado en `.env`. `CSRF_TRUSTED_ORIGINS` inicia vacío.
