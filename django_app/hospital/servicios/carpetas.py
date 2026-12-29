@@ -69,7 +69,7 @@ class GestorCarpetasServicio:
         carpetas = [self.resumen_carpeta(c) for c in carpetas_qs]
         items = [self.resumen_item(i) for i in items_qs]
         firma_bytes = a_json_bytes({"c": carpetas, "i": items}, ordenado=True)
-        version = hashlib.sha1(firma_bytes).hexdigest()[:16]
+        version = hashlib.sha1(firma_bytes, usedforsecurity=False).hexdigest()[:16]
         return {
             "version": version,
             "carpetas": carpetas,
