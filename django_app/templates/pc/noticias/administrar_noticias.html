@@ -36,7 +36,7 @@
                                 <img src="{{ img.imagen.url }}" class="thumb-img" alt="" onclick="previewImage('{{ img.imagen.url }}')" loading="lazy">
                             {% endfor %}
                             {% if noticia.imagenes.all|length > 3 %}
-                                <div class="thumb-more" onclick="previewGallery(this, '{{ noticia.id }}')">
+                                <div class="thumb-more" onclick="previewGallery(this, '{{ noticia.id }}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
                                     +{{ noticia.imagenes.all|length|add:"-3" }}
                                 </div>
                             {% endif %}
@@ -95,7 +95,7 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-body">
-                <img src="" id="previewImage" style="width: 100%; display: none;">
+                <img src="" id="previewImage" style="width: 100%; display: none;" alt="Imagen adjunta de la noticia">
                 <div id="previewCarousel" class="preview-carousel" style="display: none;"></div>
             </div>
             <button type="button" class="close-modal" data-dismiss="modal" title="Cerrar ventana">&times;</button>

@@ -86,27 +86,27 @@
     <tr>
       <td>
         {% if logo_izq_b64 %}
-          <img src="{{ logo_izq_b64 }}" class="logo-img" style="margin-right: auto;" />
+          <img src="{{ logo_izq_b64 }}" class="logo-img" style="margin-right: auto;" alt="Logo institucional izquierdo" />
         {% elif config and config.logo_izq and config.logo_izq.path %}
-          <img src="{{ config.logo_izq.path }}" class="logo-img" style="margin-right: auto;" />
+          <img src="{{ config.logo_izq.path }}" class="logo-img" style="margin-right: auto;" alt="Logo institucional izquierdo" />
         {% else %}
           <div class="no-image-icon">✗</div>
         {% endif %}
       </td>
       <td>
         {% if logo_centro_b64 %}
-          <img src="{{ logo_centro_b64 }}" class="logo-img" />
+          <img src="{{ logo_centro_b64 }}" class="logo-img" alt="Logo institucional central" />
         {% elif config and config.logo_centro and config.logo_centro.path %}
-          <img src="{{ config.logo_centro.path }}" class="logo-img" />
+          <img src="{{ config.logo_centro.path }}" class="logo-img" alt="Logo institucional central" />
         {% else %}
           <div class="no-image-icon">✗</div>
         {% endif %}
       </td>
       <td>
         {% if logo_der_b64 %}
-          <img src="{{ logo_der_b64 }}" class="logo-img" style="margin-left: auto;" />
+          <img src="{{ logo_der_b64 }}" class="logo-img" style="margin-left: auto;" alt="Logo institucional derecho" />
         {% elif config and config.logo_der and config.logo_der.path %}
-          <img src="{{ config.logo_der.path }}" class="logo-img" style="margin-left: auto;" />
+          <img src="{{ config.logo_der.path }}" class="logo-img" style="margin-left: auto;" alt="Logo institucional derecho" />
         {% else %}
           <div class="no-image-icon">✗</div>
         {% endif %}

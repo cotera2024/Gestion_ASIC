@@ -1,5 +1,5 @@
 {
-  "version_code": 1,
-  "version_name": "1.0.0",
-  "notas": "Versión base oficial de ASIC Móvil."
+  "version_code": 2,
+  "version_name": "1.1.0",
+  "notas": "Descargas por streaming directo a disco, mejor manejo de memoria en equipos con poca RAM y correcciones de permisos en Android 7-9."
 }

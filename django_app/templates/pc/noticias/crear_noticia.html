@@ -112,7 +112,7 @@
                             <div class="d-flex flex-wrap gap-2">
                                 {% for img in noticia.imagenes.all %}
                                 <div class="position-relative d-inline-block border rounded overflow-hidden shadow-sm" style="width: 80px; height: 80px;">
-                                    <img loading="lazy" decoding="async" src="{{ img.imagen.url }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                    <img loading="lazy" decoding="async" src="{{ img.imagen.url }}" style="width: 100%; height: 100%; object-fit: cover;" alt="Imagen adjunta de la noticia">
                                     <button type="submit" form="form-del-img-{{ img.id }}" data-confirm="¿Eliminar esta imagen permanentemente?" class="btn btn-danger btn-sm position-absolute top-0 end-0 p-0 d-flex align-items-center justify-content-center" style="width: 22px; height: 22px; border-radius: 50%; margin: 2px;" title="Eliminar foto">
                                         &times;
                                     </button>

@@ -27,6 +27,11 @@ utilidades/material cdi/
 *.docx
 
 # Binarios grandes / instaladores
+# Excepciones deliberadas: los lanzadores y conectores (.exe, Linux, .deb) pesan ~0.8 MB
+# en total, casi no cambian y deben estar disponibles al clonar para que empaquetar.py
+# y el portal de descarga por QR (static/descargas/) funcionen 100 % offline sin pasos
+# manuales desde Releases. El APK (~4.8 MB) solo debe actualizarse en Git al publicar
+# una versión real (v1.0, v1.1, etc.), nunca en cada bugfix menor, para no inflar el historial.
 *.zip
 *.exe
 !lanzadores/Sistema ASIC.exe

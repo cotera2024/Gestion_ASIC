@@ -9,9 +9,11 @@ import android.os.Environment
 import android.provider.MediaStore
 import android.webkit.CookieManager
 import android.webkit.URLUtil
+import java.io.BufferedOutputStream
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
+import java.io.OutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.CountDownLatch
@@ -22,10 +24,119 @@ object DescargaSegura {
     private const val CARPETA = "ASIC"
     private const val TIEMPO_CONEXION_MS = 10_000
     private const val TIEMPO_LECTURA_MS = 60_000
+    private const val BUFFER_STREAM_BYTES = 16 * 1024
 
     data class Resultado(val nombre: String, val uri: Uri, val mime: String)
 
     class SesionVencida : IOException("La sesión expiró")
+
+    /**
+     * Escritor incremental directo a disco. Evita acumular archivos completos en RAM
+     * cuando una descarga llega en bloques desde WebView (URLs blob: o data:).
+     */
+    class EscritorStream internal constructor(
+        private val context: Context,
+        val nombre: String,
+        val mime: String,
+        private val salida: OutputStream,
+        private val uriMediaStore: Uri?,
+        private val archivoLegado: File?
+    ) {
+        private var cerrado = false
+
+        @Synchronized
+        fun escribir(datos: ByteArray, offset: Int = 0, longitud: Int = datos.size) {
+            if (cerrado) throw IOException("El stream de descarga ya fue cerrado")
+            salida.write(datos, offset, longitud)
+        }
+
+        @Synchronized
+        fun finalizar(): Resultado {
+            if (cerrado) throw IOException("El stream de descarga ya fue finalizado")
+            cerrado = true
+            salida.flush()
+            salida.close()
+
+            if (uriMediaStore != null) {
+                val valores = ContentValues().apply {
+                    put(MediaStore.Downloads.IS_PENDING, 0)
+                }
+                context.contentResolver.update(uriMediaStore, valores, null, null)
+                return Resultado(nombre, uriMediaStore, mime)
+            }
+
+            val archivo = archivoLegado ?: throw IOException("No se encontró el archivo destino")
+            val uri = registrarEnMediaScanner(context, archivo, mime)
+            return Resultado(nombre, uri, mime)
+        }
+
+        @Synchronized
+        fun cancelar() {
+            if (cerrado) return
+            cerrado = true
+            try { salida.close() } catch (_: Exception) {}
+            if (uriMediaStore != null) {
+                try { context.contentResolver.delete(uriMediaStore, null, null) } catch (_: Exception) {}
+            }
+            if (archivoLegado != null) {
+                try { archivoLegado.delete() } catch (_: Exception) {}
+            }
+        }
+    }
+
+    fun abrirEscritorStream(
+        context: Context,
+        nombrePropuesto: String?,
+        mimeSugerido: String?
+    ): EscritorStream {
+        val mime = mimeSugerido?.substringBefore(';')?.trim()?.ifEmpty { null }
+            ?: "application/octet-stream"
+        val nombre = nombreSeguro(
+            nombrePropuesto?.takeIf { it.isNotBlank() } ?: "Documento_ASIC_${System.currentTimeMillis()}"
+        )
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val resolver = context.contentResolver
+            val valores = ContentValues().apply {
+                put(MediaStore.Downloads.DISPLAY_NAME, nombre)
+                put(MediaStore.Downloads.MIME_TYPE, mime)
+                put(MediaStore.Downloads.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/$CARPETA")
+                put(MediaStore.Downloads.IS_PENDING, 1)
+            }
+            val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, valores)
+                ?: throw IOException("No se pudo crear el archivo en Descargas")
+            val rawOut = try {
+                resolver.openOutputStream(uri) ?: throw IOException("No se pudo escribir el archivo")
+            } catch (e: Exception) {
+                resolver.delete(uri, null, null)
+                throw e
+            }
+            return EscritorStream(
+                context = context.applicationContext,
+                nombre = nombre,
+                mime = mime,
+                salida = BufferedOutputStream(rawOut, BUFFER_STREAM_BYTES),
+                uriMediaStore = uri,
+                archivoLegado = null
+            )
+        }
+
+        val archivo = crearArchivoLegadoUnico(nombre)
+        val rawOut = try {
+            archivo.outputStream()
+        } catch (e: Exception) {
+            archivo.delete()
+            throw e
+        }
+        return EscritorStream(
+            context = context.applicationContext,
+            nombre = nombre,
+            mime = mime,
+            salida = BufferedOutputStream(rawOut, BUFFER_STREAM_BYTES),
+            uriMediaStore = null,
+            archivoLegado = archivo
+        )
+    }
 
     fun descargar(
         context: Context,
@@ -122,7 +233,7 @@ object DescargaSegura {
     }
 
     @Suppress("DEPRECATION")
-    private fun guardarEnCarpetaPublica(context: Context, nombre: String, mime: String, entrada: InputStream): Uri {
+    private fun crearArchivoLegadoUnico(nombre: String): File {
         val carpeta = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), CARPETA)
         if (!carpeta.exists() && !carpeta.mkdirs()) throw IOException("No se pudo crear la carpeta de descargas")
 
@@ -134,14 +245,10 @@ object DescargaSegura {
             archivo = File(carpeta, "$base ($n)$extension")
             n++
         }
+        return archivo
+    }
 
-        try {
-            archivo.outputStream().use { entrada.copyTo(it) }
-        } catch (e: Exception) {
-            archivo.delete()
-            throw e
-        }
-
+    private fun registrarEnMediaScanner(context: Context, archivo: File, mime: String): Uri {
         var uri: Uri? = null
         val listo = CountDownLatch(1)
         MediaScannerConnection.scanFile(context, arrayOf(archivo.absolutePath), arrayOf(mime)) { _, u ->
@@ -150,5 +257,19 @@ object DescargaSegura {
         }
         listo.await(5, TimeUnit.SECONDS)
         return uri ?: throw IOException("El archivo se guardó en Descargas/$CARPETA pero no se pudo registrar")
+    }
+
+    @Suppress("DEPRECATION")
+    private fun guardarEnCarpetaPublica(context: Context, nombre: String, mime: String, entrada: InputStream): Uri {
+        val archivo = crearArchivoLegadoUnico(nombre)
+
+        try {
+            archivo.outputStream().use { entrada.copyTo(it) }
+        } catch (e: Exception) {
+            archivo.delete()
+            throw e
+        }
+
+        return registrarEnMediaScanner(context, archivo, mime)
     }
 }

@@ -145,7 +145,7 @@
                         <form id="formRestore" enctype="multipart/form-data">
                             {% csrf_token %}
 
-                            <div class="custom-file-dropzone mb-3" onclick="document.getElementById('backupFileInput').click();" title="Haga clic para examinar archivos">
+                            <div class="custom-file-dropzone mb-3" onclick="document.getElementById('backupFileInput').click();" title="Haga clic para examinar archivos" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
                                 <div class="d-flex align-items-center">
                                     <div class="mr-3 text-danger"><i class="fas fa-file-archive fa-2x"></i></div>
                                     <div style="overflow: hidden; width: 100%;">

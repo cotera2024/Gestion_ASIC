@@ -319,13 +319,13 @@
     <table class="logos-table">
       <tr>
         <td style="width: 33%; text-align: left;">
-          {% if logo_izq_b64 %}<img src="{{ logo_izq_b64 }}" class="logo-img">{% endif %}
+          {% if logo_izq_b64 %}<img src="{{ logo_izq_b64 }}" class="logo-img" alt="Logo institucional izquierdo">{% endif %}
         </td>
         <td style="width: 34%; text-align: center;">
-          {% if logo_centro_b64 %}<img src="{{ logo_centro_b64 }}" class="logo-img">{% endif %}
+          {% if logo_centro_b64 %}<img src="{{ logo_centro_b64 }}" class="logo-img" alt="Logo institucional central">{% endif %}
         </td>
         <td style="width: 33%; text-align: right;">
-          {% if logo_der_b64 %}<img src="{{ logo_der_b64 }}" class="logo-img">{% endif %}
+          {% if logo_der_b64 %}<img src="{{ logo_der_b64 }}" class="logo-img" alt="Logo institucional derecho">{% endif %}
         </td>
       </tr>
     </table>
@@ -617,7 +617,7 @@
           {% for img in fila %}
           <td style="width: {% if fila|length == 1 %}100%{% else %}50%{% endif %};">
             <div class="img-frame">
-              <img src="{{ img.b64 }}" class="img-preview" style="{% if fila|length == 1 %}max-width: 440px; max-height: 380px;{% else %}max-width: 255px; max-height: 195px;{% endif %}">
+              <img src="{{ img.b64 }}" class="img-preview" style="{% if fila|length == 1 %}max-width: 440px; max-height: 380px;{% else %}max-width: 255px; max-height: 195px;{% endif %}" alt="Imagen de soporte del expediente">
               <div class="img-caption">{{ img.label }}</div>
             </div>
           </td>
@@ -660,7 +660,7 @@
 
     {% if sello_b64 %}
     <div style="text-align: center; margin-bottom: 15px;">
-      <img src="{{ sello_b64 }}" style="max-height: 75px; max-width: 150px;">
+      <img src="{{ sello_b64 }}" style="max-height: 75px; max-width: 150px;" alt="Sello institucional">
     </div>
     {% endif %}
 

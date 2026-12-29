@@ -25,16 +25,16 @@
 
     <div class="files-header mb-3">
         <div class="folders-carousel" id="mainFolderCarousel">
-            <div class="btn-general active" onclick="filtrarPorCarpeta('TODOS', this)"><i class="fas fa-border-all"></i> Todo</div>
+            <div class="btn-general active" onclick="filtrarPorCarpeta('TODOS', this)" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}"><i class="fas fa-border-all"></i> Todo</div>
             {% for carpeta in carpetas %}
-            <div class="btn-folder" data-id="{{ carpeta.id }}" onclick="filtrarPorCarpeta('{{ carpeta.id }}', this)"><i class="fas {{ carpeta.icono }}"></i> {{ carpeta.nombre }}</div>
+            <div class="btn-folder" data-id="{{ carpeta.id }}" onclick="filtrarPorCarpeta('{{ carpeta.id }}', this)" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}"><i class="fas {{ carpeta.icono }}"></i> {{ carpeta.nombre }}</div>
             {% endfor %}
         </div>
     </div>
 
     <div class="scrolling-wrapper mb-4" id="carruselPlanillas">
         {% for planilla in planillas %}
-        <div class="planilla-card shadow-sm" id="card_planilla_{{ planilla.id }}" data-id="{{ planilla.id }}" data-folder="{{ planilla.carpeta_id|default:'0' }}" onclick="seleccionarPlanilla(this, '{{ planilla.id }}')">
+        <div class="planilla-card shadow-sm" id="card_planilla_{{ planilla.id }}" data-id="{{ planilla.id }}" data-folder="{{ planilla.carpeta_id|default:'0' }}" onclick="seleccionarPlanilla(this, '{{ planilla.id }}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
             <div class="d-flex align-items-center justify-content-between mb-2">
                 <i class="fas fa-file-invoice text-primary" style="font-size: 1.4rem;"></i>
                 <small class="text-muted" style="font-size: 0.7rem;">{{ planilla.fecha_creacion|date:"d/m" }}</small>
@@ -191,21 +191,21 @@
                     </div>
 
                     <div class="destinos-fijos-row mb-3">
-                        <div class="drop-zone-fixed btn-nueva-action" onclick="$('#modalGestor').modal('hide'); $('#modalNuevaCarpeta').modal('show');">
+                        <div class="drop-zone-fixed btn-nueva-action" onclick="$('#modalGestor').modal('hide'); $('#modalNuevaCarpeta').modal('show');" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
                             <div class="icon-circle bg-success-light text-success">
                                 <i class="fas fa-folder-plus"></i>
                             </div>
                             <span class="action-label font-weight-bold">Nueva</span>
                         </div>
 
-                        <div class="drop-zone-fixed drop-zone general-zone active-view" data-folder="0" onclick="verContenidoCarpeta('0', 'General')">
+                        <div class="drop-zone-fixed drop-zone general-zone active-view" data-folder="0" onclick="verContenidoCarpeta('0', 'General')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
                             <div class="icon-circle bg-primary-light text-primary">
                                 <i class="fas fa-layer-group"></i>
                             </div>
                             <span class="action-label font-weight-bold">General</span>
                         </div>
 
-                        <div class="drop-zone-fixed drop-zone trash-zone" data-folder="papelera" onclick="verPapelera()">
+                        <div class="drop-zone-fixed drop-zone trash-zone" data-folder="papelera" onclick="verPapelera()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
                             <div class="icon-circle bg-danger-light text-danger">
                                 <i class="fas fa-trash-alt"></i>
                             </div>
@@ -230,7 +230,7 @@
                                  data-folder="{{ c.id }}"
                                  data-nombre="{{ c.nombre }}"
                                  data-icon="{{ c.icono }}"
-                                 onclick="verContenidoCarpeta('{{ c.id }}', '{{ c.nombre }}')">
+                                 onclick="verContenidoCarpeta('{{ c.id }}', '{{ c.nombre }}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
                                 <button class="btn-delete-folder" title="Mover carpeta a papelera" onclick="eliminarCarpetaRapido(event, '{{ c.id }}')">
                                     <i class="fas fa-times"></i>
                                 </button>
