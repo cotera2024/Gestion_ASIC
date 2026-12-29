@@ -35,11 +35,11 @@
     </div>
 
     <div class="files-header">
-        <div class="btn-general active" onclick="filtrarFondo('TODOS', this)" title="Ver todos los documentos">General</div>
+        <div class="btn-general active" onclick="filtrarFondo('TODOS', this)" title="Ver todos los documentos" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">General</div>
         <div class="folders-carousel" id="mainFolderCarousel">
             {% for c in carpetas %}
                 {% if not c.en_papelera and not c.is_deleted %}
-                <div class="btn-folder" id="btn_folder_{{ c.id }}" data-id="{{ c.id }}" onclick="filtrarFondo('{{ c.id }}', this)" title="Carpeta: {{ c.nombre }}">
+                <div class="btn-folder" id="btn_folder_{{ c.id }}" data-id="{{ c.id }}" onclick="filtrarFondo('{{ c.id }}', this)" title="Carpeta: {{ c.nombre }}" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
                     <i class="fas {{ c.icono }}"></i> {{ c.nombre }}
                 </div>
                 {% endif %}
@@ -54,7 +54,7 @@
              data-folder="{% if doc.en_papelera or doc.is_deleted %}papelera{% else %}{{ doc.categoria.id|default:'0' }}{% endif %}"
              data-es-editable="{% if doc.es_editable %}1{% else %}0{% endif %}"
              onclick="cargarDocumento(this, '{{ doc.id }}')"
-             title="Abrir para leer: {{ doc.titulo }}">
+             title="Abrir para leer: {{ doc.titulo }}" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
             <div class="d-flex justify-content-between mb-2">
                 {% if doc.es_editable %}
                 <i class="fas fa-file-alt text-primary fa-2x"></i>
@@ -157,10 +157,10 @@
                 <h6 class="font-weight-bold text-muted ml-1 mt-3 small text-uppercase">Destinos & Carpetas</h6>
                 <div class="unified-destinations">
                     <div class="dest-fixed">
-                        <div class="drop-zone trash-zone" data-folder="papelera" onclick="verPapelera()">
+                        <div class="drop-zone trash-zone" data-folder="papelera" onclick="verPapelera()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
                             <i class="fas fa-trash-alt"></i> Papelera
                         </div>
-                        <div class="drop-zone general-zone active-view" data-folder="0" onclick="verContenidoCarpeta('0', 'General')">
+                        <div class="drop-zone general-zone active-view" data-folder="0" onclick="verContenidoCarpeta('0', 'General')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
                             <i class="fas fa-layer-group"></i> Sin Organizar
                         </div>
                         <div class="btn-new-folder-modal">

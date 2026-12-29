@@ -24,14 +24,14 @@
                 {% if comentario.archivo %}
                     <div class="mt-2">
                         {% if comentario.es_imagen %}
-                            <div class="attachment-preview" onclick="verArchivo('{{ comentario.archivo.url }}', 'img')">
+                            <div class="attachment-preview" onclick="verArchivo('{{ comentario.archivo.url }}', 'img')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
                                 <img loading="lazy" decoding="async" src="{{ comentario.archivo.url }}" alt="Adjunto">
                                 <div class="attachment-overlay">
                                     <i class="fas fa-search-plus text-white fa-lg"></i>
                                 </div>
                             </div>
                         {% else %}
-                            <div class="doc-badge mt-2" onclick="verArchivo('{{ comentario.archivo.url }}', 'doc')">
+                            <div class="doc-badge mt-2" onclick="verArchivo('{{ comentario.archivo.url }}', 'doc')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
                                 <i class="fas fa-file-pdf fa-lg"></i> Ver Documento
                             </div>
                         {% endif %}
@@ -40,7 +40,7 @@
             </div>
 
             <div class="mt-1 mb-3 d-flex align-items-center">
-                <span class="action-link" onclick="toggleRespuesta({{ comentario.id }})">
+                <span class="action-link" onclick="toggleRespuesta({{ comentario.id }})" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
                     <i class="fas fa-reply"></i> Responder
                 </span>
                 {% if request.user.is_authenticated and request.user.is_staff or request.user.is_superuser %}

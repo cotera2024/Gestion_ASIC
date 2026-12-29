@@ -19,7 +19,7 @@
 
   <nav class="navbar-glass">
       <div class="navbar-inner">
-          <div class="brand-area" onclick="window.scrollTo({top: 0, behavior: 'smooth'});" title="Ir al inicio de las noticias">
+          <div class="brand-area" onclick="window.scrollTo({top: 0, behavior: 'smooth'});" title="Ir al inicio de las noticias" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
               <div class="brand-icon">
                   <i class="fas fa-newspaper"></i>
               </div>

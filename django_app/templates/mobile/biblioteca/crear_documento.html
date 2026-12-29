@@ -129,7 +129,7 @@
 
                 <div class="modal-body p-3">
 
-                    <div id="faseDropzoneImportar" class="text-center p-4" style="border: 2px dashed #0284c7; border-radius: 18px; background: #f0f9ff; cursor: pointer;" onclick="document.getElementById('inputImportarArchivo').click();">
+                    <div id="faseDropzoneImportar" class="text-center p-4" style="border: 2px dashed #0284c7; border-radius: 18px; background: #f0f9ff; cursor: pointer;" onclick="document.getElementById('inputImportarArchivo').click();" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
                         <div class="mb-3">
                             <span class="d-inline-flex align-items-center justify-content-center bg-white shadow-sm rounded-circle" style="width: 72px; height: 72px;">
                                 <i class="fas fa-folder-open fa-2x text-primary"></i>

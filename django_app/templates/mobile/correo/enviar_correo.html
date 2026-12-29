@@ -118,7 +118,7 @@
           <label class="field-label-mob">
             <i class="fas fa-paperclip text-primary"></i> Adjunto <span class="text-muted font-weight-normal">(Opcional)</span>
           </label>
-          <div class="file-dropzone-mob" onclick="document.getElementById('id_archivo').click();">
+          <div class="file-dropzone-mob" onclick="document.getElementById('id_archivo').click();" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
             <i class="fas fa-paperclip fa-lg text-primary mr-2"></i>
             <span class="small font-weight-bold text-dark" id="lblAdjunto">Tocar para adjuntar archivo</span>
             <input type="file" name="archivo" id="id_archivo" class="d-none" accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.jpg,.jpeg,.png,.webp,.avif">

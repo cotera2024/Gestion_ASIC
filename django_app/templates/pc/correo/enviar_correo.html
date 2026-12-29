@@ -137,7 +137,7 @@
             <label class="field-label">
               <i class="fas fa-paperclip text-primary"></i> Archivo o Soporte Adjunto <span class="text-muted small font-weight-normal">(Opcional)</span>
             </label>
-            <div class="file-dropzone" onclick="document.getElementById('id_archivo').click();">
+            <div class="file-dropzone" onclick="document.getElementById('id_archivo').click();" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
               <i class="fas fa-cloud-upload-alt fa-2x text-primary mb-2"></i>
               <h6 class="font-weight-bold text-dark mb-1">Haga clic aquí para seleccionar un archivo</h6>
               <p class="text-muted small mb-0">Formatos permitidos: PDF, Word, Excel, TXT, JPG, PNG, WEBP, AVIF &bull; Máx. 10 MB</p>

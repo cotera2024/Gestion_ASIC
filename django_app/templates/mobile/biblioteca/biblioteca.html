@@ -33,11 +33,11 @@
     </div>
 
     <div class="files-header">
-        <div class="btn-general active" onclick="filtrarFondo('TODOS', this)">General</div>
+        <div class="btn-general active" onclick="filtrarFondo('TODOS', this)" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">General</div>
         <div class="folders-carousel" id="mainFolderCarousel">
             {% for c in carpetas %}
                 {% if not c.en_papelera and not c.is_deleted %}
-                <div class="btn-folder" id="btn_folder_{{ c.id }}" data-id="{{ c.id }}" onclick="filtrarFondo('{{ c.id }}', this)">
+                <div class="btn-folder" id="btn_folder_{{ c.id }}" data-id="{{ c.id }}" onclick="filtrarFondo('{{ c.id }}', this)" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
                     <i class="fas {{ c.icono }}"></i> {{ c.nombre }}
                 </div>
                 {% endif %}
@@ -51,7 +51,7 @@
              id="card_{{ doc.id }}"
              data-folder="{% if doc.en_papelera or doc.is_deleted %}papelera{% else %}{{ doc.categoria.id|default:'0' }}{% endif %}"
              data-es-editable="{% if doc.es_editable %}1{% else %}0{% endif %}"
-             onclick="abrirDocumentoPDF(this, '{{ doc.id }}')">
+             onclick="abrirDocumentoPDF(this, '{{ doc.id }}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
             <div class="d-flex justify-content-between mb-2">
                 {% if doc.es_editable %}
                 <i class="fas fa-file-alt text-primary fa-2x"></i>
@@ -205,21 +205,21 @@
                     </div>
 
                     <div class="destinos-fijos-row mb-3">
-                        <div class="drop-zone-fixed btn-nueva-action" onclick="$('#modalGestor').modal('hide'); $('#modalNuevaCarpeta').modal('show');">
+                        <div class="drop-zone-fixed btn-nueva-action" onclick="$('#modalGestor').modal('hide'); $('#modalNuevaCarpeta').modal('show');" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
                             <div class="icon-circle bg-success-light text-success">
                                 <i class="fas fa-folder-plus"></i>
                             </div>
                             <span class="action-label font-weight-bold">Nueva</span>
                         </div>
 
-                        <div class="drop-zone-fixed drop-zone general-zone active-view" data-folder="0" onclick="verContenidoCarpeta('0', 'General')">
+                        <div class="drop-zone-fixed drop-zone general-zone active-view" data-folder="0" onclick="verContenidoCarpeta('0', 'General')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
                             <div class="icon-circle bg-primary-light text-primary">
                                 <i class="fas fa-layer-group"></i>
                             </div>
                             <span class="action-label font-weight-bold">General</span>
                         </div>
 
-                        <div class="drop-zone-fixed drop-zone trash-zone" data-folder="papelera" onclick="verPapelera()">
+                        <div class="drop-zone-fixed drop-zone trash-zone" data-folder="papelera" onclick="verPapelera()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
                             <div class="icon-circle bg-danger-light text-danger">
                                 <i class="fas fa-trash-alt"></i>
                             </div>
@@ -245,7 +245,7 @@
                                  data-folder="{{ c.id }}"
                                  data-nombre="{{ c.nombre }}"
                                  data-icon="{{ c.icono }}"
-                                 onclick="verContenidoCarpeta('{{ c.id }}', '{{ c.nombre }}')">
+                                 onclick="verContenidoCarpeta('{{ c.id }}', '{{ c.nombre }}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
                                 <button class="btn-delete-folder" title="Mover carpeta a papelera" onclick="eliminarCarpetaRapido(event, '{{ c.id }}')">
                                     <i class="fas fa-times"></i>
                                 </button>

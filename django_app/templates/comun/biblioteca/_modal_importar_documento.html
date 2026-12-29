@@ -15,7 +15,7 @@
                 <input type="file" id="inputImportarArchivo" name="archivo_adjunto" accept=".pdf,.docx,.txt,.jpg,.jpeg,.png,.webp" style="display:none;" required>
 
                 <div class="modal-body p-4">
-                    <div id="faseDropzoneImportar" class="text-center p-4" style="border: 2px dashed #0284c7; border-radius: 14px; background: #f0f9ff; cursor: pointer;" onclick="document.getElementById('inputImportarArchivo').click();">
+                    <div id="faseDropzoneImportar" class="text-center p-4" style="border: 2px dashed #0284c7; border-radius: 14px; background: #f0f9ff; cursor: pointer;" onclick="document.getElementById('inputImportarArchivo').click();" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
                         <div class="mb-3">
                             <i class="fas fa-cloud-upload-alt fa-3x text-primary"></i>
                         </div>
