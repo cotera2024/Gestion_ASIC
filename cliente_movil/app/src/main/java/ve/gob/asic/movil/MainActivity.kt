@@ -239,9 +239,16 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun guardarArchivoBase64(nombre: String, mime: String, base64Data: String) {
             if (base64Data.isBlank()) return
+            // Tope de ~30 MB decodificados (40 millones de caracteres Base64): en teléfonos
+            // con poca RAM como el Tecno Spark 10, decodificar cargas mayores en memoria
+            // agotaba la RAM y cerraba la app con OutOfMemoryError.
+            val maxCaracteresBase64 = 40 * 1024 * 1024
             hiloRed.execute {
                 val resultado = try {
                     val limpio = base64Data.substringAfter("base64,", base64Data)
+                    if (limpio.length > maxCaracteresBase64) {
+                        throw IllegalArgumentException("Archivo demasiado grande para decodificar en memoria")
+                    }
                     val bytes = android.util.Base64.decode(limpio, android.util.Base64.DEFAULT)
                     Result.success(DescargaSegura.guardarBytes(applicationContext, nombre, mime, bytes))
                 } catch (e: Exception) {
