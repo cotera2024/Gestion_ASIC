@@ -1136,3 +1136,16 @@ class CorreoInstitucionalYSMTPTests(Base):
         self.assertEqual(resp_err.json()["estado"], "degradado")
         self.assertEqual(resp_err.json()["bd"], "error")
         self.assertNotIn("detalle-interno-bd", resp_err.content.decode("utf-8"))
+
+        import sqlite3
+
+        with patch(
+            "hospital.views.publico.salud.cache.set",
+            side_effect=sqlite3.OperationalError("database is locked"),
+        ):
+            with self.assertLogs("hospital.views.publico.salud", level="ERROR"):
+                resp_cache = self.client.get(url)
+        self.assertEqual(resp_cache.status_code, 503)
+        self.assertEqual(resp_cache.json()["estado"], "degradado")
+        self.assertEqual(resp_cache.json()["cache"], "error")
+        self.assertNotIn("database is locked", resp_cache.content.decode("utf-8"))
