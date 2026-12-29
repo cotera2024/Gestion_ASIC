@@ -6,6 +6,7 @@ import android.util.Log
 import android.webkit.JavascriptInterface
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.ExecutorService
 
 /**
  * Puente nativo expuesto al WebView como `window.ASICNativo`.
@@ -22,6 +23,7 @@ import java.util.concurrent.ConcurrentHashMap
  */
 class PuenteNativoASIC(
     private val appContext: Context,
+    private val hiloRed: ExecutorService,
     private val alImprimir: () -> Unit,
     private val alVibrar: (Long) -> Unit,
     private val alHabilitarRecarga: (Boolean) -> Unit,
@@ -105,13 +107,17 @@ class PuenteNativoASIC(
     @JavascriptInterface
     fun finalizarDescargaStream(idStream: String) {
         val activo = streamsActivos.remove(idStream) ?: return
-        try {
-            val resultado = activo.escritor.finalizar()
-            alCompletarDescarga(resultado)
-        } catch (e: Exception) {
-            Log.w(TAG, "Error finalizando descarga en disco: ${e.message}")
-            activo.escritor.cancelar()
-            alFallarDescarga()
+        // Se ejecuta en hiloRed porque en Android 7-9 registrarEnMediaScanner() puede esperar
+        // hasta 5 s y bloquearía el único hilo JavaBridge del WebView.
+        hiloRed.execute {
+            try {
+                val resultado = activo.escritor.finalizar()
+                alCompletarDescarga(resultado)
+            } catch (e: Exception) {
+                Log.w(TAG, "Error finalizando descarga en disco: ${e.message}")
+                activo.escritor.cancelar()
+                alFallarDescarga()
+            }
         }
     }
 
