@@ -199,7 +199,7 @@ def detectar_modelos_ia(request):
             "ok": False,
             "error": "Por favor ingresa la API Key para conectar con el proveedor.",
             "modelos": []
-        })
+        }, status=400)
 
     modelos = []
     error_msg = None
@@ -293,7 +293,7 @@ def detectar_modelos_ia(request):
             "ok": False,
             "error": error_msg or "No se pudieron obtener modelos del proveedor.",
             "modelos": []
-        })
+        }, status=502)
 
     return JsonResponse({
         "ok": True,
