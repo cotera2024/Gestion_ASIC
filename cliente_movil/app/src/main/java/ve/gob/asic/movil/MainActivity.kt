@@ -1,13 +1,11 @@
 package ve.gob.asic.movil
 
 import android.Manifest
-import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.net.Uri
-import android.net.http.SslError
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -17,24 +15,12 @@ import android.os.Vibrator
 import android.os.VibratorManager
 import android.print.PrintAttributes
 import android.print.PrintManager
-import android.provider.MediaStore
 import android.util.Log
 import android.view.View
 import android.view.WindowManager
 import android.webkit.CookieManager
-import android.webkit.GeolocationPermissions
-import android.webkit.JavascriptInterface
-import android.webkit.PermissionRequest
 import android.webkit.SslErrorHandler
-import android.webkit.URLUtil
-import android.webkit.ValueCallback
-import android.webkit.WebChromeClient
-import android.webkit.WebResourceError
-import android.webkit.WebResourceRequest
-import android.webkit.WebResourceResponse
-import android.webkit.WebSettings
 import android.webkit.WebView
-import android.webkit.WebViewClient
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ProgressBar
@@ -46,15 +32,12 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
-import androidx.core.content.FileProvider
 import androidx.core.content.pm.PackageInfoCompat
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.snackbar.Snackbar
 import org.json.JSONObject
-import java.io.File
 import java.net.URL
-import java.util.Collections
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
@@ -76,13 +59,6 @@ class MainActivity : AppCompatActivity() {
 
     private var momentoUltimoAtras = 0L
     private lateinit var prefs: SharedPreferences
-    private var pendingPermissionRequest: PermissionRequest? = null
-    private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
-    private var archivoFotoCamara: File? = null
-    private var uriFotoCamara: Uri? = null
-
-    private var geolocationCallback: GeolocationPermissions.Callback? = null
-    private var geolocationOrigin: String? = null
 
     private var currentServerUrl: String = ""
     private var plantelAnunciadoActual: DatosPlantel? = null
@@ -96,16 +72,13 @@ class MainActivity : AppCompatActivity() {
 
     private val hiloRed: ExecutorService = Executors.newCachedThreadPool()
 
-    private val hojasVerificadas: MutableSet<String> = Collections.synchronizedSet(mutableSetOf())
+    private lateinit var puenteNativo: PuenteNativoASIC
+    private lateinit var gestorDescargas: GestorDescargasWeb
+    private lateinit var gestorWebView: GestorWebViewASIC
 
     private var dialogoActivo: AlertDialog? = null
     private var huellaEnConfirmacion: String? = null
     private val handlersPendientesConfirmacion = mutableListOf<SslErrorHandler>()
-
-    private data class DescargaPendiente(
-        val url: String, val userAgent: String?, val contentDisposition: String?, val mimetype: String?
-    )
-    private var descargaPendiente: DescargaPendiente? = null
 
     companion object {
         private const val TAG = "MainActivity"
@@ -120,30 +93,7 @@ class MainActivity : AppCompatActivity() {
     private val fileChooserLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
-        if (result.resultCode == RESULT_OK) {
-            val data = result.data
-            val uris: Array<Uri>? = when {
-                data?.clipData != null -> {
-                    val clipData = data.clipData!!
-                    Array(clipData.itemCount) { i -> clipData.getItemAt(i).uri }
-                }
-                data?.data != null -> arrayOf(data.data!!)
-                uriFotoCamara != null && archivoFotoCamara?.exists() == true && archivoFotoCamara!!.length() > 0L -> {
-                    arrayOf(uriFotoCamara!!)
-                }
-                else -> null
-            }
-            if (uris != null && data?.data != null) {
-                limpiarArchivoTemporalCamara()
-            }
-            fileChooserCallback?.onReceiveValue(uris)
-        } else {
-            limpiarArchivoTemporalCamara()
-            fileChooserCallback?.onReceiveValue(null)
-        }
-        fileChooserCallback = null
-        uriFotoCamara = null
-        archivoFotoCamara = null
+        gestorWebView.alResultadoSelectorArchivos(result)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -205,238 +155,62 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    inner class PuenteNativoASIC {
-        @JavascriptInterface
-        fun imprimir() {
-            runOnUiThread {
-                imprimirPaginaActual()
-            }
-        }
+    private fun configurarWebView() {
+        gestorDescargas = GestorDescargasWeb(
+            activity = this,
+            webView = webView,
+            hiloRed = hiloRed,
+            obtenerHostServidor = { hostServidorActual() },
+            alVibrar = { vibrarDispositivo(it) },
+            codigoPermisoAlmacenamiento = PERMISSION_REQUEST_ALMACENAMIENTO
+        )
 
-        @JavascriptInterface
-        fun vibrar(duracionMs: Long) {
-            vibrarDispositivo(duracionMs.coerceIn(15L, 800L))
-        }
-
-        @JavascriptInterface
-        fun habilitarRecarga(habilitada: Boolean) {
-            runOnUiThread {
-                swipeRefresh.isEnabled = habilitada
-            }
-        }
-
-        @JavascriptInterface
-        fun mantenerPantalla(activa: Boolean) {
-            runOnUiThread {
-                if (activa) {
-                    window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-                } else {
-                    window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-                }
-            }
-        }
-
-        @JavascriptInterface
-        fun guardarArchivoBase64(nombre: String, mime: String, base64Data: String) {
-            if (base64Data.isBlank()) return
-            // Tope de ~30 MB decodificados (40 millones de caracteres Base64): en teléfonos
-            // con poca RAM como el Tecno Spark 10, decodificar cargas mayores en memoria
-            // agotaba la RAM y cerraba la app con OutOfMemoryError.
-            val maxCaracteresBase64 = 40 * 1024 * 1024
-            hiloRed.execute {
-                val resultado = try {
-                    val limpio = base64Data.substringAfter("base64,", base64Data)
-                    if (limpio.length > maxCaracteresBase64) {
-                        throw IllegalArgumentException("Archivo demasiado grande para decodificar en memoria")
+        puenteNativo = PuenteNativoASIC(
+            appContext = applicationContext,
+            alImprimir = { runOnUiThread { imprimirPaginaActual() } },
+            alVibrar = { vibrarDispositivo(it) },
+            alHabilitarRecarga = { habilitada -> runOnUiThread { swipeRefresh.isEnabled = habilitada } },
+            alMantenerPantalla = { activa ->
+                runOnUiThread {
+                    if (activa) {
+                        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                    } else {
+                        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                     }
-                    val bytes = android.util.Base64.decode(limpio, android.util.Base64.DEFAULT)
-                    Result.success(DescargaSegura.guardarBytes(applicationContext, nombre, mime, bytes))
-                } catch (e: Exception) {
-                    Log.w(TAG, "Descarga base64 fallida: ${e.message}")
-                    Result.failure(e)
                 }
+            },
+            alCompletarDescarga = { resultado ->
                 runOnUiThread {
                     if (isFinishing || isDestroyed) return@runOnUiThread
-                    resultado
-                        .onSuccess {
-                            vibrarDispositivo(70L)
-                            avisarDescargaCompleta(it)
-                        }
-                        .onFailure {
-                            Snackbar.make(webView, R.string.descarga_fallida, Snackbar.LENGTH_LONG).show()
-                        }
+                    vibrarDispositivo(70L)
+                    gestorDescargas.avisarDescargaCompleta(resultado)
+                }
+            },
+            alFallarDescarga = {
+                runOnUiThread {
+                    if (isFinishing || isDestroyed) return@runOnUiThread
+                    Snackbar.make(webView, R.string.descarga_fallida, Snackbar.LENGTH_LONG).show()
                 }
             }
-        }
-    }
+        )
 
-    @SuppressLint("SetJavaScriptEnabled")
-    private fun configurarWebView() {
-        val settings = webView.settings
-        settings.javaScriptEnabled = true
-        settings.domStorageEnabled = true
-        settings.databaseEnabled = true
-        settings.setGeolocationEnabled(true)
-        settings.mediaPlaybackRequiresUserGesture = false
-        settings.cacheMode = WebSettings.LOAD_DEFAULT
-
-        settings.allowFileAccess = false
-        settings.allowContentAccess = false
-        settings.useWideViewPort = true
-        settings.loadWithOverviewMode = true
-
-        settings.builtInZoomControls = true
-        settings.displayZoomControls = false
-        settings.setSupportMultipleWindows(false)
-
-        webView.addJavascriptInterface(PuenteNativoASIC(), "ASICNativo")
-
-        webView.webViewClient = object : WebViewClient() {
-            @SuppressLint("WebViewClientOnReceivedSslError")
-            override fun onReceivedSslError(view: WebView?, handler: SslErrorHandler?, error: SslError?) {
-                if (handler == null) return
-                val uri = Uri.parse(error?.url ?: "")
-                val host = uri.host ?: ""
-                val puerto = if (uri.port > 0) uri.port else 443
-
-                if (uri.scheme != "https" || host != hostServidorActual() || !DiscoveryService.esIpPrivadaValida(host)) {
-                    Log.w(TAG, "Certificado rechazado para host no autorizado: $host")
-                    handler.cancel()
-                    return
-                }
-
-                val hoja = ConfianzaServidor.hojaDe(error)
-                val clave = hoja?.let { ConfianzaServidor.huella(it) }
-                if (clave != null && clave in hojasVerificadas) {
-                    handler.proceed()
-                    return
-                }
-
-                val plantelAnunciado = plantelAnunciadoActual
-
-                hiloRed.execute {
-                    val resultado = ConfianzaServidor.verificarServidor(
-                        applicationContext,
-                        host,
-                        puerto,
-                        hoja,
-                        plantelAnunciado
-                    )
-                    runOnUiThread {
-                        if (isFinishing || isDestroyed) {
-                            handler.cancel()
-                            return@runOnUiThread
-                        }
-                        when (resultado.veredicto) {
-                            ConfianzaServidor.Veredicto.CONFIABLE -> {
-                                clave?.let { hojasVerificadas.add(it) }
-                                handler.proceed()
-                            }
-                            ConfianzaServidor.Veredicto.CAMBIO_CENTRO_CONOCIDO -> {
-
-                                limpiarSesionWebView()
-                                clave?.let { hojasVerificadas.add(it) }
-                                handler.proceed()
-                                vibrarDispositivo(45L)
-                                resultado.centro?.let { centro ->
-                                    val etiqueta = if (centro.plantel.rif.isNotEmpty()) {
-                                        "${centro.plantel.nombre} (${centro.plantel.rif})"
-                                    } else {
-                                        centro.plantel.nombre
-                                    }
-                                    Toast.makeText(
-                                        this@MainActivity,
-                                        getString(R.string.cambio_centro_conocido, etiqueta),
-                                        Toast.LENGTH_LONG
-                                    ).show()
-                                }
-                            }
-                            ConfianzaServidor.Veredicto.VINCULADO_NUEVO -> {
-                                clave?.let { hojasVerificadas.add(it) }
-                                handler.proceed()
-                                vibrarDispositivo(60L)
-                                resultado.centro?.let { centro ->
-                                    Toast.makeText(
-                                        this@MainActivity,
-                                        getString(R.string.servidor_vinculado, centro.plantel.nombre, centro.codigoCorto),
-                                        Toast.LENGTH_LONG
-                                    ).show()
-                                }
-                            }
-                            ConfianzaServidor.Veredicto.REQUIERE_CONFIRMACION_CENTRO -> {
-                                val centro = resultado.centro
-                                if (centro != null) {
-                                    mostrarDialogoConfirmarNuevoCentro(centro, clave, handler)
-                                } else {
-                                    handler.cancel()
-                                    mostrarErrorSeguridad()
-                                }
-                            }
-                            ConfianzaServidor.Veredicto.CERTIFICADO_DISTINTO -> {
-                                handler.cancel()
-                                mostrarErrorSeguridad()
-                            }
-                            ConfianzaServidor.Veredicto.NO_VERIFICABLE -> {
-                                handler.cancel()
-                                manejarFalloConexion()
-                            }
-                        }
-                    }
-                }
-            }
-
-            override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
-                val uri = request?.url ?: return false
-                val scheme = uri.scheme?.lowercase() ?: ""
-
-                if (scheme in listOf("tel", "mailto", "whatsapp", "sms", "geo")) {
-                    try {
-                        val intent = Intent(Intent.ACTION_VIEW, uri)
-                        startActivity(intent)
-                    } catch (e: Exception) {
-                        Toast.makeText(this@MainActivity, R.string.sin_app_compatible, Toast.LENGTH_SHORT).show()
-                    }
-                    return true
-                }
-
-                val host = uri.host ?: ""
-                val serverHost = hostServidorActual()
-                if (serverHost.isNotEmpty() && host.isNotEmpty() && host != serverHost && !DiscoveryService.esIpPrivadaValida(host)) {
-                    try {
-                        val intent = Intent(Intent.ACTION_VIEW, uri)
-                        startActivity(intent)
-                        return true
-                    } catch (e: Exception) {
-                        return false
-                    }
-                }
-
-                return false
-            }
-
-            override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: WebResourceError?) {
-                super.onReceivedError(view, request, error)
-                if (request?.isForMainFrame == true) {
-                    manejarFalloConexion()
-                }
-            }
-
-            override fun onReceivedHttpError(
-                view: WebView?,
-                request: WebResourceRequest?,
-                errorResponse: WebResourceResponse?
-            ) {
-                super.onReceivedHttpError(view, request, errorResponse)
-                if (request?.isForMainFrame == true) {
-                    val codigo = errorResponse?.statusCode ?: 0
-                    if (codigo in listOf(502, 503, 504)) {
-                        manejarServidorEnMantenimiento()
-                    }
-                }
-            }
-
-            override fun onPageFinished(view: WebView?, url: String?) {
-                super.onPageFinished(view, url)
+        gestorWebView = GestorWebViewASIC(
+            activity = this,
+            webView = webView,
+            progressBarCarga = progressBarCarga,
+            hiloRed = hiloRed,
+            fileChooserLauncher = fileChooserLauncher,
+            obtenerHostServidor = { hostServidorActual() },
+            obtenerPlantelAnunciado = { plantelAnunciadoActual },
+            alLimpiarSesion = { limpiarSesionWebView() },
+            alVibrar = { vibrarDispositivo(it) },
+            alConfirmarNuevoCentro = { centro, clave, handler ->
+                mostrarDialogoConfirmarNuevoCentro(centro, clave, handler)
+            },
+            alErrorSeguridad = { mostrarErrorSeguridad() },
+            alFalloConexion = { manejarFalloConexion() },
+            alServidorEnMantenimiento = { manejarServidorEnMantenimiento() },
+            alPaginaCargada = {
                 swipeRefresh.isRefreshing = false
                 btnReintentar.isEnabled = true
                 loadingLayout.visibility = View.GONE
@@ -445,167 +219,13 @@ class MainActivity : AppCompatActivity() {
                 webView.visibility = View.VISIBLE
                 isConnectedOnce = true
                 reconnectAttempts = 0
-
-                view?.evaluateJavascript(
-                    "if (window.ASICNativo) { window.print = function() { window.ASICNativo.imprimir(); }; }",
-                    null
-                )
                 verificarActualizacionApkSiCorresponde()
-            }
-        }
+            },
+            codigoPermisoAudio = PERMISSION_REQUEST_AUDIO,
+            codigoPermisoUbicacion = PERMISSION_REQUEST_UBICACION
+        )
 
-        webView.webChromeClient = object : WebChromeClient() {
-
-            override fun onProgressChanged(view: WebView?, newProgress: Int) {
-                super.onProgressChanged(view, newProgress)
-                if (newProgress in 1..99) {
-                    progressBarCarga.visibility = View.VISIBLE
-                    progressBarCarga.progress = newProgress
-                } else {
-                    progressBarCarga.visibility = View.GONE
-                }
-            }
-
-            override fun onPermissionRequest(request: PermissionRequest?) {
-                if (request == null) return
-
-                val requestedResources = request.resources
-                for (resource in requestedResources) {
-                    if (resource == PermissionRequest.RESOURCE_AUDIO_CAPTURE) {
-                        if (ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.RECORD_AUDIO)
-                            == PackageManager.PERMISSION_GRANTED) {
-                            request.grant(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE))
-                        } else {
-                            pendingPermissionRequest = request
-                            ActivityCompat.requestPermissions(
-                                this@MainActivity,
-                                arrayOf(Manifest.permission.RECORD_AUDIO),
-                                PERMISSION_REQUEST_AUDIO
-                            )
-                        }
-                        return
-                    }
-                }
-                request.deny()
-            }
-
-            override fun onGeolocationPermissionsShowPrompt(
-                origin: String?,
-                callback: GeolocationPermissions.Callback?
-            ) {
-                if (callback == null || origin.isNullOrEmpty()) return
-                val hostOrigen = Uri.parse(origin).host ?: ""
-                if (hostOrigen != hostServidorActual() || !DiscoveryService.esIpPrivadaValida(hostOrigen)) {
-                    callback.invoke(origin, false, false)
-                    return
-                }
-
-                val tienePermiso = ContextCompat.checkSelfPermission(
-                    this@MainActivity,
-                    Manifest.permission.ACCESS_FINE_LOCATION
-                ) == PackageManager.PERMISSION_GRANTED || ContextCompat.checkSelfPermission(
-                    this@MainActivity,
-                    Manifest.permission.ACCESS_COARSE_LOCATION
-                ) == PackageManager.PERMISSION_GRANTED
-
-                if (tienePermiso) {
-                    callback.invoke(origin, true, false)
-                } else {
-                    geolocationOrigin = origin
-                    geolocationCallback = callback
-                    ActivityCompat.requestPermissions(
-                        this@MainActivity,
-                        arrayOf(
-                            Manifest.permission.ACCESS_FINE_LOCATION,
-                            Manifest.permission.ACCESS_COARSE_LOCATION
-                        ),
-                        PERMISSION_REQUEST_UBICACION
-                    )
-                }
-            }
-
-            override fun onShowFileChooser(
-                webView: WebView?,
-                filePathCallback: ValueCallback<Array<Uri>>?,
-                fileChooserParams: FileChooserParams?
-            ): Boolean {
-                fileChooserCallback?.onReceiveValue(null)
-                fileChooserCallback = filePathCallback
-
-                val tiposAceptados = fileChooserParams?.acceptTypes?.joinToString(",")?.lowercase() ?: ""
-                val admiteImagen = tiposAceptados.isEmpty() ||
-                    tiposAceptados.contains("image") ||
-                    tiposAceptados.contains("*/*") ||
-                    tiposAceptados.contains(".jpg") ||
-                    tiposAceptados.contains(".jpeg") ||
-                    tiposAceptados.contains(".png")
-
-                val intentCamara = if (admiteImagen) prepararIntentCamara() else null
-                if (fileChooserParams?.isCaptureEnabled == true && intentCamara != null) {
-                    try {
-                        fileChooserLauncher.launch(intentCamara)
-                        return true
-                    } catch (ignored: Exception) {
-
-                    }
-                }
-
-                val intentArchivos = fileChooserParams?.createIntent() ?: Intent(Intent.ACTION_GET_CONTENT).apply {
-                    type = "*/*"
-                    addCategory(Intent.CATEGORY_OPENABLE)
-                }
-
-                val chooser = Intent.createChooser(intentArchivos, getString(R.string.adjuntar_archivo_titulo)).apply {
-                    if (intentCamara != null) {
-                        putExtra(Intent.EXTRA_INITIAL_INTENTS, arrayOf(intentCamara))
-                    }
-                }
-
-                try {
-                    fileChooserLauncher.launch(chooser)
-                } catch (e: Exception) {
-                    limpiarArchivoTemporalCamara()
-                    fileChooserCallback?.onReceiveValue(null)
-                    fileChooserCallback = null
-                    return false
-                }
-                return true
-            }
-        }
-
-        webView.setDownloadListener { url, userAgent, contentDisposition, mimetype, _ ->
-            descargarArchivo(url, userAgent, contentDisposition, mimetype)
-        }
-    }
-
-    private fun prepararIntentCamara(): Intent? {
-        return try {
-            val directorio = File(cacheDir, "capturas_camara")
-            if (!directorio.exists()) directorio.mkdirs()
-            val archivo = File(directorio, "ASIC_Captura_${System.currentTimeMillis()}.jpg")
-            val uri = FileProvider.getUriForFile(
-                this,
-                "${applicationContext.packageName}.fileprovider",
-                archivo
-            )
-            archivoFotoCamara = archivo
-            uriFotoCamara = uri
-            Intent(MediaStore.ACTION_IMAGE_CAPTURE).apply {
-                putExtra(MediaStore.EXTRA_OUTPUT, uri)
-                addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            }
-        } catch (e: Exception) {
-            Log.w(TAG, "No se pudo preparar captura de cámara: ${e.message}")
-            archivoFotoCamara = null
-            uriFotoCamara = null
-            null
-        }
-    }
-
-    private fun limpiarArchivoTemporalCamara() {
-        try {
-            archivoFotoCamara?.delete()
-        } catch (ignored: Exception) {}
+        gestorWebView.configurar(puenteNativo, gestorDescargas)
     }
 
     private fun imprimirPaginaActual() {
@@ -688,7 +308,7 @@ class MainActivity : AppCompatActivity() {
 
                 limpiarSesionWebView()
                 ConfianzaServidor.autorizarCentro(applicationContext, centro)
-                claveHoja?.let { hojasVerificadas.add(it) }
+                claveHoja?.let { gestorWebView.hojasVerificadas.add(it) }
                 val pendientes = ArrayList(handlersPendientesConfirmacion)
                 handlersPendientesConfirmacion.clear()
                 huellaEnConfirmacion = null
@@ -745,139 +365,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun limpiarSesionWebView() {
-        hojasVerificadas.clear()
+        gestorWebView.hojasVerificadas.clear()
         try {
             val cm = CookieManager.getInstance()
             cm.removeAllCookies(null)
             cm.flush()
-        } catch (ignored: Exception) {}
-    }
-
-    private fun descargarArchivo(
-        url: String,
-        userAgent: String?,
-        contentDisposition: String?,
-        mimetype: String?
-    ) {
-        val uri = Uri.parse(url)
-
-        if (uri.scheme == "data") {
-            val mimeData = url.substringAfter("data:", "").substringBefore(";").ifEmpty { mimetype ?: "application/octet-stream" }
-            val nombreData = URLUtil.guessFileName(url, contentDisposition, mimeData)
-            Toast.makeText(this, R.string.descargando, Toast.LENGTH_SHORT).show()
-            hiloRed.execute {
-                val resultado = try {
-                    val bytes = if (url.contains(";base64,")) {
-                        android.util.Base64.decode(url.substringAfter(";base64,"), android.util.Base64.DEFAULT)
-                    } else {
-                        Uri.decode(url.substringAfter(",", "")).toByteArray(Charsets.UTF_8)
-                    }
-                    Result.success(DescargaSegura.guardarBytes(applicationContext, nombreData, mimeData, bytes))
-                } catch (e: Exception) {
-                    Result.failure(e)
-                }
-                runOnUiThread {
-                    if (isFinishing || isDestroyed) return@runOnUiThread
-                    resultado
-                        .onSuccess {
-                            vibrarDispositivo(70L)
-                            avisarDescargaCompleta(it)
-                        }
-                        .onFailure {
-                            Snackbar.make(webView, R.string.descarga_fallida, Snackbar.LENGTH_LONG).show()
-                        }
-                }
-            }
-            return
-        }
-
-        if (uri.scheme == "blob") {
-            val mimeBlob = mimetype?.ifEmpty { "application/octet-stream" } ?: "application/octet-stream"
-            val nombreBlob = URLUtil.guessFileName(url, contentDisposition, mimeBlob)
-            val urlEsc = url.replace("\\", "\\\\").replace("'", "\\'")
-            val nomEsc = nombreBlob.replace("\\", "\\\\").replace("'", "\\'")
-            val mimeEsc = mimeBlob.replace("\\", "\\\\").replace("'", "\\'")
-            Toast.makeText(this, R.string.descargando, Toast.LENGTH_SHORT).show()
-            val js = """
-                (function() {
-                    fetch('$urlEsc')
-                        .then(function(r) { return r.blob(); })
-                        .then(function(b) {
-                            var reader = new FileReader();
-                            reader.onloadend = function() {
-                                if (window.ASICNativo && reader.result) {
-                                    window.ASICNativo.guardarArchivoBase64('$nomEsc', b.type || '$mimeEsc', String(reader.result));
-                                }
-                            };
-                            reader.readAsDataURL(b);
-                        })
-                        .catch(function() {});
-                })();
-            """.trimIndent()
-            runOnUiThread { webView.evaluateJavascript(js, null) }
-            return
-        }
-
-        if (uri.host != hostServidorActual()) {
-            try {
-                startActivity(Intent(Intent.ACTION_VIEW, uri))
-            } catch (e: Exception) {
-                Toast.makeText(this, R.string.sin_app_compatible, Toast.LENGTH_SHORT).show()
-            }
-            return
-        }
-
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&
-            ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE)
-            != PackageManager.PERMISSION_GRANTED
-        ) {
-            descargaPendiente = DescargaPendiente(url, userAgent, contentDisposition, mimetype)
-            ActivityCompat.requestPermissions(
-                this,
-                arrayOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
-                PERMISSION_REQUEST_ALMACENAMIENTO
-            )
-            return
-        }
-
-        Toast.makeText(this, R.string.descargando, Toast.LENGTH_SHORT).show()
-        hiloRed.execute {
-            val resultado = try {
-                Result.success(DescargaSegura.descargar(applicationContext, url, userAgent, contentDisposition, mimetype))
-            } catch (e: Exception) {
-                Log.w(TAG, "Descarga fallida: ${e.message}")
-                Result.failure(e)
-            }
-            runOnUiThread {
-                if (isFinishing || isDestroyed) return@runOnUiThread
-                resultado
-                    .onSuccess {
-                        vibrarDispositivo(70L)
-                        avisarDescargaCompleta(it)
-                    }
-                    .onFailure { e ->
-                        val mensaje = if (e is DescargaSegura.SesionVencida) R.string.descarga_sesion_vencida
-                        else R.string.descarga_fallida
-                        Snackbar.make(webView, mensaje, Snackbar.LENGTH_LONG).show()
-                    }
-            }
-        }
-    }
-
-    private fun avisarDescargaCompleta(resultado: DescargaSegura.Resultado) {
-        Snackbar.make(webView, getString(R.string.descarga_completa, resultado.nombre), Snackbar.LENGTH_LONG)
-            .setAction(R.string.abrir) {
-                val abrir = Intent(Intent.ACTION_VIEW).apply {
-                    setDataAndType(resultado.uri, resultado.mime)
-                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                }
-                try {
-                    startActivity(abrir)
-                } catch (e: Exception) {
-                    Toast.makeText(this, R.string.sin_app_compatible, Toast.LENGTH_SHORT).show()
-                }
-            }
-            .show()
+        } catch (_: Exception) {}
     }
 
     private fun hostServidorActual(): String =
@@ -938,32 +431,9 @@ class MainActivity : AppCompatActivity() {
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         when (requestCode) {
-            PERMISSION_REQUEST_AUDIO -> {
-                if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                    pendingPermissionRequest?.grant(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE))
-                } else {
-                    pendingPermissionRequest?.deny()
-                }
-                pendingPermissionRequest = null
-            }
-            PERMISSION_REQUEST_ALMACENAMIENTO -> {
-                val pendiente = descargaPendiente
-                descargaPendiente = null
-                if (pendiente != null && grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                    descargarArchivo(pendiente.url, pendiente.userAgent, pendiente.contentDisposition, pendiente.mimetype)
-                } else if (pendiente != null) {
-                    Toast.makeText(this, R.string.descarga_sin_permiso, Toast.LENGTH_LONG).show()
-                }
-            }
-            PERMISSION_REQUEST_UBICACION -> {
-                val concedido = grantResults.any { it == PackageManager.PERMISSION_GRANTED }
-                val origen = geolocationOrigin
-                if (!origen.isNullOrEmpty()) {
-                    geolocationCallback?.invoke(origen, concedido, false)
-                }
-                geolocationCallback = null
-                geolocationOrigin = null
-            }
+            PERMISSION_REQUEST_AUDIO -> gestorWebView.alResultadoPermisoAudio(grantResults)
+            PERMISSION_REQUEST_ALMACENAMIENTO -> gestorDescargas.alResultadoPermisoAlmacenamiento(grantResults)
+            PERMISSION_REQUEST_UBICACION -> gestorWebView.alResultadoPermisoUbicacion(grantResults)
         }
     }
 
@@ -971,11 +441,9 @@ class MainActivity : AppCompatActivity() {
         dialogoActivo?.dismiss()
         dialogoActivo = null
         reconnectHandler.removeCallbacksAndMessages(null)
+        puenteNativo.cerrarStreamsPendientes()
         hiloRed.shutdownNow()
-        limpiarArchivoTemporalCamara()
-        fileChooserCallback?.onReceiveValue(null)
-        fileChooserCallback = null
-        geolocationCallback = null
+        gestorWebView.liberar()
         RedLocalWifi.liberar(this)
         webView.stopLoading()
         webView.destroy()
@@ -1160,7 +628,7 @@ class MainActivity : AppCompatActivity() {
         currentServerUrl = url
         val hostNuevo = hostServidorActual()
         if (hostAnterior.isNotEmpty() && hostAnterior != hostNuevo) {
-            hojasVerificadas.clear()
+            gestorWebView.hojasVerificadas.clear()
         }
         webView.loadUrl(url)
     }
@@ -1245,7 +713,7 @@ class MainActivity : AppCompatActivity() {
             .setTitle(getString(R.string.actualizacion_titulo, versionNombre))
             .setMessage(mensaje)
             .setPositiveButton(R.string.actualizacion_btn_ahora) { _, _ ->
-                descargarArchivo(
+                gestorDescargas.descargarArchivo(
                     url = urlDescarga,
                     userAgent = webView.settings.userAgentString,
                     contentDisposition = "attachment; filename=\"SistemaASIC.apk\"",
