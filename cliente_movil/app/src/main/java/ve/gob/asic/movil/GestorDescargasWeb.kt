@@ -14,6 +14,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import com.google.android.material.snackbar.Snackbar
+import org.json.JSONObject
 import java.util.concurrent.ExecutorService
 
 /**
@@ -57,18 +58,9 @@ class GestorDescargasWeb(
         mimetype: String?
     ) {
         val uri = Uri.parse(url)
+        val esLocalEnMemoria = uri.scheme == "data" || uri.scheme == "blob"
 
-        if (uri.scheme == "data") {
-            descargarDataUrlPorBloques(url, contentDisposition, mimetype)
-            return
-        }
-
-        if (uri.scheme == "blob") {
-            descargarBlobPorBloques(url, contentDisposition, mimetype)
-            return
-        }
-
-        if (uri.host != obtenerHostServidor()) {
+        if (!esLocalEnMemoria && uri.host != obtenerHostServidor()) {
             try {
                 activity.startActivity(Intent(Intent.ACTION_VIEW, uri))
             } catch (_: Exception) {
@@ -77,6 +69,8 @@ class GestorDescargasWeb(
             return
         }
 
+        // En Android 7-9 cualquier escritura a Descargas (incluyendo data: y blob:)
+        // necesita WRITE_EXTERNAL_STORAGE antes de abrir el archivo en disco.
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&
             ContextCompat.checkSelfPermission(activity, Manifest.permission.WRITE_EXTERNAL_STORAGE)
             != PackageManager.PERMISSION_GRANTED
@@ -87,6 +81,16 @@ class GestorDescargasWeb(
                 arrayOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
                 codigoPermisoAlmacenamiento
             )
+            return
+        }
+
+        if (uri.scheme == "data") {
+            descargarDataUrlPorBloques(url, contentDisposition, mimetype)
+            return
+        }
+
+        if (uri.scheme == "blob") {
+            descargarBlobPorBloques(url, contentDisposition, mimetype)
             return
         }
 
@@ -154,20 +158,21 @@ class GestorDescargasWeb(
     private fun descargarBlobPorBloques(url: String, contentDisposition: String?, mimetype: String?) {
         val mimeBlob = mimetype?.ifEmpty { "application/octet-stream" } ?: "application/octet-stream"
         val nombreBlob = URLUtil.guessFileName(url, contentDisposition, mimeBlob)
-        val urlEsc = url.replace("\\", "\\\\").replace("'", "\\'")
-        val nomEsc = nombreBlob.replace("\\", "\\\\").replace("'", "\\'")
-        val mimeEsc = mimeBlob.replace("\\", "\\\\").replace("'", "\\'")
+        // JSONObject.quote escapa saltos de línea, comillas y caracteres de control para no romper el JS.
+        val urlJson = JSONObject.quote(url)
+        val nomJson = JSONObject.quote(nombreBlob)
+        val mimeJson = JSONObject.quote(mimeBlob)
 
         Toast.makeText(activity, R.string.descargando, Toast.LENGTH_SHORT).show()
 
         val js = """
             (function() {
                 if (!window.ASICNativo || !window.ASICNativo.iniciarDescargaStream) return;
-                fetch('$urlEsc')
+                fetch($urlJson)
                     .then(function(r) { return r.blob(); })
                     .then(function(blob) {
-                        var mimeFinal = blob.type || '$mimeEsc';
-                        var idStream = window.ASICNativo.iniciarDescargaStream('$nomEsc', mimeFinal);
+                        var mimeFinal = blob.type || $mimeJson;
+                        var idStream = window.ASICNativo.iniciarDescargaStream($nomJson, mimeFinal);
                         if (!idStream) return;
                         var tamanoBloque = $TAMANO_BLOQUE_BLOB_BYTES;
                         var offset = 0;
@@ -192,12 +197,17 @@ class GestorDescargasWeb(
                             };
                             reader.onerror = function() {
                                 window.ASICNativo.cancelarDescargaStream(idStream);
+                                window.ASICNativo.notificarFalloDescarga();
                             };
                             reader.readAsDataURL(trozo);
                         }
                         leerSiguiente();
                     })
-                    .catch(function() {});
+                    .catch(function() {
+                        if (window.ASICNativo && window.ASICNativo.notificarFalloDescarga) {
+                            window.ASICNativo.notificarFalloDescarga();
+                        }
+                    });
             })();
         """.trimIndent()
         activity.runOnUiThread { webView.evaluateJavascript(js, null) }
