@@ -72,9 +72,9 @@ jobs:
 
       - name: Lint crítico con Ruff
         run: |
-          ruff check django_app/hospital django_app/asic_core django_app/core_config/scripts empaquetar.py --select E9,F63,F7,F82
+          ruff check django_app/hospital django_app/asic_core django_app/core_config/scripts empaquetar.py --select E9,F63,F7,F82,E722
 
-      - name: Auditoría estática de seguridad con Bandit (severidad alta)
+      - name: Auditoría estática de seguridad con Bandit (severidad media y alta)
         run: |
           bandit -r django_app/hospital django_app/asic_core -ll -ii --exclude django_app/hospital/tests,django_app/hospital/migrations
 
