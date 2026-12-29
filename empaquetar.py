@@ -148,19 +148,24 @@ def preparar_mariadb_linux_podado(origen: Path) -> Path:
 
     print(f"[linux] Podando tarball de MariaDB ({origen.name}) para aligerar el paquete...")
     temporal = destino.with_suffix(".tmp")
-    with tempfile.TemporaryDirectory(prefix="asic_mariadb_poda_") as tmp:
-        raiz_tmp = Path(tmp)
-        with tarfile.open(origen, "r:gz") as tar_in:
-            tar_in.extractall(raiz_tmp, filter="tar")
-        carpetas = [p for p in raiz_tmp.iterdir() if p.is_dir()]
-        if len(carpetas) != 1:
-            fallar(f"Estructura inesperada dentro de {origen.name}.")
-        carpeta_bd = carpetas[0]
-        podar_mariadb_portable(carpeta_bd)
-        with tarfile.open(temporal, "w:gz", compresslevel=6) as tar_out:
-            tar_out.add(carpeta_bd, arcname=carpeta_bd.name)
+    # Se limpia el .tmp ante cualquier error o Ctrl+C para no dejar tarballs a medio escribir en caché.
+    try:
+        with tempfile.TemporaryDirectory(prefix="asic_mariadb_poda_") as tmp:
+            raiz_tmp = Path(tmp)
+            with tarfile.open(origen, "r:gz") as tar_in:
+                tar_in.extractall(raiz_tmp, filter="tar")
+            carpetas = [p for p in raiz_tmp.iterdir() if p.is_dir()]
+            if len(carpetas) != 1:
+                fallar(f"Estructura inesperada dentro de {origen.name}.")
+            carpeta_bd = carpetas[0]
+            podar_mariadb_portable(carpeta_bd)
+            with tarfile.open(temporal, "w:gz", compresslevel=6) as tar_out:
+                tar_out.add(carpeta_bd, arcname=carpeta_bd.name)
 
-    temporal.replace(destino)
+        temporal.replace(destino)
+    except BaseException:
+        temporal.unlink(missing_ok=True)
+        raise
     antes_mb = stat_origen.st_size / (1024 * 1024)
     despues_mb = destino.stat().st_size / (1024 * 1024)
     print(f"[linux] MariaDB podado: {antes_mb:.1f} MB -> {despues_mb:.1f} MB")

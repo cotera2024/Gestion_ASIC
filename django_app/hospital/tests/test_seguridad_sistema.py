@@ -601,6 +601,12 @@ class MotorRespaldosIntegridadYProgresoTests(Base):
         self.assertEqual(data["status"], "error")
         self.assertTrue(data["is_hybrid_request"])
 
+        # Si el token venció o es inválido pero el ADMIN sigue con sesión activa, debe responder 200
+        self.client.force_login(self.admin)
+        resp_admin_token_vencido = self.client.get("/get_progress/?token=token-vencido-o-invalido")
+        self.assertEqual(resp_admin_token_vencido.status_code, 200)
+        self.client.logout()
+
         with tempfile.TemporaryDirectory() as tmp:
             sql_path = os.path.join(tmp, "backup.sql")
             man_path = os.path.join(tmp, "manifest.json")
