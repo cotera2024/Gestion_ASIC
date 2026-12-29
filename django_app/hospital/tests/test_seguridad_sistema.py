@@ -1064,3 +1064,27 @@ class CorreoInstitucionalYSMTPTests(Base):
 
             self.assertNotEqual(salts[0], salts[1])
             self.assertEqual(len(bytes.fromhex(salts[0])), 16)
+
+    def test_detectar_modelos_ia_codigos_http_semanticos(self):
+        from unittest.mock import patch
+        import requests
+        from django.contrib.auth.models import Group, User
+        from django.urls import reverse
+
+        admin = User.objects.create_user(username="admin_modelos_http", password="ClaveSegura#2026")
+        grupo_admin, _ = Group.objects.get_or_create(name="ADMIN")
+        admin.groups.add(grupo_admin)
+        self.client.force_login(admin)
+
+        url = reverse("detectar_modelos_ia")
+
+        # Falta API key en proveedor remoto -> 400 Bad Request
+        resp_400 = self.client.post(url, {"endpoint": "https://api.openai.com/v1/chat/completions", "api_key": ""})
+        self.assertEqual(resp_400.status_code, 400)
+        self.assertFalse(resp_400.json()["ok"])
+
+        # Falla de red al consultar proveedor externo -> 502 Bad Gateway
+        with patch("hospital.views.ajustes.servicios_externos.requests.get", side_effect=requests.RequestException("sin red")):
+            resp_502 = self.client.post(url, {"endpoint": "https://api.openai.com/v1/chat/completions", "api_key": "sk-prueba"})
+        self.assertEqual(resp_502.status_code, 502)
+        self.assertFalse(resp_502.json()["ok"])
