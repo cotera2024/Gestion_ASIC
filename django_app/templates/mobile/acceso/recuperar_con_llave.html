@@ -46,7 +46,7 @@
 
             <div class="form-group mb-3 text-left">
                 <label class="small text-white-50 mb-1">Archivo de recuperación (.key)</label>
-                <div class="custom-file-upload-mob" onclick="document.getElementById('id_archivo_key_mob').click();">
+                <div class="custom-file-upload-mob" onclick="document.getElementById('id_archivo_key_mob').click();" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
                     <i class="fas fa-cloud-upload-alt text-warning fa-2x mb-2"></i>
                     <div class="small font-weight-bold text-white mb-1" id="fileLabelMob">Toque para seleccionar archivo <code>.key</code></div>
                     <small class="text-white-50" style="font-size: 0.72rem;">Es el archivo que descargó al registrarse</small>

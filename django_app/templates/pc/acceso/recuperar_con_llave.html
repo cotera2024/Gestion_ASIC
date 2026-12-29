@@ -48,7 +48,7 @@
 
             <div class="form-group mb-4 text-left">
                 <label class="small text-white-50 mb-1"><i class="fas fa-file-signature mr-1 text-warning"></i> Archivo de recuperación (.key)</label>
-                <div class="custom-file-upload" onclick="document.getElementById('id_archivo_key').click();">
+                <div class="custom-file-upload" onclick="document.getElementById('id_archivo_key').click();" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
                     <i class="fas fa-cloud-upload-alt text-warning fa-3x mb-2"></i>
                     <div class="small font-weight-bold text-white mb-1" id="fileLabel">Haga clic o arrastre aquí su archivo <code>.key</code></div>
                     <small class="text-white-50" style="font-size: 0.78rem;">Es el archivo que descargó al registrarse</small>

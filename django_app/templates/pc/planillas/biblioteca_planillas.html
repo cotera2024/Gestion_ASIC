@@ -30,12 +30,12 @@
     </div>
 
     <div class="files-header">
-        <div class="btn-general active" onclick="filtrarPorCarpeta('TODOS', this)" title="Ver todas las planillas">
+        <div class="btn-general active" onclick="filtrarPorCarpeta('TODOS', this)" title="Ver todas las planillas" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
             <i class="fas fa-layer-group"></i> General
         </div>
         <div class="folders-carousel" id="mainFolderCarousel">
             {% for carpeta in carpetas %}
-            <div class="btn-folder" data-id="{{ carpeta.id }}" onclick="filtrarPorCarpeta('{{ carpeta.id }}', this)" title="Carpeta: {{ carpeta.nombre }}">
+            <div class="btn-folder" data-id="{{ carpeta.id }}" onclick="filtrarPorCarpeta('{{ carpeta.id }}', this)" title="Carpeta: {{ carpeta.nombre }}" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
                 <i class="fas {{ carpeta.icono }}"></i> {{ carpeta.nombre }}
             </div>
             {% endfor %}
@@ -44,7 +44,7 @@
 
     <div class="scrolling-wrapper" id="carruselPlanillas">
         {% for planilla in planillas %}
-        <div class="planilla-card" id="card_planilla_{{ planilla.id }}" data-id="{{ planilla.id }}" data-folder="{{ planilla.carpeta_id|default:'0' }}" onclick="seleccionarPlanilla(this, '{{ planilla.id }}')" title="Seleccionar planilla: {{ planilla.nombre }}">
+        <div class="planilla-card" id="card_planilla_{{ planilla.id }}" data-id="{{ planilla.id }}" data-folder="{{ planilla.carpeta_id|default:'0' }}" onclick="seleccionarPlanilla(this, '{{ planilla.id }}')" title="Seleccionar planilla: {{ planilla.nombre }}" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
             <div class="d-flex align-items-center justify-content-between mb-2">
                 <i class="fas fa-file-alt text-primary" style="font-size: 1.2rem;"></i>
                 <span class="badge badge-light border" style="font-size: 0.7rem;">{{ planilla.fecha_creacion|date:"d/m" }}</span>
@@ -257,13 +257,13 @@
                 <h6 class="font-weight-bold text-muted ml-1 mt-3 small text-uppercase">Destinos & Carpetas</h6>
                 <div class="unified-destinations">
                     <div class="dest-fixed">
-                        <div class="drop-zone trash-zone" data-folder="papelera" onclick="verPapelera()">
+                        <div class="drop-zone trash-zone" data-folder="papelera" onclick="verPapelera()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
                             <i class="fas fa-trash-alt"></i> Papelera
                         </div>
-                        <div class="drop-zone general-zone" data-folder="0" onclick="verContenidoCarpeta('0', 'General')">
+                        <div class="drop-zone general-zone" data-folder="0" onclick="verContenidoCarpeta('0', 'General')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
                             <i class="fas fa-layer-group"></i> Sin Organizar
                         </div>
-                        <div class="btn-new-folder-modal" onclick="$('#modalNuevaCarpeta').modal('show')">
+                        <div class="btn-new-folder-modal" onclick="$('#modalNuevaCarpeta').modal('show')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
                             <i class="fas fa-plus mb-2"></i> Nueva<br>Carpeta
                         </div>
                     </div>
@@ -273,7 +273,7 @@
                             <span>SOLTAR PARA RESTAURAR</span>
                         </div>
                         {% for c in carpetas %}
-                        <div class="drop-zone draggable-folder" draggable="true" data-type="carpeta" data-id="{{ c.id }}" data-folder="{{ c.id }}" data-nombre="{{ c.nombre }}" data-icon="{{ c.icono }}" onclick="verContenidoCarpeta('{{ c.id }}', '{{ c.nombre }}')">
+                        <div class="drop-zone draggable-folder" draggable="true" data-type="carpeta" data-id="{{ c.id }}" data-folder="{{ c.id }}" data-nombre="{{ c.nombre }}" data-icon="{{ c.icono }}" onclick="verContenidoCarpeta('{{ c.id }}', '{{ c.nombre }}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
                             <i class="fas {{ c.icono }}"></i> {{ c.nombre }}
                         </div>
                         {% endfor %}

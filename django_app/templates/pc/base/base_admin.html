@@ -187,7 +187,7 @@
         {% block content %}{% endblock content %}
     </main>
     {% if user|has_group:"ADMIN" %}
-    <div id="notificacion-flotante" onclick="window.location.href='{% url 'notificaciones' %}';" style="cursor: pointer;" title="Ver notificaciones">
+    <div id="notificacion-flotante" onclick="window.location.href='{% url 'notificaciones' %}';" style="cursor: pointer;" title="Ver notificaciones" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
         <i class="fas fa-bell mr-3 text-danger"></i>
         <span>Tienes <strong id="conteo-flotante" style="color: #ff4d4d;">{{ cantidad_notificaciones|default:0 }}</strong> Notificaciones.</span>
     </div>

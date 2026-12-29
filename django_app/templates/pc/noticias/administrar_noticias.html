@@ -36,7 +36,7 @@
                                 <img src="{{ img.imagen.url }}" class="thumb-img" alt="" onclick="previewImage('{{ img.imagen.url }}')" loading="lazy">
                             {% endfor %}
                             {% if noticia.imagenes.all|length > 3 %}
-                                <div class="thumb-more" onclick="previewGallery(this, '{{ noticia.id }}')">
+                                <div class="thumb-more" onclick="previewGallery(this, '{{ noticia.id }}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
                                     +{{ noticia.imagenes.all|length|add:"-3" }}
                                 </div>
                             {% endif %}
