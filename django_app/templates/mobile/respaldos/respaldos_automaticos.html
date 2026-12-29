@@ -89,10 +89,10 @@
                 <a href="{% url 'descargar_respaldo_auto' b.filename %}" class="btn-mobile-action btn-secondary">
                     <i class="fas fa-download"></i> Bajar
                 </a>
-                <button type="button" class="btn-mobile-action btn-danger" onclick="restaurarRespaldoMobile('{{ b.filename }}')">
+                <button type="button" class="btn-mobile-action btn-danger" onclick="restaurarRespaldoMobile('{{ b.filename|escapejs }}')">
                     <i class="fas fa-undo"></i> Restaurar
                 </button>
-                <button type="button" class="btn-mobile-action btn-dark" onclick="eliminarRespaldoMobile('{{ b.filename }}', 'mcard-{{ forloop.counter }}')">
+                <button type="button" class="btn-mobile-action btn-dark" onclick="eliminarRespaldoMobile('{{ b.filename|escapejs }}', 'mcard-{{ forloop.counter }}')">
                     <i class="fas fa-trash"></i>
                 </button>
             </div>
