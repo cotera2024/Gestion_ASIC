@@ -11,6 +11,31 @@
 | `distribucion/` | `ASIC-Linux-1.0.zip`, `ASIC-Windows-1.0.zip`, `SHA256SUMS.txt` | Salida final |
 | `utilidades/` | Credenciales externas y material privado de apoyo | Fuera de Git y de los ZIP |
 
+## Preparar el entorno de empaquetado desde cero
+
+Si vas a generar los ZIP portables en una máquina nueva donde solo clonaste el repositorio (`ASIC/`), crea primero las carpetas hermanas al mismo nivel que `ASIC/`:
+
+```bash
+mkdir -p ASIC-Paquetes/qt-linux ASIC-Linux/runtime/python ASIC-Linux/runtime/caddy \
+         ASIC-Windows/runtime/python ASIC-Windows/runtime/caddy distribucion
+```
+
+Luego coloca los binarios base en cada carpeta (no van en Git):
+
+1. **MariaDB portable en `ASIC-Paquetes/`:**
+   - Linux: descarga `mariadb-12.3.3-linux-systemd-x86_64.tar.gz` desde mariadb.org y déjalo comprimido en `ASIC-Paquetes/`.
+   - Windows: descarga `mariadb-10.11.16-winx64.zip` desde mariadb.org y déjalo comprimido en `ASIC-Paquetes/`.
+2. **Librerías Qt para Linux en `ASIC-Paquetes/qt-linux/`:**
+   - Copia las librerías del sistema que necesita PyQt5 en equipos sin entorno Qt completo (al menos `libxkbcommon.so*` y `libxkbcommon-x11.so*`, compatibles con GLIBC 2.31 o menor). `empaquetar.py` las copia dentro de `PyQt5/Qt5/lib/`.
+3. **Python 3.12 portable en `runtime/python/`:**
+   - Linux: extrae una build portable de Python 3.12 (por ejemplo `python-build-standalone` para `x86_64-unknown-linux-gnu`) en `ASIC-Linux/runtime/python/` de modo que exista `ASIC-Linux/runtime/python/bin/python3`. Este binario también se usa para instalar las dependencias de Windows.
+   - Windows: extrae el paquete embebible/portable de Python 3.12 (`amd64`) en `ASIC-Windows/runtime/python/` de modo que existan `python.exe` y `pythonw.exe`.
+4. **Caddy portable en `runtime/caddy/`:**
+   - Linux: coloca el binario `caddy` (Linux `amd64`) en `ASIC-Linux/runtime/caddy/caddy` y dale permiso de ejecución (`chmod +x`).
+   - Windows: coloca `caddy.exe` (Windows `amd64`) en `ASIC-Windows/runtime/caddy/caddy.exe`.
+
+Si solo quieres correr el sistema en local con MariaDB y Caddy (sin empaquetar ZIPs), no necesitas esas carpetas hermanas: basta con colocar el archivo de MariaDB en `ASIC/DataBase/` y Caddy en `ASIC/runtime/caddy/`, y arrancar con `HOSPITAL_OFFLINE.sh` o `HOSPITAL_OFFLINE.bat`.
+
 ## Orden para sacar un release
 
 1. Editar y probar en `ASIC/`.
