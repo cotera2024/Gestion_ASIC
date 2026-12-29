@@ -25,6 +25,8 @@ class TestsClienteMovilYBaliza(TestCase):
         self.assertIn("Conéctate al Sistema ASIC", contenido)
         self.assertIn("Wi-Fi", contenido)
         self.assertIn("Windows", contenido)
+        self.assertIn(".deb", contenido)
+        self.assertNotIn("tab-android", contenido)
 
     def test_portal_descarga_app_mobile(self):
         url = reverse("descarga_app")
@@ -34,6 +36,8 @@ class TestsClienteMovilYBaliza(TestCase):
         contenido = response.content.decode("utf-8")
         self.assertIn("descarga-mobile-container", contenido)
         self.assertIn("Descargar App ASIC", contenido)
+        self.assertNotIn("Manual de Usuario", contenido)
+        self.assertNotIn("formato=exe", contenido)
 
     def test_descargar_apk_binario_404_cuando_no_existe(self):
         url = reverse("descargar_apk_binario")

@@ -46,11 +46,6 @@
                     <i class="fab fa-linux me-2"></i> Linux (Canaima / Mint / Ubuntu)
                 </button>
             </li>
-            <li class="nav-item" role="presentation">
-                <button class="nav-link" id="android-tab" data-bs-toggle="pill" data-bs-target="#tab-android" type="button" role="tab" aria-controls="tab-android" aria-selected="false">
-                    <i class="fab fa-android me-2"></i> Teléfonos y Tablets (Android)
-                </button>
-            </li>
         </ul>
 
         <div class="tab-content" id="descargaTabsContent">
@@ -212,77 +207,6 @@
                                         <p>Busca <strong>«Conectar con Sistema ASIC»</strong> en tus aplicaciones y conéctate.</p>
                                     </div>
                                 </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="tab-pane fade" id="tab-android" role="tabpanel" aria-labelledby="android-tab">
-                <div class="tarjeta-sistema">
-                    <div class="row align-items-center g-4">
-                        <div class="col-lg-7">
-                            <div class="d-flex align-items-center mb-2">
-                                <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1 rounded-pill me-2">
-                                    <i class="fab fa-android me-1"></i> Aplicación Móvil
-                                </span>
-                                <span class="text-muted small">Para teléfonos y tablets</span>
-                            </div>
-                            <h3 class="sistema-titulo">App ASIC Móvil para Android</h3>
-                            <p class="sistema-desc">
-                                Diseñada especialmente para médicos, enfermeros y personal del centro. Permite consultar historias, personal de guardia, solicitar constancias y usar el asistente clínico por voz.
-                            </p>
-
-                            <div class="d-grid gap-2 mb-3">
-                                {% if tiene_apk %}
-                                <a href="{% url 'descargar_apk' %}" class="btn btn-descarga-principal btn-android">
-                                    <div class="btn-icono"><i class="fab fa-android"></i></div>
-                                    <div class="btn-detalles text-start">
-                                        <span class="btn-titulo">Descargar APK para Android</span>
-                                        <span class="btn-sub">{{ tamano_mb }} · Compatible con Android 7.0 hasta Android 14+</span>
-                                    </div>
-                                    <div class="btn-flecha"><i class="fas fa-download"></i></div>
-                                </a>
-                                {% endif %}
-                            </div>
-
-                            <div class="caracteristicas-mini-grid">
-                                <div class="caract-chip">
-                                    <i class="fas fa-wifi text-primary"></i>
-                                    <span>Conexión Wi-Fi automática</span>
-                                </div>
-                                <div class="caract-chip">
-                                    <i class="fas fa-microphone text-success"></i>
-                                    <span>Asistente clínico por voz</span>
-                                </div>
-                                <div class="caract-chip">
-                                    <i class="fas fa-lock text-info"></i>
-                                    <span>Comunicaciones cifradas</span>
-                                </div>
-                                <div class="caract-chip">
-                                    <i class="fas fa-id-card text-warning"></i>
-                                    <span>Libreta de contactos rápida</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="col-lg-5 text-center">
-                            <div class="qr-tarjeta-destacada">
-                                <div class="qr-encabezado mb-2">
-                                    <i class="fas fa-qrcode text-primary me-1"></i>
-                                    <strong>Escanear con tu Teléfono</strong>
-                                </div>
-                                <p class="text-muted small mb-2">Apunta la cámara de tu celular a este código para abrir y descargar la app de inmediato:</p>
-
-                                {% if qr_descarga_b64 %}
-                                <div class="qr-marco-blanco shadow-sm">
-                                    <img src="data:image/png;base64,{{ qr_descarga_b64 }}" alt="Código QR para Descarga ASIC Móvil" class="qr-imagen-hd">
-                                </div>
-                                {% endif %}
-
-                                <span class="d-block text-muted small mt-2">
-                                    <i class="fas fa-info-circle me-1 text-primary"></i> Requiere estar conectado al Wi-Fi del centro
-                                </span>
                             </div>
                         </div>
                     </div>
