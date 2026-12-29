@@ -1088,3 +1088,27 @@ class CorreoInstitucionalYSMTPTests(Base):
             resp_502 = self.client.post(url, {"endpoint": "https://api.openai.com/v1/chat/completions", "api_key": "sk-prueba"})
         self.assertEqual(resp_502.status_code, 502)
         self.assertFalse(resp_502.json()["ok"])
+
+    def test_tarjeta_noticia_escapa_json_embebido_sin_safe(self):
+        from django.template.loader import render_to_string
+        from types import SimpleNamespace
+
+        noticia_falsa = SimpleNamespace(
+            id=777,
+            titulo="Aviso",
+            contenido="Cuerpo",
+            fecha_publicacion=None,
+            planilla_asociada=SimpleNamespace(nombre="Encuesta"),
+            json_campos='[{"label":"</script><script>alert(1)</script>"}]',
+            archivos=SimpleNamespace(count=0),
+            reacciones_resumen=[],
+            comentarios_count=0,
+            total_reacciones=0,
+            user_reaction=None,
+            imagenes=SimpleNamespace(all=lambda: []),
+        )
+        for plantilla in ("pc/noticias/tarjeta_noticia.html", "mobile/noticias/tarjeta_noticia.html"):
+            html = render_to_string(plantilla, {"noticias": [noticia_falsa]})
+            self.assertIn('id="form-data-777"', html)
+            self.assertNotIn("</script><script>alert(1)", html)
+            self.assertIn("\\u003C/script\\u003E", html)
