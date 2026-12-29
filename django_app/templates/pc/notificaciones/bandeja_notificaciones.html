@@ -83,7 +83,7 @@
                       {% endif %}
                     </div>
                   </div>
-                  <button class="btn-ghost" onclick="copiar('{{ t.cedula }}')" title="Copiar C.I."><i class="fas fa-copy"></i></button>
+                  <button class="btn-ghost" onclick="copiar('{{ t.cedula|escapejs }}')" title="Copiar C.I."><i class="fas fa-copy"></i></button>
                 </li>
                 {% endfor %}
               </ul>
