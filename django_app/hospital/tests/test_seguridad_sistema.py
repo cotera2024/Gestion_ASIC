@@ -1183,3 +1183,28 @@ class CorreoInstitucionalYSMTPTests(Base):
             )
             self.assertIn("verContenidoCarpeta('42', this.dataset.nombre)", html)
             self.assertNotIn("verContenidoCarpeta('42', 'Docs", html)
+
+    def test_plantillas_no_interpolan_texto_sin_escapejs_en_eventos_js(self):
+        import re
+        from pathlib import Path
+        from django.conf import settings
+
+        patron_evento = re.compile(
+            r'\bon(?:click|change|submit|keydown|keyup|input|focus|blur|mouseover|dblclick)\s*=\s*(?:"[^"]*\{\{[^"]*"|\'[^\']*\{\{[^\']*\')',
+            re.IGNORECASE,
+        )
+        patron_var = re.compile(r'\{\{\s*([^}]+?)\s*\}\}')
+        sufijos_seguros = (".id", ".pk", ".auto_id")
+        exactos_seguros = {"forloop.counter", "forloop.counter0"}
+
+        raiz_plantillas = Path(settings.BASE_DIR) / "templates"
+        hallazgos = []
+        for archivo in sorted(raiz_plantillas.rglob("*.html")):
+            for num, linea in enumerate(archivo.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+                for match in patron_evento.finditer(linea):
+                    for var in (v.strip() for v in patron_var.findall(match.group(0))):
+                        if "|escapejs" in var or var in exactos_seguros or var.endswith(sufijos_seguros):
+                            continue
+                        hallazgos.append(f"{archivo.relative_to(raiz_plantillas)}:{num} -> {var}")
+
+        self.assertEqual(hallazgos, [])
