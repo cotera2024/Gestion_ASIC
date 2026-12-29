@@ -1118,3 +1118,21 @@ class CorreoInstitucionalYSMTPTests(Base):
             self.assertIn('id="form-data-777"', html)
             self.assertNotIn("</script><script>alert(1)", html)
             self.assertIn("\\u003C/script\\u003E", html)
+
+    def test_endpoint_health_verifica_bd_y_cache_sin_fugas(self):
+        from unittest.mock import patch
+        from django.db import DatabaseError
+        from django.urls import reverse
+
+        url = reverse("estado_salud")
+        resp_ok = self.client.get(url)
+        self.assertEqual(resp_ok.status_code, 200)
+        self.assertEqual(resp_ok.json(), {"estado": "ok", "bd": "ok", "cache": "ok"})
+
+        with patch("hospital.views.publico.salud.connection.cursor", side_effect=DatabaseError("detalle-interno-bd")):
+            with self.assertLogs("hospital.views.publico.salud", level="ERROR"):
+                resp_err = self.client.get(url)
+        self.assertEqual(resp_err.status_code, 503)
+        self.assertEqual(resp_err.json()["estado"], "degradado")
+        self.assertEqual(resp_err.json()["bd"], "error")
+        self.assertNotIn("detalle-interno-bd", resp_err.content.decode("utf-8"))

@@ -1,7 +1,7 @@
 from django.urls import path
 
 from hospital.views.constancias import publico
-from hospital.views.publico import contacto, portada
+from hospital.views.publico import contacto, portada, salud
 
 urlpatterns = [
     path("", portada.home_view, name="home"),
@@ -23,4 +23,5 @@ urlpatterns = [
     path('publico/aceptacion/', publico.planilla_trabajador_aceptacion, name='publico_aceptacion'),
     path('publico/constancia-trabajo/', publico.planilla_trabajador_trabajo, name='publico_trabajo'),
     path('publico/ubicacion/', publico.planilla_ubicacion_publico, name='publico_ubicacion'),
+    path('health/', salud.estado_salud, name='estado_salud'),
 ]
