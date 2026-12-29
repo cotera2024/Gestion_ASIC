@@ -35,6 +35,27 @@ class CriptografiaTests(TestCase):
         self.assertEqual(decrypt_value(None), "")
         self.assertEqual(decrypt_value(""), "")
 
+    def test_descifrado_token_invalido_registra_advertencia(self):
+        with self.assertLogs("hospital.nucleo.cifrado", level="WARNING") as logs:
+            resultado = decrypt_value("token-corrupto-no-fernet")
+        self.assertEqual(resultado, "")
+        self.assertTrue(any("No se pudo descifrar" in m for m in logs.output))
+
+    def test_cifrado_y_hash_fallan_rapido_sin_claves(self):
+        import os
+        from unittest.mock import patch
+        from django.core.exceptions import ImproperlyConfigured
+        from django.test import override_settings
+
+        entorno_sin_claves = {k: v for k, v in os.environ.items() if k not in ("CRYPTO_KEY", "SECRET_KEY")}
+        with override_settings(CRYPTO_KEY=None, SECRET_KEY=""):
+            with patch.dict(os.environ, entorno_sin_claves, clear=True):
+                with self.assertLogs("hospital.nucleo.cifrado", level="ERROR"):
+                    with self.assertRaises(RuntimeError):
+                        encrypt_value("dato-sensible")
+                with self.assertRaises((RuntimeError, ImproperlyConfigured)):
+                    calcular_hash_busqueda("24111222")
+
 
 class ValidacionesVenezolanasTests(TestCase):
 

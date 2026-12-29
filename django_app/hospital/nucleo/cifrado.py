@@ -1,12 +1,16 @@
 import base64
+import binascii
 import hashlib
 import hmac
+import logging
 import os
 
-from cryptography.fernet import Fernet
+from cryptography.fernet import Fernet, InvalidToken
 from django.conf import settings
 
 from hospital.nucleo.bitacora_archivo import registrar_log
+
+logger = logging.getLogger(__name__)
 
 
 def _normalizar_fernet_key(key_raw) -> bytes:
@@ -16,7 +20,7 @@ def _normalizar_fernet_key(key_raw) -> bytes:
         decoded = base64.urlsafe_b64decode(key_raw)
         if len(decoded) == 32:
             return key_raw
-    except Exception:
+    except (binascii.Error, ValueError, TypeError):
         pass
     key_32 = hashlib.sha256(key_raw).digest()
     return base64.urlsafe_b64encode(key_32)
@@ -31,21 +35,25 @@ def get_fernet():
 
 
 def encrypt_value(plain_text: str) -> str:
-    if not plain_text: return ""
+    if not plain_text:
+        return ""
     try:
         f = get_fernet()
-        token = f.encrypt(plain_text.encode())
-        return token.decode()
+        token = f.encrypt(plain_text.encode("utf-8"))
+        return token.decode("utf-8")
     except Exception:
-        return ""
+        logger.exception("Error al cifrar un valor con CRYPTO_KEY.")
+        raise
 
 
 def decrypt_value(token_str: str) -> str:
-    if not token_str: return ""
+    if not token_str:
+        return ""
     try:
         f = get_fernet()
-        return f.decrypt(token_str.encode()).decode()
-    except Exception:
+        return f.decrypt(token_str.encode("utf-8")).decode("utf-8")
+    except (InvalidToken, ValueError, TypeError):
+        logger.warning("No se pudo descifrar un valor almacenado (token inválido o CRYPTO_KEY distinta).")
         return ""
 
 
@@ -56,7 +64,10 @@ def calcular_hash_busqueda(valor: str) -> str:
     val_limpio = str(valor).strip()
     if not val_limpio or val_limpio in ["-", "None"]:
         return ""
-    key = getattr(settings, "SECRET_KEY", None) or os.environ.get("SECRET_KEY", "asic_fallback_security_pepper_key")
+    key = getattr(settings, "SECRET_KEY", None) or os.environ.get("SECRET_KEY")
+    if not key:
+        registrar_log("ERROR CRÍTICO: Falta SECRET_KEY en variables de entorno.")
+        raise RuntimeError("Falta la variable SECRET_KEY en entorno o settings.")
     return hmac.new(key.encode("utf-8"), val_limpio.encode("utf-8"), hashlib.sha256).hexdigest()
 
 
