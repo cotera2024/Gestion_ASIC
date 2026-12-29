@@ -23,7 +23,7 @@
                 {% endfor %}
              ]'>
 
-            <img src="{{ noticia.imagenes.all.0.imagen.url }}" class="post-image" loading="lazy">
+            <img src="{{ noticia.imagenes.all.0.imagen.url }}" class="post-image" loading="lazy" alt="Imagen adjunta de la noticia">
 
             {% if noticia.imagenes.count > 1 %}
                 <div class="image-overlay-center">

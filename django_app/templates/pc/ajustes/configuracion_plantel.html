@@ -127,7 +127,7 @@
                                 <label for="{{ form.logo_izq.id_for_label }}" class="btn btn-sm btn-outline-secondary mb-0">Seleccionar</label>
                                 <button type="button" class="btn btn-sm btn-outline-danger btn-limpiar-logo {% if not form.instance.logo_izq %}d-none{% endif %}" data-field="logo_izq" data-preview="preview_logo_izq" title="Quitar logo">Quitar</button>
                             </div>
-                            <img id="preview_logo_izq" src="{% if form.instance.logo_izq %}{{ form.instance.logo_izq.url }}{% endif %}" class="preview-img {% if form.instance.logo_izq %}preview-active{% endif %}">
+                            <img id="preview_logo_izq" src="{% if form.instance.logo_izq %}{{ form.instance.logo_izq.url }}{% endif %}" class="preview-img {% if form.instance.logo_izq %}preview-active{% endif %}" alt="Logo institucional izquierdo">
                         </div>
                         <small id="name_logo_izq" class="text-muted d-block mt-1" style="font-size: 0.75rem;"></small>
                         {% if form.logo_izq.errors %}<small class="text-danger font-weight-bold d-block mt-1">{{ form.logo_izq.errors.0 }}</small>{% endif %}
@@ -141,7 +141,7 @@
                                 <label for="{{ form.logo_centro.id_for_label }}" class="btn btn-sm btn-outline-secondary mb-0">Seleccionar</label>
                                 <button type="button" class="btn btn-sm btn-outline-danger btn-limpiar-logo {% if not form.instance.logo_centro %}d-none{% endif %}" data-field="logo_centro" data-preview="preview_logo_centro" title="Quitar logo">Quitar</button>
                             </div>
-                            <img id="preview_logo_centro" src="{% if form.instance.logo_centro %}{{ form.instance.logo_centro.url }}{% endif %}" class="preview-img {% if form.instance.logo_centro %}preview-active{% endif %}">
+                            <img id="preview_logo_centro" src="{% if form.instance.logo_centro %}{{ form.instance.logo_centro.url }}{% endif %}" class="preview-img {% if form.instance.logo_centro %}preview-active{% endif %}" alt="Logo institucional central">
                         </div>
                         <small id="name_logo_centro" class="text-muted d-block mt-1" style="font-size: 0.75rem;"></small>
                         {% if form.logo_centro.errors %}<small class="text-danger font-weight-bold d-block mt-1">{{ form.logo_centro.errors.0 }}</small>{% endif %}
@@ -155,7 +155,7 @@
                                 <label for="{{ form.logo_der.id_for_label }}" class="btn btn-sm btn-outline-secondary mb-0">Seleccionar</label>
                                 <button type="button" class="btn btn-sm btn-outline-danger btn-limpiar-logo {% if not form.instance.logo_der %}d-none{% endif %}" data-field="logo_der" data-preview="preview_logo_der" title="Quitar logo">Quitar</button>
                             </div>
-                            <img id="preview_logo_der" src="{% if form.instance.logo_der %}{{ form.instance.logo_der.url }}{% endif %}" class="preview-img {% if form.instance.logo_der %}preview-active{% endif %}">
+                            <img id="preview_logo_der" src="{% if form.instance.logo_der %}{{ form.instance.logo_der.url }}{% endif %}" class="preview-img {% if form.instance.logo_der %}preview-active{% endif %}" alt="Logo institucional derecho">
                         </div>
                         <small id="name_logo_der" class="text-muted d-block mt-1" style="font-size: 0.75rem;"></small>
                         {% if form.logo_der.errors %}<small class="text-danger font-weight-bold d-block mt-1">{{ form.logo_der.errors.0 }}</small>{% endif %}
