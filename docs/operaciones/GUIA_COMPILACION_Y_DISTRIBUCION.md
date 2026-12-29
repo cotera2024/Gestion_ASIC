@@ -83,6 +83,8 @@ Publicar nueva versión:
 3. Actualizar `version_code`, `version_name` y `notas` en `ASIC/django_app/static/descargas/apk_version.json`.
 4. Verificar firma y hash:
 
+> Política de binarios en Git: los lanzadores y conectores (`lanzadores/` y `static/descargas/`) pesan menos de 1 MB en conjunto y se conservan en el repositorio para que `empaquetar.py` y el portal QR funcionen offline sin depender de descargas previas desde Releases. En cambio, `SistemaASIC.apk` (~4.8 MB) solo debe commitearse al cerrar una versión real (`v1.0`, `v1.1`, `v1.2`), evitando subir APKs en cada corrección menor para no engordar el historial de Git.
+
 ```bash
 "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --print-certs ASIC/django_app/static/descargas/SistemaASIC.apk
 sha256sum ASIC/cliente_movil/app/build/outputs/apk/release/app-release.apk ASIC/django_app/static/descargas/SistemaASIC.apk
