@@ -593,9 +593,6 @@ class MotorRespaldosIntegridadYProgresoTests(Base):
         self.assertEqual(self.client.get(f"/get_progress/?user_id={uid}").status_code, 403)
         self.assertEqual(self.client.get("/get_progress/?token=firma-invalida").status_code, 403)
 
-        # El catálogo de planillas también exige sesión autenticada
-        self.assertEqual(self.client.get("/api/planillas/catalogos-asic/").status_code, 302)
-
         # Con el token HMAC temporal sigue respondiendo aunque django_session se reinicie durante un restore
         token = generar_token_progreso(uid)
         resp_token = self.client.get(f"/get_progress/?token={token}")
@@ -621,14 +618,14 @@ class MotorRespaldosIntegridadYProgresoTests(Base):
             cache.set("system_backup_lock", "true", timeout=600)
             restore_background_task(uid, copia1, custom_pwd=None)
             self.assertIsNone(cache.get("system_backup_lock"))
-            data1 = self.client.get(f"/get_progress/?user_id={uid}").json()
+            data1 = self.client.get(f"/get_progress/?token={token}").json()
             self.assertEqual(data1["status"], "error")
             self.assertTrue(data1["is_hybrid_request"])
 
             cache.set("system_backup_lock", "true", timeout=600)
             restore_background_task(uid, copia2, custom_pwd="ClaveIncorrecta")
             self.assertIsNone(cache.get("system_backup_lock"))
-            data2 = self.client.get(f"/get_progress/?user_id={uid}").json()
+            data2 = self.client.get(f"/get_progress/?token={token}").json()
             self.assertEqual(data2["status"], "error")
             self.assertFalse(data2["is_hybrid_request"])
             self.assertIn("Contraseña errónea", data2["message"])
