@@ -726,7 +726,7 @@ class CacheListadoTests(Base):
 
 class MantenimientoAlArrancarTests(Base):
     def test_no_se_repite_el_mismo_dia(self):
-        from hospital.tareas import mantenimiento, programador
+        from hospital.tareas import mantenimiento
         with mock.patch.object(mantenimiento, "tarea_mantenimiento_diario") as tarea:
             cache.delete(mantenimiento.CLAVE_ULTIMO_MANTENIMIENTO)
             mantenimiento.tarea_mantenimiento_pendiente()

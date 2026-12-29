@@ -239,7 +239,8 @@ class RespaldoPendienteTests(Base):
 
     def correr(self, respetar_hora=True, ahora=None, **config):
         base = {"enabled": True, "frecuencia": "diario", "hora_ejecucion": "02:00", "ultimo_respaldo": "2026-11-04 02:00:00"}
-        crear = Trabajador.objects.exists() or crear_trabajador()
+        if not Trabajador.objects.exists():
+            crear_trabajador()
         with mock.patch.object(automaticos, "obtener_config_backup_auto", return_value={**base, **config}), \
                 mock.patch.object(automaticos, "crear_notificacion_backup"), \
                 mock.patch.object(automaticos, "ejecutar_respaldo_automatico", return_value=(True, "")) as respaldo:

@@ -19,7 +19,6 @@ def _ejecutar_accion_confirmada(request, staged_action):
     tipo_accion = staged_action.get("tipo_accion")
     user = request.user
     ip = request.META.get('REMOTE_ADDR', '127.0.0.1')
-    ua = (request.META.get('HTTP_USER_AGENT') or '')[:250]
 
     if tipo_accion == "crear_trabajador":
         respuesta = _crear_trabajador(ip, request, staged_action, user)
