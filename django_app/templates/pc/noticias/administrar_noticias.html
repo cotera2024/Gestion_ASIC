@@ -33,7 +33,7 @@
                     {% if noticia.imagenes.all %}
                         <div class="thumb-grid">
                             {% for img in noticia.imagenes.all|slice:":3" %}
-                                <img src="{{ img.imagen.url }}" class="thumb-img" alt="" onclick="previewImage('{{ img.imagen.url }}')" loading="lazy">
+                                <img src="{{ img.imagen.url }}" class="thumb-img" alt="" onclick="previewImage('{{ img.imagen.url|escapejs }}')" loading="lazy">
                             {% endfor %}
                             {% if noticia.imagenes.all|length > 3 %}
                                 <div class="thumb-more" onclick="previewGallery(this, '{{ noticia.id }}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
@@ -43,7 +43,7 @@
                         </div>
                     {% elif noticia.imagen %}
                         <div class="thumb-grid">
-                            <img src="{{ noticia.imagen.url }}" class="thumb-img" alt="" onclick="previewImage('{{ noticia.imagen.url }}')" loading="lazy">
+                            <img src="{{ noticia.imagen.url }}" class="thumb-img" alt="" onclick="previewImage('{{ noticia.imagen.url|escapejs }}')" loading="lazy">
                         </div>
                     {% else %}
                         <span class="text-muted">—</span>

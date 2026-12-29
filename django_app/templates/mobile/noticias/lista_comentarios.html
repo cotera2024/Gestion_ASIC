@@ -24,14 +24,14 @@
                 {% if comentario.archivo %}
                     <div class="mt-2">
                         {% if comentario.es_imagen %}
-                            <div class="attachment-preview" onclick="verArchivo('{{ comentario.archivo.url }}', 'img')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
+                            <div class="attachment-preview" onclick="verArchivo('{{ comentario.archivo.url|escapejs }}', 'img')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
                                 <img loading="lazy" decoding="async" src="{{ comentario.archivo.url }}" alt="Adjunto">
                                 <div class="attachment-overlay">
                                     <i class="fas fa-search-plus text-white fa-lg"></i>
                                 </div>
                             </div>
                         {% else %}
-                            <div class="doc-badge mt-2" onclick="verArchivo('{{ comentario.archivo.url }}', 'doc')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
+                            <div class="doc-badge mt-2" onclick="verArchivo('{{ comentario.archivo.url|escapejs }}', 'doc')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
                                 <i class="fas fa-file-pdf fa-lg"></i> Ver Documento
                             </div>
                         {% endif %}
@@ -87,9 +87,9 @@
                                             {% if respuesta.es_imagen %}
                                                 <img loading="lazy" decoding="async" src="{{ respuesta.archivo.url }}"
                                                      style="height: 80px; border-radius: 8px; cursor: pointer; border: 1px solid #eee; max-width: 100%; object-fit: contain;"
-                                                     onclick="verArchivo('{{ respuesta.archivo.url }}', 'img')" alt="Imagen adjunta de la noticia">
+                                                     onclick="verArchivo('{{ respuesta.archivo.url|escapejs }}', 'img')" alt="Imagen adjunta de la noticia">
                                             {% else %}
-                                                <button class="btn btn-xs btn-link p-0" onclick="verArchivo('{{ respuesta.archivo.url }}', 'doc')">
+                                                <button class="btn btn-xs btn-link p-0" onclick="verArchivo('{{ respuesta.archivo.url|escapejs }}', 'doc')">
                                                     <i class="fas fa-paperclip"></i> Archivo adjunto
                                                 </button>
                                             {% endif %}
