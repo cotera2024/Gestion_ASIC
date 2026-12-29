@@ -128,10 +128,11 @@ def regenerar_contenido(clave):
 
 
 def preparar_mariadb_linux_podado(origen: Path) -> Path:
-    # El tarball oficial de MariaDB para Linux incluye pruebas (mariadb-test),
-    # cabeceras, librerías estáticas .a y motores opcionales (RocksDB, Mroonga, Spider)
-    # que ASIC nunca usa y que setup_first_run.py ya eliminaba al descomprimir.
-    # Podarlo aquí aligera el ZIP de Linux sin tocar nada que necesite la BD para operar.
+    # El tarball oficial de MariaDB para Linux inflaba el paquete en cientos de MB con
+    # extras que ASIC nunca usa (suites mariadb-test/mysql-test, cabeceras include/,
+    # librerías estáticas .a y motores opcionales como RocksDB, Mroonga o Spider).
+    # Quitar esos sobrantes con podar_mariadb_portable() aligera el ZIP sin romper la BD:
+    # se conservan intactos mariadbd, mariadb-dump, mariadb-install-db, las .so e InnoDB.
     cache_dir = PAQUETES / ".podado"
     cache_dir.mkdir(exist_ok=True)
     stat_origen = origen.stat()
