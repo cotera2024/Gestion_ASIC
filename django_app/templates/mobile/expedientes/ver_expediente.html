@@ -326,7 +326,7 @@
                   <span class="badge {{ img.badge_class }} position-absolute shadow-sm" style="top: 4px; left: 4px; font-size: 0.65rem; z-index: 2;">
                     {% if img.es_oficial %}Oficial{% else %}Extra{% endif %}
                   </span>
-                  <img src="{{ img.url }}" class="img-fluid rounded mb-1" style="max-height: 120px; object-fit: cover;" loading="lazy">
+                  <img src="{{ img.url }}" class="img-fluid rounded mb-1" style="max-height: 120px; object-fit: cover;" loading="lazy" alt="Imagen de soporte del expediente">
                   <div class="small font-weight-bold text-truncate" id="labelImgMob_{{ img.id }}">{{ img.label }}</div>
                   <div class="d-flex align-items-center justify-content-center mt-1" style="gap: 4px;">
                     {% if img.puede_renombrar %}

@@ -73,7 +73,7 @@
     <tr>
       <td>
         {% if config and config.logo_izq %}
-          <img src="{{ config.logo_izq.path }}" class="logo-img" style="margin-right: auto;" />
+          <img src="{{ config.logo_izq.path }}" class="logo-img" style="margin-right: auto;" alt="Logo institucional izquierdo" />
         {% else %}
           <div class="logo-placeholder" style="width:110px; height:110px; display:flex; align-items:center; justify-content:center; background:#f0f0f0; border:2px dashed #ccc; border-radius:8px; margin:0 auto;"><i class="fas fa-image fa-3x text-muted"></i><span class="sr-only">Logo no disponible</span></div>
         {% endif %}
@@ -81,7 +81,7 @@
 
       <td>
         {% if config and config.logo_centro %}
-          <img src="{{ config.logo_centro.path }}" class="logo-img" />
+          <img src="{{ config.logo_centro.path }}" class="logo-img" alt="Logo institucional central" />
         {% else %}
           <div class="logo-placeholder" style="width:110px; height:110px; display:flex; align-items:center; justify-content:center; background:#f0f0f0; border:2px dashed #ccc; border-radius:8px; margin:0 auto;"><i class="fas fa-image fa-3x text-muted"></i><span class="sr-only">Logo no disponible</span></div>
         {% endif %}
@@ -89,7 +89,7 @@
 
       <td>
         {% if config and config.logo_der %}
-          <img src="{{ config.logo_der.path }}" class="logo-img" style="margin-left: auto;" />
+          <img src="{{ config.logo_der.path }}" class="logo-img" style="margin-left: auto;" alt="Logo institucional derecho" />
         {% else %}
           <div class="logo-placeholder" style="width:110px; height:110px; display:flex; align-items:center; justify-content:center; background:#f0f0f0; border:2px dashed #ccc; border-radius:8px; margin:0 auto;"><i class="fas fa-image fa-3x text-muted"></i><span class="sr-only">Logo no disponible</span></div>
         {% endif %}
