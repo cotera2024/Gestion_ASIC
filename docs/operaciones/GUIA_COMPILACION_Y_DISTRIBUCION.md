@@ -118,6 +118,8 @@ git status -s && git add -A && git commit -m "Mensaje del cambio"
 
 `empaquetar.py` limpia `ASIC-Linux/` y `ASIC-Windows/` respetando `runtime/`, extrae `git archive HEAD` dejando fuera archivos de desarrollo (`tests/`, `cliente_movil/`, `lanzadores/`, `empaquetar.py`, `requirements*.txt`, `media/imagenes_noticias/`), enlaza MariaDB desde `ASIC-Paquetes/`, reinstala librerías, valida GLIBC en Linux y subsistema GUI en Windows, y arma los ZIP + `distribucion/SHA256SUMS.txt`.
 
+En Linux, `empaquetar.py` poda automáticamente el tarball de MariaDB reutilizando `podar_mariadb_portable()` (`setup_first_run.py`) y guarda una copia en caché en `ASIC-Paquetes/.podado/`. Solo se quitan pruebas (`mariadb-test`, `mysql-test`, `sql-bench`), cabeceras `include/`, manuales, librerías estáticas `.a` y motores opcionales que el sistema no usa (RocksDB, Mroonga, Spider, DuckDB, etc.); no se toca nada de lo que necesita InnoDB, `mariadbd`, `mariadb-dump` ni `mariadb-install-db`, así que la base de datos funciona igual con un paquete mucho más liviano.
+
 ```bash
 cd ASIC
 python3 -u empaquetar.py todos --version 1.0          # completo (requiere internet)

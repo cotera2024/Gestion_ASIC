@@ -9,6 +9,7 @@ import stat
 import subprocess
 import sys
 import tarfile
+import tempfile
 import zipfile
 from pathlib import Path
 
@@ -120,7 +121,50 @@ def regenerar_contenido(clave):
 
     colocar_acceso(clave, copia)
     (copia / "DataBase").mkdir(exist_ok=True)
-    os.link(PAQUETES / COPIAS[clave]["mariadb"], copia / "DataBase" / COPIAS[clave]["mariadb"])
+    archivo_mariadb = PAQUETES / COPIAS[clave]["mariadb"]
+    if clave == "linux":
+        archivo_mariadb = preparar_mariadb_linux_podado(archivo_mariadb)
+    os.link(archivo_mariadb, copia / "DataBase" / COPIAS[clave]["mariadb"])
+
+
+def preparar_mariadb_linux_podado(origen: Path) -> Path:
+    # El tarball oficial de MariaDB para Linux inflaba el paquete en cientos de MB con
+    # extras que ASIC nunca usa (suites mariadb-test/mysql-test, cabeceras include/,
+    # librerías estáticas .a y motores opcionales como RocksDB, Mroonga o Spider).
+    # Quitar esos sobrantes con podar_mariadb_portable() aligera el ZIP sin romper la BD:
+    # se conservan intactos mariadbd, mariadb-dump, mariadb-install-db, las .so e InnoDB.
+    cache_dir = PAQUETES / ".podado"
+    cache_dir.mkdir(exist_ok=True)
+    stat_origen = origen.stat()
+    marca = f"{stat_origen.st_size}_{int(stat_origen.st_mtime)}"
+    destino = cache_dir / f"{origen.stem}_{marca}.tar.gz"
+    if destino.is_file():
+        return destino
+
+    scripts_dir = str(REPO / "django_app" / "core_config" / "scripts")
+    if scripts_dir not in sys.path:
+        sys.path.insert(0, scripts_dir)
+    from setup_first_run import podar_mariadb_portable
+
+    print(f"[linux] Podando tarball de MariaDB ({origen.name}) para aligerar el paquete...")
+    temporal = destino.with_suffix(".tmp")
+    with tempfile.TemporaryDirectory(prefix="asic_mariadb_poda_") as tmp:
+        raiz_tmp = Path(tmp)
+        with tarfile.open(origen, "r:gz") as tar_in:
+            tar_in.extractall(raiz_tmp, filter="tar")
+        carpetas = [p for p in raiz_tmp.iterdir() if p.is_dir()]
+        if len(carpetas) != 1:
+            fallar(f"Estructura inesperada dentro de {origen.name}.")
+        carpeta_bd = carpetas[0]
+        podar_mariadb_portable(carpeta_bd)
+        with tarfile.open(temporal, "w:gz", compresslevel=6) as tar_out:
+            tar_out.add(carpeta_bd, arcname=carpeta_bd.name)
+
+    temporal.replace(destino)
+    antes_mb = stat_origen.st_size / (1024 * 1024)
+    despues_mb = destino.stat().st_size / (1024 * 1024)
+    print(f"[linux] MariaDB podado: {antes_mb:.1f} MB -> {despues_mb:.1f} MB")
+    return destino
 
 
 def colocar_acceso(clave, copia):
