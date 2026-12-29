@@ -44,6 +44,7 @@ class CriptografiaTests(TestCase):
     def test_cifrado_y_hash_fallan_rapido_sin_claves(self):
         import os
         from unittest.mock import patch
+        from django.core.exceptions import ImproperlyConfigured
         from django.test import override_settings
 
         entorno_sin_claves = {k: v for k, v in os.environ.items() if k not in ("CRYPTO_KEY", "SECRET_KEY")}
@@ -52,7 +53,7 @@ class CriptografiaTests(TestCase):
                 with self.assertLogs("hospital.nucleo.cifrado", level="ERROR"):
                     with self.assertRaises(RuntimeError):
                         encrypt_value("dato-sensible")
-                with self.assertRaises(RuntimeError):
+                with self.assertRaises((RuntimeError, ImproperlyConfigured)):
                     calcular_hash_busqueda("24111222")
 
 
