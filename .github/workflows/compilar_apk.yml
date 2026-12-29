@@ -20,6 +20,8 @@ jobs:
   build-apk:
     name: Compilar APK Autónomo
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Descargar Código Fuente
@@ -32,7 +34,7 @@ jobs:
           java-version: '17'
 
       - name: Configurar Gradle
-        uses: gradle/actions/setup-gradle@v3
+        uses: gradle/actions/setup-gradle@v4
 
       - name: Generar Wrapper y Compilar APK
         working-directory: cliente_movil
@@ -74,7 +76,7 @@ jobs:
 
       - name: Adjuntar APK al Release (si es un tag)
         if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v2
         with:
           files: binarios_distribucion/SistemaASIC.apk
         env:
