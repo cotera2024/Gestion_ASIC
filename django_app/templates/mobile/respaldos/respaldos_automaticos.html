@@ -131,6 +131,7 @@
     });
     const CSRF_TOKEN = '{{ csrf_token }}';
     const USER_ID = {{ user_id|default:request.user.id }};
+    const PROGRESS_TOKEN = '{{ progress_token|escapejs }}';
 </script>
 <script src="{% static 'static_templates/js/mobile/respaldos/respaldos_automaticos.js' %}"></script>
 {% endblock %}

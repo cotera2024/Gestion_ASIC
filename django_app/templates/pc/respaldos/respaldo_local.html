@@ -320,6 +320,7 @@
 </script>
 <script src="{% static 'static_templates/js/pc/respaldos/respaldo_local_archivo.js' %}"></script>
 {{ user_id|json_script:"user-id-data" }}
+{{ progress_token|json_script:"progress-token-data" }}
 
 <script src="{% static 'static_templates/js/pc/respaldos/respaldo_local.js' %}"></script>
 {% endblock %}

@@ -97,7 +97,7 @@ function iniciarMonitoreoProgreso(modal) {
     const msg = document.getElementById('progressMessage');
 
     const interval = setInterval(() => {
-        fetch(ASIC_DATOS.url_get_progress + "?user_id=" + USER_ID + "&t=" + Date.now())
+        fetch(ASIC_DATOS.url_get_progress + "?token=" + encodeURIComponent(PROGRESS_TOKEN) + "&t=" + Date.now())
         .then(r => r.json())
         .then(data => {
             const pct = parseInt(data.percent, 10) || 0;

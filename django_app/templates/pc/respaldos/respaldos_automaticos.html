@@ -220,6 +220,7 @@
     window.ASIC_DATOS = Object.assign(window.ASIC_DATOS || {}, { url_ejecutar_respaldo_ahora: "{% url 'ejecutar_respaldo_ahora' %}", url_eliminar_respaldo_auto: "{% url 'eliminar_respaldo_auto' %}", url_restaurar_respaldo_auto: "{% url 'restaurar_respaldo_auto' %}", url_get_progress: "{% url 'get_progress' %}", url_admin_dashboard: "{% url 'admin-dashboard' %}" });
 const CSRF_TOKEN = '{{ csrf_token }}';
 const USER_ID = '{{ user_id }}';
+const PROGRESS_TOKEN = '{{ progress_token|escapejs }}';
 </script>
 <script src="{% static 'static_templates/js/pc/respaldos/respaldos_automaticos.js' %}"></script>
 {% endblock %}
