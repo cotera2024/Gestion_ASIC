@@ -128,6 +128,5 @@ class ModernClearableFileInput(forms.ClearableFileInput):
 
     def render(self, name, value, attrs=None, renderer=None):
         from django.template.loader import render_to_string
-        from django.utils.safestring import mark_safe
         context = self.get_context(name, value, attrs)
-        return mark_safe(render_to_string(self.template_name, context))
+        return render_to_string(self.template_name, context)

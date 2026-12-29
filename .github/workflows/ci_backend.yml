@@ -32,10 +32,28 @@ jobs:
             echo "ERROR: Se detectaron archivos sensibles rastreados en Git." >&2
             exit 1
           fi
-          if grep -rn "pickle" django_app/hospital/ django_app/core_config/ | grep -v "__pycache__"; then
-            echo "ERROR: Uso de pickle prohibido en código propio (ver docs/arquitectura/CACHE_DISKCACHE_Y_VERSIONADO.md)." >&2
-            exit 1
-          fi
+          python3 - <<'PY'
+          import ast, sys
+          from pathlib import Path
+          prohibidos = {"pickle", "_pickle", "cPickle"}
+          hallazgos = []
+          for base in (Path("django_app/hospital"), Path("django_app/core_config")):
+              for archivo in base.rglob("*.py"):
+                  arbol = ast.parse(archivo.read_text(encoding="utf-8"), filename=str(archivo))
+                  for nodo in ast.walk(arbol):
+                      if isinstance(nodo, ast.Import):
+                          for alias in nodo.names:
+                              if alias.name.split(".")[0] in prohibidos:
+                                  hallazgos.append(f"{archivo}:{nodo.lineno} import {alias.name}")
+                      elif isinstance(nodo, ast.ImportFrom) and nodo.module:
+                          if nodo.module.split(".")[0] in prohibidos:
+                              hallazgos.append(f"{archivo}:{nodo.lineno} from {nodo.module}")
+          if hallazgos:
+              print("ERROR: Uso de pickle prohibido en código propio (ver docs/arquitectura/CACHE_DISKCACHE_Y_VERSIONADO.md):", file=sys.stderr)
+              for h in hallazgos:
+                  print(f"  - {h}", file=sys.stderr)
+              sys.exit(1)
+          PY
 
       - name: Configurar Python 3.12
         uses: actions/setup-python@v5

@@ -66,7 +66,7 @@ class SecurityAuditMiddleware(MiddlewareMixin):
                 if not any(path.startswith(r) for r in rutas_estaticas):
                     ip = obtener_ip_cliente(request)
                     registrar_acceso_403_anomalo(ip, path, request=request)
-                    ruta_hash = hashlib.md5(path[:200].encode("utf-8")).hexdigest()[:12]
+                    ruta_hash = hashlib.md5(path[:200].encode("utf-8"), usedforsecurity=False).hexdigest()[:12]
                     clave_ruta = f"sec_403_log_{ip}_{ruta_hash}"
                     clave_cuota = f"sec_403_budget_{ip}"
                     if cache.add(clave_ruta, True, timeout=15):
