@@ -15,7 +15,10 @@ def _resolver_usuario_autorizado(request):
     # la pantalla de respaldos) o una sesión activa de administrador.
     token = request.GET.get("token")
     if token:
-        return validar_token_progreso(token)
+        user_id = validar_token_progreso(token)
+        if user_id is not None:
+            return user_id
+        # Si el token venció (ej. pestaña abierta >2 h), seguimos para validar si aún hay sesión ADMIN viva.
 
     try:
         usuario = request.user

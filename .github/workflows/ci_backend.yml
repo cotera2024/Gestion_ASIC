@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'django_app/**'
+      - 'empaquetar.py'
       - 'requirements*.txt'
       - '.github/workflows/ci_backend.yml'
     branches:
@@ -13,6 +14,7 @@ on:
   pull_request:
     paths:
       - 'django_app/**'
+      - 'empaquetar.py'
       - 'requirements*.txt'
       - '.github/workflows/ci_backend.yml'
   workflow_dispatch:
@@ -70,7 +72,7 @@ jobs:
 
       - name: Lint crítico con Ruff
         run: |
-          ruff check django_app/hospital django_app/asic_core django_app/core_config/scripts --select E9,F63,F7,F82
+          ruff check django_app/hospital django_app/asic_core django_app/core_config/scripts empaquetar.py --select E9,F63,F7,F82
 
       - name: Auditoría estática de seguridad con Bandit (severidad alta)
         run: |
