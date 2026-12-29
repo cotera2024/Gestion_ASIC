@@ -112,7 +112,7 @@ class GestorWebViewASIC(
                 }
                 else -> null
             }
-            if (uris != null && data?.data != null) {
+            if (uris != null && (data?.data != null || data?.clipData != null)) {
                 limpiarArchivoTemporalCamara()
             }
             fileChooserCallback?.onReceiveValue(uris)
@@ -427,7 +427,17 @@ class GestorWebViewASIC(
     private fun prepararIntentCamara(): Intent? {
         return try {
             val directorio = File(activity.cacheDir, "capturas_camara")
-            if (!directorio.exists()) directorio.mkdirs()
+            if (!directorio.exists()) {
+                directorio.mkdirs()
+            } else {
+                // Purga capturas viejas (>24 h) para que las fotos subidas no se acumulen en caché.
+                val limite = System.currentTimeMillis() - 24L * 60L * 60L * 1000L
+                directorio.listFiles()?.forEach { viejo ->
+                    if (viejo.isFile && viejo.lastModified() < limite) {
+                        try { viejo.delete() } catch (_: Exception) {}
+                    }
+                }
+            }
             val archivo = File(directorio, "ASIC_Captura_${System.currentTimeMillis()}.jpg")
             val uri = FileProvider.getUriForFile(
                 activity,

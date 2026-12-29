@@ -223,13 +223,23 @@ class GestorDescargasWeb(
                 val escritor = DescargaSegura.abrirEscritorStream(activity.applicationContext, nombreData, mimeData)
                 try {
                     if (url.contains(";base64,")) {
-                        val datosB64 = url.substringAfter(";base64,").replace(Regex("\\s+"), "")
-                        var idx = 0
-                        while (idx < datosB64.length) {
-                            val fin = (idx + TAMANO_BLOQUE_DATA_CHARS).coerceAtMost(datosB64.length)
-                            val trozo = datosB64.substring(idx, fin)
-                            escritor.escribir(Base64.decode(trozo, Base64.DEFAULT))
-                            idx = fin
+                        // Iteramos directo sobre url sin copiar la cadena completa en RAM;
+                        // cada trozo acumula múltiplos de 4 caracteres Base64 válidos.
+                        var idx = url.indexOf(";base64,") + 8
+                        val largo = url.length
+                        val acumulador = StringBuilder(TAMANO_BLOQUE_DATA_CHARS)
+                        while (idx < largo) {
+                            val ch = url[idx++]
+                            if (!ch.isWhitespace()) {
+                                acumulador.append(ch)
+                                if (acumulador.length == TAMANO_BLOQUE_DATA_CHARS) {
+                                    escritor.escribir(Base64.decode(acumulador.toString(), Base64.DEFAULT))
+                                    acumulador.setLength(0)
+                                }
+                            }
+                        }
+                        if (acumulador.isNotEmpty()) {
+                            escritor.escribir(Base64.decode(acumulador.toString(), Base64.DEFAULT))
                         }
                     } else {
                         val bytes = Uri.decode(url.substringAfter(",", "")).toByteArray(Charsets.UTF_8)
