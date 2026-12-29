@@ -5,6 +5,7 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
 import android.net.Uri
 import android.net.http.SslError
 import android.provider.MediaStore
@@ -63,6 +64,7 @@ class GestorWebViewASIC(
     private var uriFotoCamara: Uri? = null
     private var geolocationCallback: GeolocationPermissions.Callback? = null
     private var geolocationOrigin: String? = null
+    private var puenteNativoActivo: PuenteNativoASIC? = null
 
     companion object {
         private const val TAG = "GestorWebViewASIC"
@@ -87,6 +89,7 @@ class GestorWebViewASIC(
         settings.displayZoomControls = false
         settings.setSupportMultipleWindows(false)
 
+        puenteNativoActivo = puenteNativo
         webView.addJavascriptInterface(puenteNativo, "ASICNativo")
         webView.webViewClient = crearWebViewClient()
         webView.webChromeClient = crearWebChromeClient()
@@ -150,6 +153,13 @@ class GestorWebViewASIC(
     }
 
     private fun crearWebViewClient(): WebViewClient = object : WebViewClient() {
+        override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
+            super.onPageStarted(view, url, favicon)
+            // Al navegar o recargar el contexto JS anterior muere sin cerrar sus streams;
+            // los cerramos aquí para no fugar file descriptors ni quemar cupos de descarga.
+            puenteNativoActivo?.cerrarStreamsPendientes()
+        }
+
         @SuppressLint("WebViewClientOnReceivedSslError")
         override fun onReceivedSslError(view: WebView?, handler: SslErrorHandler?, error: SslError?) {
             if (handler == null) return

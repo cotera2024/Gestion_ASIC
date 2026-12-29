@@ -29,11 +29,19 @@ class PuenteNativoASIC(
     private val alCompletarDescarga: (DescargaSegura.Resultado) -> Unit,
     private val alFallarDescarga: () -> Unit
 ) {
-    private val streamsActivos = ConcurrentHashMap<String, DescargaSegura.EscritorStream>()
+    private data class StreamActivo(
+        val escritor: DescargaSegura.EscritorStream,
+        @Volatile var ultimaActividadMs: Long
+    )
+
+    private val streamsActivos = ConcurrentHashMap<String, StreamActivo>()
 
     companion object {
         private const val TAG = "PuenteNativoASIC"
         private const val MAX_STREAMS_SIMULTANEOS = 4
+        // Si el usuario recarga o abandona la vista a mitad de un blob, el JS muere sin avisar.
+        // Además de limpiar en onPageStarted, este TTL purga cualquier stream huérfano.
+        private const val TTL_INACTIVIDAD_MS = 90_000L
     }
 
     @JavascriptInterface
@@ -58,6 +66,7 @@ class PuenteNativoASIC(
 
     @JavascriptInterface
     fun iniciarDescargaStream(nombre: String, mime: String): String {
+        purgarStreamsInactivos()
         if (streamsActivos.size >= MAX_STREAMS_SIMULTANEOS) {
             Log.w(TAG, "Límite de descargas simultáneas alcanzado")
             alFallarDescarga()
@@ -66,7 +75,7 @@ class PuenteNativoASIC(
         return try {
             val escritor = DescargaSegura.abrirEscritorStream(appContext, nombre, mime)
             val id = UUID.randomUUID().toString()
-            streamsActivos[id] = escritor
+            streamsActivos[id] = StreamActivo(escritor, System.currentTimeMillis())
             id
         } catch (e: Exception) {
             Log.w(TAG, "No se pudo abrir archivo para streaming: ${e.message}")
@@ -77,12 +86,13 @@ class PuenteNativoASIC(
 
     @JavascriptInterface
     fun escribirBloqueBase64(idStream: String, bloqueBase64: String): Boolean {
-        val escritor = streamsActivos[idStream] ?: return false
+        val activo = streamsActivos[idStream] ?: return false
+        activo.ultimaActividadMs = System.currentTimeMillis()
         if (bloqueBase64.isEmpty()) return true
         return try {
             val limpio = bloqueBase64.substringAfter("base64,", bloqueBase64)
             val bytes = Base64.decode(limpio, Base64.DEFAULT)
-            escritor.escribir(bytes)
+            activo.escritor.escribir(bytes)
             true
         } catch (e: Exception) {
             Log.w(TAG, "Error escribiendo bloque de descarga: ${e.message}")
@@ -94,26 +104,40 @@ class PuenteNativoASIC(
 
     @JavascriptInterface
     fun finalizarDescargaStream(idStream: String) {
-        val escritor = streamsActivos.remove(idStream) ?: return
+        val activo = streamsActivos.remove(idStream) ?: return
         try {
-            val resultado = escritor.finalizar()
+            val resultado = activo.escritor.finalizar()
             alCompletarDescarga(resultado)
         } catch (e: Exception) {
             Log.w(TAG, "Error finalizando descarga en disco: ${e.message}")
-            escritor.cancelar()
+            activo.escritor.cancelar()
             alFallarDescarga()
         }
     }
 
     @JavascriptInterface
     fun cancelarDescargaStream(idStream: String) {
-        streamsActivos.remove(idStream)?.cancelar()
+        streamsActivos.remove(idStream)?.escritor?.cancelar()
+    }
+
+    @JavascriptInterface
+    fun notificarFalloDescarga() {
+        alFallarDescarga()
     }
 
     fun cerrarStreamsPendientes() {
         val ids = streamsActivos.keys.toList()
         for (id in ids) {
-            streamsActivos.remove(id)?.cancelar()
+            streamsActivos.remove(id)?.escritor?.cancelar()
+        }
+    }
+
+    private fun purgarStreamsInactivos() {
+        val ahora = System.currentTimeMillis()
+        for ((id, activo) in streamsActivos.entries.toList()) {
+            if (ahora - activo.ultimaActividadMs > TTL_INACTIVIDAD_MS) {
+                streamsActivos.remove(id)?.escritor?.cancelar()
+            }
         }
     }
 }
