@@ -9,6 +9,7 @@ CATALOGO_PANTALLAS = {
     "descargar_apk": {"alias": "Descarga Directa APK", "descripcion": "Descarga directa de la aplicación móvil oficial para Android."},
     "descargar_conector_pc": {"alias": "Descarga Conector PC", "descripcion": "Descarga del cliente lanzador de escritorio para Windows o Linux."},
     "identidad_plantel_app": {"alias": "Identidad Institucional ASIC Móvil", "descripcion": "Datos públicos del plantel para identificar el centro en la aplicación móvil."},
+    "estado_salud": {"alias": "Estado de Salud del Servicio", "descripcion": "Verificación técnica de disponibilidad de la base de datos y caché."},
 
     "adminclick": {"alias": "Acceso Administrativo", "descripcion": "Interfaz de bienvenida para administradores y supervisores."},
     "adminlogin": {"alias": "Autenticación Administrativa", "descripcion": "Formulario de acceso seguro para personal jerárquico."},

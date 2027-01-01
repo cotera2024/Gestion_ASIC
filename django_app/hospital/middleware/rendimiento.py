@@ -26,7 +26,7 @@ def _obtener_ram_muestreada() -> float:
     if ahora - _ram_ultimo_ts >= _RAM_TTL_SEGUNDOS:
         try:
             _ram_ultimo_valor = round(process.memory_percent(), 2)
-        except Exception:
+        except (OSError, AttributeError, RuntimeError):
             pass
         _ram_ultimo_ts = ahora
     return _ram_ultimo_valor
@@ -196,7 +196,7 @@ class MonitorRendimientoMiddleware(MiddlewareMixin):
         try:
             ct = process.cpu_times()
             request._cpu_times_inicio = ct.user + ct.system
-        except Exception:
+        except (OSError, AttributeError, RuntimeError):
             request._cpu_times_inicio = None
         return None
 
@@ -231,7 +231,7 @@ class MonitorRendimientoMiddleware(MiddlewareMixin):
                 ct_fin = process.cpu_times()
                 cpu_delta = max(0.0, (ct_fin.user + ct_fin.system) - request._cpu_times_inicio)
                 cpu_pct = min(100.0, round((cpu_delta / (elapsed_s * _CPU_CORES)) * 100.0, 2))
-        except Exception:
+        except (OSError, AttributeError, RuntimeError, ZeroDivisionError):
             cpu_pct = 0.0
 
         medidas = {

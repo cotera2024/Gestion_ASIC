@@ -6,6 +6,8 @@ import android.util.Log
 import android.webkit.JavascriptInterface
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.RejectedExecutionException
 
 /**
  * Puente nativo expuesto al WebView como `window.ASICNativo`.
@@ -22,6 +24,7 @@ import java.util.concurrent.ConcurrentHashMap
  */
 class PuenteNativoASIC(
     private val appContext: Context,
+    private val hiloRed: ExecutorService,
     private val alImprimir: () -> Unit,
     private val alVibrar: (Long) -> Unit,
     private val alHabilitarRecarga: (Boolean) -> Unit,
@@ -105,13 +108,23 @@ class PuenteNativoASIC(
     @JavascriptInterface
     fun finalizarDescargaStream(idStream: String) {
         val activo = streamsActivos.remove(idStream) ?: return
+        // Se ejecuta en hiloRed porque en Android 7-9 registrarEnMediaScanner() puede esperar
+        // hasta 5 s y bloquearía el único hilo JavaBridge del WebView.
         try {
-            val resultado = activo.escritor.finalizar()
-            alCompletarDescarga(resultado)
-        } catch (e: Exception) {
-            Log.w(TAG, "Error finalizando descarga en disco: ${e.message}")
+            hiloRed.execute {
+                try {
+                    val resultado = activo.escritor.finalizar()
+                    alCompletarDescarga(resultado)
+                } catch (e: Exception) {
+                    Log.w(TAG, "Error finalizando descarga en disco: ${e.message}")
+                    activo.escritor.cancelar()
+                    alFallarDescarga()
+                }
+            }
+        } catch (_: RejectedExecutionException) {
+            // Si onDestroy() ya detuvo hiloRed justo al terminar el blob:, cancelamos
+            // el escritor para no dejar un registro pendiente (IS_PENDING = 1) en MediaStore.
             activo.escritor.cancelar()
-            alFallarDescarga()
         }
     }
 

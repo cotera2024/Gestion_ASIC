@@ -182,10 +182,10 @@
                     <a href="{% url 'descargar_respaldo_auto' b.filename %}" class="btn-action btn-download" title="Descargar respaldo">
                         <i class="fas fa-download"></i> Descargar
                     </a>
-                    <button type="button" class="btn-action btn-restore" onclick="confirmarRestauracion('{{ b.filename }}')" title="Restaurar">
+                    <button type="button" class="btn-action btn-restore" onclick="confirmarRestauracion('{{ b.filename|escapejs }}')" title="Restaurar">
                         <i class="fas fa-undo-alt"></i> Restaurar
                     </button>
-                    <button type="button" class="btn-action btn-delete" onclick="eliminarRespaldo('{{ b.filename }}', 'card-{{ forloop.counter }}')" title="Eliminar">
+                    <button type="button" class="btn-action btn-delete" onclick="eliminarRespaldo('{{ b.filename|escapejs }}', 'card-{{ forloop.counter }}')" title="Eliminar">
                         <i class="fas fa-trash-alt"></i> Eliminar
                     </button>
                 </div>

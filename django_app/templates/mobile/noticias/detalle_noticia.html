@@ -59,7 +59,7 @@
                     </div>
                     <div style="display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px;">
                         {% for img in noticia.imagenes.all %}
-                        <div style="flex: 0 0 130px; height: 110px; border-radius: 8px; overflow: hidden; border: 1px solid #e2e8f0; cursor: pointer;" onclick="verArchivo('{{ img.imagen.url }}', 'img')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
+                        <div style="flex: 0 0 130px; height: 110px; border-radius: 8px; overflow: hidden; border: 1px solid #e2e8f0; cursor: pointer;" onclick="verArchivo('{{ img.imagen.url|escapejs }}', 'img')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
                             <img loading="lazy" decoding="async" src="{{ img.imagen.url }}" alt="Foto" style="width: 100%; height: 100%; object-fit: cover;">
                         </div>
                         {% endfor %}

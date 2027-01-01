@@ -173,10 +173,10 @@
                                             <i class="fa fa-clock mr-1"></i> {{ file.createdDate|slice:":10" }}
                                         </td>
                                         <td class="text-right align-middle py-2 pr-3" style="border-top-right-radius: 8px; border-bottom-right-radius: 8px; white-space: nowrap;">
-                                            <button type="button" class="btn btn-sm btn-outline-danger mr-1" onclick="prepararBorrado('{{ file.id }}')" title="Eliminar este respaldo de la nube">
+                                            <button type="button" class="btn btn-sm btn-outline-danger mr-1" onclick="prepararBorrado('{{ file.id|escapejs }}')" title="Eliminar este respaldo de la nube">
                                                 <i class="fa fa-trash"></i>
                                             </button>
-                                            <button type="button" class="btn btn-sm btn-danger font-weight-bold" onclick="prepararRestauracion('{{ file.id }}', '{{ file.title }}')" title="Restaurar el sistema con este archivo desde Drive">
+                                            <button type="button" class="btn btn-sm btn-danger font-weight-bold" onclick="prepararRestauracion('{{ file.id|escapejs }}', '{{ file.title|escapejs }}')" title="Restaurar el sistema con este archivo desde Drive">
                                                 <i class="fa fa-undo mr-1"></i> Restaurar
                                             </button>
                                         </td>

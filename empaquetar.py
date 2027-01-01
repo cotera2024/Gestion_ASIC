@@ -111,12 +111,8 @@ def regenerar_contenido(clave):
         for miembro in tar.getmembers():
             if miembro.name in otro_lanzador or any(re.fullmatch(p, miembro.name) for p in FUERA_DEL_PAQUETE):
                 continue
-            if clave == "windows" and (
-                "conectar-asic" in miembro.name
-                or miembro.name.endswith("/Conectar_ASIC")
-                or miembro.name.endswith("/Conectar_ASIC_32")
-            ):
-                continue
+            # Se conservan los conectores .deb y Linux también en ASIC-Windows (~200 KB)
+            # para que una PC cliente con Linux/Canaima pueda conectarse a un servidor Windows en la LAN.
             tar.extract(miembro, copia, filter="data")
 
     colocar_acceso(clave, copia)

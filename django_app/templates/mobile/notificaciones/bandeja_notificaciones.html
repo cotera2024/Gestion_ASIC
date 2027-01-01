@@ -72,7 +72,7 @@
                             <div style="color:var(--text-secondary); font-size:11px; margin-top:2px;">Motivo: {{ t.motivo_egreso }}</div>
                             {% endif %}
                         </div>
-                        <button class="icon-btn" style="width:28px; height:28px; font-size:12px;" onclick="copiar('{{ t.cedula }}')">
+                        <button class="icon-btn" style="width:28px; height:28px; font-size:12px;" onclick="copiar('{{ t.cedula|escapejs }}')">
                             <i class="far fa-copy"></i>
                         </button>
                     </div>

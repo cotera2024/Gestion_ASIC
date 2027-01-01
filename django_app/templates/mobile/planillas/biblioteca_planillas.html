@@ -223,6 +223,7 @@
 
                         <div class="carpetas-scroll-container" id="carpetasScrollWrapper">
                             {% for c in carpetas %}
+                            {# Pasamos this.dataset.nombre en vez de interpolar c.nombre en el onclick: el navegador decodifica entidades HTML antes de ejecutar JS, así que una comilla simple en el nombre rompe el botón o abre paso a XSS. #}
                             <div class="drop-zone draggable-folder shadow-sm"
                                  id="drop_folder_{{ c.id }}"
                                  data-type="carpeta"
@@ -230,7 +231,7 @@
                                  data-folder="{{ c.id }}"
                                  data-nombre="{{ c.nombre }}"
                                  data-icon="{{ c.icono }}"
-                                 onclick="verContenidoCarpeta('{{ c.id }}', '{{ c.nombre }}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
+                                 onclick="verContenidoCarpeta('{{ c.id }}', this.dataset.nombre)" role="button" tabindex="0" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();this.click();}">
                                 <button class="btn-delete-folder" title="Mover carpeta a papelera" onclick="eliminarCarpetaRapido(event, '{{ c.id }}')">
                                     <i class="fas fa-times"></i>
                                 </button>

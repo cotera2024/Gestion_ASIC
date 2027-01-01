@@ -167,6 +167,7 @@ class MainActivity : AppCompatActivity() {
 
         puenteNativo = PuenteNativoASIC(
             appContext = applicationContext,
+            hiloRed = hiloRed,
             alImprimir = { runOnUiThread { imprimirPaginaActual() } },
             alVibrar = { vibrarDispositivo(it) },
             alHabilitarRecarga = { habilitada -> runOnUiThread { swipeRefresh.isEnabled = habilitada } },

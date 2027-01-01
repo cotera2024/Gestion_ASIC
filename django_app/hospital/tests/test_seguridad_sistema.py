@@ -1118,3 +1118,93 @@ class CorreoInstitucionalYSMTPTests(Base):
             self.assertIn('id="form-data-777"', html)
             self.assertNotIn("</script><script>alert(1)", html)
             self.assertIn("\\u003C/script\\u003E", html)
+
+    def test_endpoint_health_verifica_bd_y_cache_sin_fugas(self):
+        from unittest.mock import patch
+        from django.db import DatabaseError
+        from django.urls import reverse
+
+        url = reverse("estado_salud")
+        resp_ok = self.client.get(url)
+        self.assertEqual(resp_ok.status_code, 200)
+        self.assertEqual(resp_ok.json(), {"estado": "ok", "bd": "ok", "cache": "ok"})
+        cache_control = resp_ok.headers.get("Cache-Control", "")
+        self.assertIn("no-cache", cache_control)
+        self.assertIn("no-store", cache_control)
+
+        with patch("hospital.views.publico.salud.connection.cursor", side_effect=DatabaseError("detalle-interno-bd")):
+            with self.assertLogs("hospital.views.publico.salud", level="ERROR"):
+                resp_err = self.client.get(url)
+        self.assertEqual(resp_err.status_code, 503)
+        self.assertEqual(resp_err.json()["estado"], "degradado")
+        self.assertEqual(resp_err.json()["bd"], "error")
+        self.assertNotIn("detalle-interno-bd", resp_err.content.decode("utf-8"))
+
+        import sqlite3
+
+        with patch(
+            "hospital.views.publico.salud.cache.set",
+            side_effect=sqlite3.OperationalError("database is locked"),
+        ):
+            with self.assertLogs("hospital.views.publico.salud", level="ERROR"):
+                resp_cache = self.client.get(url)
+        self.assertEqual(resp_cache.status_code, 503)
+        self.assertEqual(resp_cache.json()["estado"], "degradado")
+        self.assertEqual(resp_cache.json()["cache"], "error")
+        self.assertNotIn("database is locked", resp_cache.content.decode("utf-8"))
+
+    def test_carpetas_biblioteca_usan_dataset_nombre_en_onclick(self):
+        from django.contrib.auth.models import User
+        from django.template.loader import render_to_string
+        from django.test import RequestFactory
+        from types import SimpleNamespace
+
+        usuario = User.objects.create_user(username="lector_carpetas_xss", password="ClaveSegura123!")
+        req = RequestFactory().get("/")
+        req.user = usuario
+
+        carpeta_falsa = SimpleNamespace(
+            id=42,
+            nombre="Docs d'guardia');alert(1);//",
+            icono="fa-folder",
+            en_papelera=False,
+            is_deleted=False,
+        )
+        plantillas = (
+            "mobile/biblioteca/biblioteca.html",
+            "mobile/planillas/biblioteca_planillas.html",
+            "pc/planillas/biblioteca_planillas.html",
+        )
+        for plantilla in plantillas:
+            html = render_to_string(
+                plantilla,
+                {"carpetas": [carpeta_falsa], "documentos": [], "planillas": []},
+                request=req,
+            )
+            self.assertIn("verContenidoCarpeta('42', this.dataset.nombre)", html)
+            self.assertNotIn("verContenidoCarpeta('42', 'Docs", html)
+
+    def test_plantillas_no_interpolan_texto_sin_escapejs_en_eventos_js(self):
+        import re
+        from pathlib import Path
+        from django.conf import settings
+
+        patron_evento = re.compile(
+            r'\bon(?:click|change|submit|keydown|keyup|input|focus|blur|mouseover|dblclick)\s*=\s*(?:"[^"]*\{\{[^"]*"|\'[^\']*\{\{[^\']*\')',
+            re.IGNORECASE,
+        )
+        patron_var = re.compile(r'\{\{\s*([^}]+?)\s*\}\}')
+        sufijos_seguros = (".id", ".pk", ".auto_id")
+        exactos_seguros = {"forloop.counter", "forloop.counter0"}
+
+        raiz_plantillas = Path(settings.BASE_DIR) / "templates"
+        hallazgos = []
+        for archivo in sorted(raiz_plantillas.rglob("*.html")):
+            for num, linea in enumerate(archivo.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+                for match in patron_evento.finditer(linea):
+                    for var in (v.strip() for v in patron_var.findall(match.group(0))):
+                        if "|escapejs" in var or var in exactos_seguros or var.endswith(sufijos_seguros):
+                            continue
+                        hallazgos.append(f"{archivo.relative_to(raiz_plantillas)}:{num} -> {var}")
+
+        self.assertEqual(hallazgos, [])

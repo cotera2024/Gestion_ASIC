@@ -273,7 +273,8 @@
                             <span>SOLTAR PARA RESTAURAR</span>
                         </div>
                         {% for c in carpetas %}
-                        <div class="drop-zone draggable-folder" draggable="true" data-type="carpeta" data-id="{{ c.id }}" data-folder="{{ c.id }}" data-nombre="{{ c.nombre }}" data-icon="{{ c.icono }}" onclick="verContenidoCarpeta('{{ c.id }}', '{{ c.nombre }}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
+                        {# Pasamos this.dataset.nombre en vez de interpolar c.nombre en el onclick: el navegador decodifica entidades HTML antes de ejecutar JS, así que una comilla simple en el nombre rompe el botón o abre paso a XSS. #}
+                        <div class="drop-zone draggable-folder" draggable="true" data-type="carpeta" data-id="{{ c.id }}" data-folder="{{ c.id }}" data-nombre="{{ c.nombre }}" data-icon="{{ c.icono }}" onclick="verContenidoCarpeta('{{ c.id }}', this.dataset.nombre)" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
                             <i class="fas {{ c.icono }}"></i> {{ c.nombre }}
                         </div>
                         {% endfor %}
