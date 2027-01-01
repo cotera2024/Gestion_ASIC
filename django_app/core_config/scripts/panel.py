@@ -1,7 +1,6 @@
 import hashlib
 import sys
 import tempfile
-import threading
 import time
 import webbrowser
 from pathlib import Path

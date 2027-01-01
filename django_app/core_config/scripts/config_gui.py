@@ -12,34 +12,30 @@ import qt_portable  # noqa: E402,F401
 from PyQt5.QtWidgets import (  # noqa: E402
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QFrame, QMessageBox, QScrollArea,
-    QSizePolicy, QDialog, QGraphicsDropShadowEffect, QProgressBar,
-    QShortcut, QGridLayout, QStackedWidget, QGraphicsOpacityEffect,
+    QDialog, QGraphicsDropShadowEffect, QShortcut, QStackedWidget, QGraphicsOpacityEffect,
 )
 from PyQt5.QtCore import (  # noqa: E402
     Qt, QTimer, QPropertyAnimation, QEasingCurve, pyqtSignal,
-    QRect, QRectF, QThread, QPoint,
+    QRect, QPoint,
 )
 from PyQt5.QtGui import (  # noqa: E402
-    QPixmap, QIcon, QFont, QColor, QLinearGradient, QKeySequence,
-    QPainter, QPainterPath, QPen,
+    QPixmap, QIcon, QFont, QColor, QKeySequence,
 )
 
 from config_gui_modales import (  # noqa: E402
     AnimatedDialog, DiagnosticModal, ExitConfirmModal, ProgressModal,
 )
 from config_gui_widgets import (  # noqa: E402
-    FluentRingSpinner, ModeCard, ResponsiveGridContainer, get_rounded_pixmap,
+    ModeCard, ResponsiveGridContainer,
 )
 from config_gui_worker import (  # noqa: E402
     InitThread as _BaseInitThread,
     SplashScreen as _BaseSplashScreen,
-    StdoutRedirector,
     _medida,
     marcar_instalacion_completa as _marcar_instalacion_completa,
 )
 from diagnostics import describir_equipo, hay_internet, recomendar_modo  # noqa: E402
 from leer_config import guardar_config  # noqa: E402
-from setup_first_run import inicializar_sistema  # noqa: E402
 
 CORE_CONFIG_DIR = SCRIPT_DIR.parent
 DJANGO_APP_DIR = CORE_CONFIG_DIR.parent

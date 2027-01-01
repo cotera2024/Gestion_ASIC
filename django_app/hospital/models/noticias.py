@@ -97,9 +97,12 @@ class Respuesta(models.Model):
 
 
 class Reaccion(models.Model):
+    # Se quitaron los emojis de las etiquetas porque no resultan profesionales ni
+    # necesarios en este sistema institucional; las claves siguen iguales por si en
+    # el futuro se decide volver a mostrarlos en la interfaz.
     TIPOS = [
-        ('like', '👍 Me gusta'), ('love', '❤️ Me encanta'), ('haha', '😂 Me divierte'),
-        ('wow', '😮 Me asombra'), ('sad', '😢 Me entristece'), ('angry', '😡 Me enoja'),
+        ('like', 'Me gusta'), ('love', 'Me encanta'), ('haha', 'Me divierte'),
+        ('wow', 'Me asombra'), ('sad', 'Me entristece'), ('angry', 'Me enoja'),
     ]
     noticia = models.ForeignKey(Noticia, on_delete=models.CASCADE, related_name='reacciones')
     session_id = models.CharField(max_length=255)

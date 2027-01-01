@@ -1089,7 +1089,7 @@ class BibliotecaDocumentosSeguridadTests(TestCase):
     def test_endurecimiento_constancias_correo_servicios_respaldos_seguridad_y_recuperacion(self):
         from datetime import date
         import time as _time
-        from django.contrib.auth.models import Group, User
+        from django.contrib.auth.models import User
         from django.core.cache import cache
         from hospital.forms.constancias import BuscarConstanciaPublicaForm
         from hospital.models import ClientSettings, ConfiguracionPlantel, Expediente, PerfilSeguridadUsuario, RegistroSeguridad, Trabajador

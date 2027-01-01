@@ -5,14 +5,12 @@ from django.test import TestCase, Client
 from django.urls import reverse
 from django.contrib.auth.models import User, Group
 from hospital.models import Trabajador, Cargo, GradoInstruccion, ConfiguracionPlantel
-from hospital.forms.constancias import BuscarConstanciaPublicaForm
 from hospital.forms.expedientes.formacion import SubFormularioCapacitacion, SubFormularioInfoAcademica
 from hospital.forms.expedientes.identidad import SubFormularioDocumentoIdentidad
 from hospital.forms.expedientes.laboral import SubFormularioExperiencia
 from hospital.forms.expedientes.otros import SubFormularioPersonalizado
 from hospital.forms.expedientes.residencia_familia import (
     SubFormularioCargaFamiliar,
-    SubFormularioDotacionSocial,
     SubFormularioResidencia,
 )
 from hospital.forms.personal import TrabajadorForm

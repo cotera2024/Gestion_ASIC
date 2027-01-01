@@ -181,7 +181,7 @@ def backup_restore_view(request):
             "libre_gb": round(free / (1024**3), 1),
             "pct_usado": round((used / total) * 100, 1),
         }
-    except Exception as e:
+    except OSError:
         disco_info = {"total_gb": 0, "usado_gb": 0, "libre_gb": 0, "pct_usado": 0}
 
     return render(
